@@ -21,7 +21,7 @@
     "@rc/design-tokens": "workspace:*",
     "lru-cache": "^11.5.3",
     "lucide-vue-next": "^1.0.0",
-    "nuxt": "^4.6.3",
+    "nuxt": "^4.6.4",
     "pinia": "^4.1.0",
     "reka-ui": "^2.11.0",
     "temporal-polyfill": "^1.0.6",
