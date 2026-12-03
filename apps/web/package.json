@@ -14,28 +14,28 @@
   },
   "dependencies": {
     "@fullcalendar/vue3": "^7.1.5",
-    "@nuxt/fonts": "^1.2.0",
+    "@nuxt/fonts": "^1.2.1",
     "@nuxt/image": "^2.2.1",
     "@pinia/nuxt": "^1.0.3",
     "@rc/contracts": "workspace:*",
     "@rc/design-tokens": "workspace:*",
     "lru-cache": "^11.5.3",
     "lucide-vue-next": "^1.0.0",
-    "nuxt": "^4.6.4",
+    "nuxt": "^4.7.0",
     "pinia": "^4.1.0",
     "reka-ui": "^2.11.0",
     "temporal-polyfill": "^1.0.8",
-    "vue": "^3.5.45"
+    "vue": "^3.5.46"
   },
   "devDependencies": {
     "@nuxt/test-utils": "^4.4.0",
     "@tailwindcss/vite": "^4.3.5",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "^2.6.0",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
-    "typescript": "6.0.3",
-    "vitest": "5.1.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
     "vue-tsc": "^3.3.14"
   }
 }

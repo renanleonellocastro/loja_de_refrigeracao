@@ -9,11 +9,11 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "5.1.0",
-    "@vue/compiler-sfc": "3.5.45",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vue/compiler-sfc": "3.5.46",
     "tsx": "^4.23.15",
-    "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }
