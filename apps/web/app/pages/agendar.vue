@@ -311,8 +311,7 @@ onMounted(() => Promise.all([loadTypes(), loadProfile()]));
       <h2 class="text-2xl font-extrabold text-text">Pronto! Recebemos sua solicitação.</h2>
       <p class="max-w-md text-text-muted">
         A gente responde em até 1 dia útil. O número da solicitação é
-        <strong class="text-text tabular-nums" data-testid="request-number">{{ created.id }}</strong
-        >.
+        <strong class="text-text tabular-nums" data-testid="request-number">{{ created.id }}</strong>.
       </p>
       <BaseProgressBar
         v-if="uploadProgress !== null"

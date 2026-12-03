@@ -1,18 +1,24 @@
-# Weekly grouped updates so fixes for new advisories arrive as one pull request that runs the full CI.
-# The cooldown keeps the one week wait before a new release is proposed (supply chain, docs/SEGURANCA.md);
-# security updates skip it. Major versions come in their own pull requests because they may break code.
+# One grouped pull request per ecosystem on the first day of each month, so routine updates arrive together
+# and run the full CI once.
+# Security updates skip the schedule and the cooldown and come in their own grouped pull request.
+# The cooldown keeps the one week wait before a new release is proposed (supply chain, docs/SEGURANCA.md).
+# .github/workflows/dependabot-auto-merge.yml turns on squash auto merge, so a pull request that passes every
+# required check merges by itself.
+#
+# Dependabot cannot write pnpm overrides: when a vulnerable package is only reachable through a parent that caps
+# its range, the security run ends with "security_update_not_possible". Fix those with an override in
+# pnpm-workspace.yaml.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '06:00'
       timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 2
     commit-message:
       prefix: chore
       include: scope
@@ -27,20 +33,20 @@ updates:
       security:
         applies-to: security-updates
         patterns: ['*']
-      minor-and-patch:
+      npm:
         applies-to: version-updates
-        update-types: [minor, patch]
+        update-types: [major, minor, patch]
         patterns: ['*']
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: '06:00'
       timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 1
     commit-message:
       prefix: ci
     labels: [infra]

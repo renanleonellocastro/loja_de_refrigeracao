@@ -1,0 +1,22 @@
+name: Dependabot auto merge
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Merge automático do Dependabot
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'renanleonellocastro/loja_de_refrigeracao'
+    steps:
+      # Branch protection still requires every CI check, so the merge only happens once they all pass.
+      - name: Ativar squash auto merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR_URL"
