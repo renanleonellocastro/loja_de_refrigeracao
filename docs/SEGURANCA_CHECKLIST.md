@@ -114,7 +114,7 @@ Legenda: **OK** atendido e verificado; **Parcial** atendido em parte, com o que 
 
 | Item | Requisito | Status | Como atendemos |
 |---|---|---|---|
-| 14.2.1 | Componentes atualizados | OK | Dependabot semanal agrupado e de segurança, com CI completo; auditoria noturna abre issue `seguranca`. |
+| 14.2.1 | Componentes atualizados | OK | Dependabot mensal agrupado por ecossistema e de segurança, com CI completo e merge automático; auditoria noturna abre issue `seguranca`. |
 | 14.3.2 | Sem modo de depuração em produção | OK | Configuração validada; sem devtools no build. |
 | 14.3.3 | Cabeçalhos sem versões | OK | A API não revela versão e o site remove o `x-powered-by`. |
 | 14.4.1 | `Content-Type` com charset | OK | Fastify e Nitro definem o tipo em toda resposta. |

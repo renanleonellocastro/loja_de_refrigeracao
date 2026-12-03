@@ -46,7 +46,8 @@ Situação item a item do ASVS nível 1 em [SEGURANCA_CHECKLIST.md](SEGURANCA_CH
 * gitleaks e Semgrep no CI; gitleaks também em hook de pre commit. Ações do GitHub fixadas por SHA.
 * `pnpm audit` bloqueia o merge com alertas altos em pull requests e pushes. Exceções só para alertas sem versão corrigida que atingem apenas ferramentas de build ou desenvolvimento, listadas com justificativa em `pnpm-workspace.yaml` (`auditConfig.ignoreGhsas`) e revistas a cada atualização de dependências.
 * Na execução noturna o código não mudou, então um alerta novo não reprova o CI: `infra/audit-report.sh` abre uma única issue com o rótulo `seguranca` (ou atualiza a que estiver aberta, comentando só quando aparece um alerta novo) e a fecha quando a auditoria fica limpa.
-* O Dependabot (`.github/dependabot.yml`) abre toda segunda um pull request agrupado com as atualizações menores e de correção, com espera de 7 dias para versões novas, e pull requests de correção de segurança assim que um alerta é publicado.
+* O Dependabot (`.github/dependabot.yml`) abre no primeiro dia de cada mês um único pull request agrupado por ecossistema (npm e ações do GitHub), com espera de 7 dias para versões novas, e um pull request agrupado de segurança assim que um alerta é publicado. O workflow `.github/workflows/dependabot-auto-merge.yml` ativa o merge automático (squash) nesses pull requests, que só acontece quando todas as verificações obrigatórias passam.
+* O Dependabot não escreve `overrides` do pnpm. Quando o pacote vulnerável só chega por um pacote pai que limita a versão, a execução de segurança falha com `security_update_not_possible`; a correção é um override em `pnpm-workspace.yaml`, com o motivo comentado ao lado.
 * Os arquivos `.http` com tokens e o script com hash de senha do protótipo saem do repositório no M0. Os tokens antigos já expiraram, mas o `JWT_KEY` usado na época deve ser considerado comprometido e não reaproveitado.
 
 ## 6. LGPD

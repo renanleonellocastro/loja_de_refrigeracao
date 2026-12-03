@@ -62,8 +62,7 @@ const SECTIONS = [
         ou ligue para
         <a :href="STORE_INFO.phoneHref" class="font-semibold text-link hover:underline">{{
           STORE_INFO.phone
-        }}</a
-        >.
+        }}</a>.
       </p>
     </section>
   </article>
