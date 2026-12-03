@@ -29,6 +29,9 @@ updates:
         versions: ['5.0.4', '5.0.5']
       - dependency-name: '@vitest/coverage-v8'
         versions: ['5.0.4', '5.0.5']
+      # Firefox 159 from Playwright 1.65.0 and 1.65.1 crashes pages on the Ubuntu 24.04 runners (E2E firefox).
+      - dependency-name: '@playwright/test'
+        versions: ['1.65.0', '1.65.1']
     groups:
       security:
         applies-to: security-updates
