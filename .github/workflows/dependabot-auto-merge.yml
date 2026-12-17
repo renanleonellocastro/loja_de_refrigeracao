@@ -1,22 +1,63 @@
-name: Dependabot auto merge
+name: Merge automático
 
+# Runs when CI finishes on a pull request opened by Dependabot or by security-autofix.yml. Turns on squash auto merge,
+# waits for the merge and then starts CI on main and the update of the other automatic branches: a merge made with the
+# workflow token starts no push workflow, but workflow_dispatch is allowed with that token.
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
 jobs:
   auto-merge:
-    name: Merge automático do Dependabot
+    name: Merge automático
     runs-on: ubuntu-latest
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'renanleonellocastro/loja_de_refrigeracao'
+    if: >-
+      github.repository == 'renanleonellocastro/loja_de_refrigeracao' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (startsWith(github.event.workflow_run.head_branch, 'dependabot/') ||
+      github.event.workflow_run.head_branch == 'deps/security-autofix')
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
     steps:
-      # Branch protection still requires every CI check, so the merge only happens once they all pass.
+      # Only pull requests opened by the two bots; branch protection still requires every CI check and an up to date
+      # branch before the merge happens.
       - name: Ativar squash auto merge
+        id: pr
+        run: |
+          number=$(gh pr list --head "$BRANCH" --state open --json number,author \
+            --jq '.[] | select(.author.login == "app/dependabot" or .author.login == "app/github-actions") | .number')
+          if [ -z "$number" ]; then
+            echo "::notice::No open bot pull request for $BRANCH."
+            exit 0
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          gh pr merge --auto --squash "$number"
+      # A branch behind main does not merge yet; update-branches.yml brings it up to date and this job runs again.
+      - name: Esperar o merge
+        id: merge
+        if: steps.pr.outputs.number != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          for _ in $(seq 1 30); do
+            if [ "$(gh pr view "$PR_NUMBER" --json state --jq .state)" = MERGED ]; then
+              echo "merged=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::notice::Pull request #$PR_NUMBER not merged within 5 minutes."
+      - name: Rodar o CI na main e atualizar os outros branches automáticos
+        if: steps.merge.outputs.merged == 'true'
+        run: |
+          gh workflow run ci.yml --ref main
+          gh workflow run update-branches.yml --ref main

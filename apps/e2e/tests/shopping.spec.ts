@@ -28,6 +28,9 @@ test.describe('RF-14, RF-15, RF-18, RF-19, RF-21 e RF-23 compras', REQUIREMENTS,
   test('visitante busca, adiciona ao carrinho, entra, fecha o pedido e cancela', async ({
     page,
   }, testInfo) => {
+    // A sign up, a sign in, an order placed and canceled, and eight accessibility scans: WebKit on the CI runner takes
+    // about 30 s, right at the default budget.
+    test.slow();
     const email = uniqueEmail('compras', testInfo);
     await createCustomer(page, email);
 

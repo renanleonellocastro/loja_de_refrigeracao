@@ -1,20 +1,21 @@
-# One grouped pull request per ecosystem on the first day of each month, so routine updates arrive together
-# and run the full CI once.
+# One grouped pull request per ecosystem each month, so routine updates arrive together and run the full CI once.
+# npm comes on the 1st and GitHub Actions on the 15th: main requires branches to be up to date and Dependabot only
+# rebases a pull request on conflicts, so two groups opened on the same day leave the second one behind main.
 # Security updates skip the schedule and the cooldown and come in their own grouped pull request.
 # The cooldown keeps the one week wait before a new release is proposed (supply chain, docs/SEGURANCA.md).
-# .github/workflows/dependabot-auto-merge.yml turns on squash auto merge, so a pull request that passes every
-# required check merges by itself.
+# .github/workflows/dependabot-auto-merge.yml turns on squash auto merge once CI passes and then runs CI on main;
+# .github/workflows/update-branches.yml keeps these pull requests up to date with main.
 #
 # Dependabot cannot write pnpm overrides: when a vulnerable package is only reachable through a parent that caps
-# its range, the security run ends with "security_update_not_possible". Fix those with an override in
-# pnpm-workspace.yaml.
+# its range, the security run ends with "security_update_not_possible". .github/workflows/security-autofix.yml
+# adds those overrides to pnpm-workspace.yaml every day.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
-      time: '06:00'
+      interval: cron
+      cronjob: '0 6 1 * *'
       timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
@@ -32,6 +33,12 @@ updates:
       # Firefox 159 from Playwright 1.65.0 and 1.65.1 crashes pages on the Ubuntu 24.04 runners (E2E firefox).
       - dependency-name: '@playwright/test'
         versions: ['1.65.0', '1.65.1']
+      - dependency-name: playwright-core
+        versions: ['1.65.0', '1.65.1']
+      # TypeScript 7 is the native compiler and ships no JavaScript compiler API, which openapi-typescript
+      # (packages/contracts) and the function length check (tools/quality) use.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       security:
         applies-to: security-updates
@@ -44,8 +51,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
-      time: '06:00'
+      interval: cron
+      cronjob: '0 6 15 * *'
       timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
