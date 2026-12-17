@@ -1,0 +1,45 @@
+name: Atualizar branches automáticos
+
+# main requires an up to date branch, and Dependabot only rebases a pull request on conflicts, so a bot pull request
+# left behind main would wait forever. This merges main into every open pull request from Dependabot or
+# security-autofix.yml that is behind and starts its CI with workflow_dispatch (an update pushed with the workflow
+# token starts no pull_request workflow). The CI checks land on the new head commit, so the auto merge goes on.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-branches
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    name: Atualizar branches atrás da main
+    runs-on: ubuntu-latest
+    if: github.repository == 'renanleonellocastro/loja_de_refrigeracao'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Atualizar e rodar o CI
+        run: |
+          gh pr list --state open --json number,headRefName,author --jq '.[]
+            | select(.author.login == "app/dependabot" or
+                (.author.login == "app/github-actions" and .headRefName == "deps/security-autofix"))
+            | "\(.number) \(.headRefName)"' |
+          while read -r number branch; do
+            behind=$(gh api "repos/$GH_REPO/compare/main...$branch" --jq .behind_by)
+            [ "$behind" -gt 0 ] || continue
+            if gh pr update-branch "$number"; then
+              gh workflow run ci.yml --ref "$branch"
+            else
+              echo "::notice::Pull request #$number has conflicts; Dependabot rebases it or security-autofix.yml recreates it."
+            fi
+          done
