@@ -20,6 +20,8 @@ Regra do projeto: **todo código entra com teste, e o CI recusa qualquer mudanç
 | Desempenho | | Lighthouse CI com os orçamentos do RNF-08; limite de tamanho de bundle |
 | Segurança | `pnpm audit`, gitleaks, Semgrep | `pnpm audit`, Semgrep; `csp.spec.ts` contra o build de produção falha com qualquer violação de CSP nas páginas principais |
 
+No CI os jobs de E2E rodam dentro da imagem oficial do Playwright (`mcr.microsoft.com/playwright`) na mesma versão do `@playwright/test` de `apps/e2e/package.json`. Assim o job não baixa navegadores nem instala pacotes do sistema: em dezembro de 2026 uma imagem do runner sem as fontes do apt derrubou o job do WebKit. Jornadas longas (vários logins e varreduras do axe) usam `test.slow()`, porque o WebKit do runner passa dos 30 s padrão.
+
 Mutação com StrykerJS (pontuação mínima de 85%) roda nos módulos de regras críticas alterados: estoque, máquinas de estado, permissões, dinheiro. Teste de carga k6 antes de cada versão (seção 4).
 
 ## 2. O que cada camada garante
