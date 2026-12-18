@@ -80,6 +80,13 @@ function add(product: ProductSummary): void {
   lines.value = addToCounter(lines.value, product);
 }
 
+/** Phone shortcut from the pinned total to the sale panel below the products. */
+function showOrder(): void {
+  const panel = document.getElementById('builder-order-panel')!;
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('builder-order')!.focus({ preventScroll: true });
+}
+
 function remove(line: CounterLine): void {
   lines.value = lines.value.filter((item) => item !== line);
 }
@@ -111,7 +118,7 @@ async function confirm(): Promise<void> {
     class="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_19rem] lg:grid-cols-[minmax(0,1fr)_26rem]"
   >
     <section class="flex flex-col gap-4" aria-labelledby="builder-products">
-      <h2 id="builder-products" class="text-lg font-bold text-text">Produtos</h2>
+      <h2 id="builder-products" class="font-sans text-h2 font-semibold text-text">Produtos</h2>
       <BaseTextField
         v-model="query"
         label="Buscar produto"
@@ -126,50 +133,45 @@ async function confirm(): Promise<void> {
         {{ loading ? 'Buscando produtos…' : `${results.length} produtos` }}
       </p>
       <ErrorState v-if="failed" kind="server" :heading-level="3" @retry="search" />
-      <div v-else-if="loading" class="grid gap-3 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
-        <BaseSkeleton v-for="index in 4" :key="index" class="h-20 w-full rounded-lg" />
-      </div>
+      <BaseSkeleton v-else-if="loading" preset="list" :rows="4" />
       <p v-else-if="results.length === 0" class="rounded-lg bg-surface-sunken p-4 text-text-muted">
         Nenhum produto com estoque para “{{ query.trim() }}”. Confira a grafia ou busque pela marca.
       </p>
-      <ul
-        v-else
-        class="grid gap-3 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2"
-        aria-label="Produtos encontrados"
-      >
-        <li
+      <BaseListGroup v-else>
+        <BaseListRow
           v-for="product in results"
           :key="product.id"
-          class="flex items-center gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm"
+          :title="product.name"
+          wrap
+          :meta="`${formatMoney(product.priceCents)} · ${product.stockAvailable} em estoque`"
         >
-          <span class="size-14 shrink-0 overflow-hidden rounded-md bg-surface-sunken">
-            <CatalogProductImage :image="product.cover" alt="" sizes="56px" />
-          </span>
-          <div class="min-w-0 flex-1">
-            <p class="line-clamp-2 font-semibold break-words hyphens-auto text-text" lang="pt-BR">
-              {{ product.name }}
-            </p>
-            <p class="text-sm text-text-muted tabular-nums">
-              {{ formatMoney(product.priceCents) }} · {{ product.stockAvailable }} em estoque
-            </p>
-          </div>
-          <BaseIconButton
-            :label="`Adicionar ${product.name}`"
-            variant="primary"
-            :disabled="quantityOf(product) >= counterLimit(product)"
-            @click="add(product)"
-          >
-            <Plus class="size-5" aria-hidden="true" />
-          </BaseIconButton>
-        </li>
-      </ul>
+          <template #leading>
+            <span class="block size-12 overflow-hidden rounded-md bg-surface-sunken">
+              <CatalogProductImage :image="product.cover" alt="" sizes="48px" />
+            </span>
+          </template>
+          <template #trailing>
+            <BaseIconButton
+              :label="`Adicionar ${product.name}`"
+              variant="primary"
+              :disabled="quantityOf(product) >= counterLimit(product)"
+              @click="add(product)"
+            >
+              <Plus class="size-5" aria-hidden="true" />
+            </BaseIconButton>
+          </template>
+        </BaseListRow>
+      </BaseListGroup>
     </section>
 
     <section
-      class="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 shadow-sm md:sticky md:top-4"
+      id="builder-order-panel"
+      class="flex scroll-mt-20 flex-col gap-4 rounded-lg border border-border bg-surface p-(--rc-card-p) md:sticky md:top-4"
       aria-labelledby="builder-order"
     >
-      <h2 id="builder-order" class="text-lg font-bold text-text">{{ wording.heading }}</h2>
+      <h2 id="builder-order" tabindex="-1" class="font-sans text-h2 font-semibold text-text outline-none">
+        {{ wording.heading }}
+      </h2>
       <CounterCustomerPicker v-model="customer" />
 
       <p v-if="lines.length === 0" class="rounded-lg bg-surface-sunken p-4 text-sm text-text-muted">
@@ -194,7 +196,7 @@ async function confirm(): Promise<void> {
               :label="`Quantidade de ${line.product.name}`"
               size="sm"
             />
-            <p class="font-semibold text-text tabular-nums">
+            <p class="rc-money font-semibold text-text">
               {{ formatMoney(line.product.priceCents * line.quantity) }}
             </p>
           </div>
@@ -205,7 +207,7 @@ async function confirm(): Promise<void> {
 
       <div class="flex items-baseline justify-between border-t border-border pt-3" aria-live="polite">
         <p class="text-text-muted">Total · {{ countLabel(units, 'item', 'itens') }}</p>
-        <p class="text-2xl font-extrabold text-text tabular-nums" data-testid="counter-total">
+        <p class="rc-money text-2xl font-extrabold text-text" data-testid="counter-total">
           {{ formatMoney(total) }}
         </p>
       </div>
@@ -215,5 +217,16 @@ async function confirm(): Promise<void> {
         {{ wording.confirm }}
       </BaseButton>
     </section>
+
+    <!-- Phones: the sale panel sits below the product list, so the total and a shortcut to it stay in reach. -->
+    <div v-if="lines.length > 0" class="h-12 md:hidden">
+      <BaseStickyBar>
+        <template #summary>
+          <p class="text-sm text-text-muted">{{ countLabel(units, 'item', 'itens') }}</p>
+          <p class="rc-money text-lg font-extrabold text-text">{{ formatMoney(total) }}</p>
+        </template>
+        <BaseButton @click="showOrder">Ver {{ wording.heading.toLowerCase() }}</BaseButton>
+      </BaseStickyBar>
+    </div>
   </div>
 </template>

@@ -135,8 +135,10 @@ async function send(): Promise<void> {
       Recuperamos o rascunho guardado neste aparelho.
     </p>
 
+    <!-- tabindex: the pinned button can be far from here, so a missing answer receives the focus and scrolls in. -->
     <fieldset
-      class="flex flex-col gap-2"
+      tabindex="-1"
+      class="flex scroll-mt-24 flex-col gap-2 outline-none"
       :aria-invalid="form.error('defectFound') ? 'true' : undefined"
       aria-describedby="defect-error"
     >
@@ -192,9 +194,12 @@ async function send(): Promise<void> {
     />
     <BaseProgressBar v-if="uploadProgress !== null" :value="uploadProgress" label="Enviando fotos" />
 
-    <BaseButton type="submit" size="lg" block :loading="form.pending.value || uploadProgress !== null">
-      <CheckCheck class="size-5" aria-hidden="true" />
-      Finalizar serviço
-    </BaseButton>
+    <!-- Pinned above the phone bottom bar, so finishing is one tap away wherever the technician is. -->
+    <BaseStickyBar>
+      <BaseButton type="submit" size="lg" block :loading="form.pending.value || uploadProgress !== null">
+        <CheckCheck class="size-5" aria-hidden="true" />
+        Finalizar serviço
+      </BaseButton>
+    </BaseStickyBar>
   </form>
 </template>

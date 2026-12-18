@@ -449,6 +449,48 @@ describe('today of the technician', () => {
     empty.unmount();
   });
 
+  it('shows the next visit to be done on a day without visits', async () => {
+    useAuthStore().apply(session(EMPLOYEE_USER));
+    const api = mockApi().on(
+      'GET /api/v1/appointments',
+      { body: [] },
+      {
+        body: [
+          appointment({ id: 14, startsAt: '2026-10-09T12:00:00.000Z', endsAt: '2026-10-09T13:00:00.000Z' }),
+          appointment({
+            id: 13,
+            startsAt: '2026-10-06T12:00:00.000Z',
+            endsAt: '2026-10-06T13:00:00.000Z',
+            request: { status: 'AWAITING_COMPLETION_APPROVAL' },
+          }),
+          appointment({ id: 12, startsAt: '2026-10-07T12:00:00.000Z', endsAt: '2026-10-07T13:00:00.000Z' }),
+        ],
+      },
+      { body: [] },
+      problem(500, 'Erro.'),
+    );
+    const page = await mountSuspended(TodayPage, { route: '/hoje', attachTo: document.body });
+    await settle();
+    expect(api.called('GET /api/v1/appointments')[1]!.url.searchParams.get('from')).toBe(
+      '2026-10-06T03:00:00.000Z',
+    );
+    expect(text()).toContain('Hoje está livre');
+    expect(text()).not.toContain('Dia livre');
+    const card = page.get('[data-testid="next-visit"]');
+    expect(card.attributes('href')).toBe('/agenda/12');
+    expect(card.text()).toContain('quarta-feira, 7 de outubro, 09:00 às 10:00');
+    expect(card.text()).not.toContain('Tiago Técnico');
+    expect(page.find('a[href="/agenda"]').text()).toBe('Ver agenda');
+    page.unmount();
+
+    // Without the next visit the free day still shows.
+    const free = await mountSuspended(TodayPage, { route: '/hoje', attachTo: document.body });
+    await settle();
+    expect(text()).toContain('Dia livre');
+    expect(free.find('[data-testid="next-visit"]').exists()).toBe(false);
+    free.unmount();
+  });
+
   it('retries a failed load when nothing was saved on this phone', async () => {
     useAuthStore().apply(session(EMPLOYEE_USER));
     mockApi().on('GET /api/v1/appointments', problem(500, 'Erro.'), { body: [] });
