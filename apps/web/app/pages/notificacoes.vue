@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import type { ApiSchemas } from '@rc/contracts';
-import { BellOff, CheckCheck } from 'lucide-vue-next';
-import { formatDateTime } from '~/utils/masks';
+import { BellOff, CheckCheck, ChevronRight } from 'lucide-vue-next';
+import { storeTime } from '~/utils/agenda';
+import { groupByDay } from '~/utils/notifications';
 
-/** UC Consultar Notificações (RF-40): newest first; opening one marks it read and follows its link. */
+/**
+ * UC Consultar Notificações (RF-40): newest first, grouped by day; opening one marks it read and follows
+ * its link.
+ */
 definePageMeta({ layout: 'area', permission: 'notifications.read', title: 'Notificações' });
 useHead({ title: 'Notificações | Refrigeração Castro' });
 
@@ -64,13 +68,15 @@ async function markAll(): Promise<void> {
   }
 }
 
+const days = computed(() => groupByDay(items.value));
+
 watch(page, load);
 onMounted(load);
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-3xl flex-col gap-5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="mx-auto flex max-w-3xl flex-col gap-(--rc-section-gap)">
+    <div class="flex min-h-10 flex-wrap items-center justify-between gap-3">
       <p class="text-text-muted" aria-live="polite">
         {{
           count === 0 ? 'Nenhuma notificação nova.' : `${count} ${count === 1 ? 'não lida' : 'não lidas'}.`
@@ -84,48 +90,51 @@ onMounted(load);
 
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
 
-    <div v-else-if="!loaded" class="flex flex-col gap-3" role="status">
+    <div v-else-if="!loaded" role="status">
       <span class="sr-only">Carregando notificações…</span>
-      <BaseSkeleton v-for="n in 3" :key="n" class="h-20 w-full rounded-xl" />
+      <BaseSkeleton preset="list" />
     </div>
 
     <BaseEmptyState
       v-else-if="items.length === 0"
       title="Nenhuma notificação por aqui"
       text="Quando houver novidade nos seus pedidos, orçamentos ou visitas, ela aparece aqui."
-    >
-      <template #illustration><BellOff class="size-10 text-text-muted" aria-hidden="true" /></template>
-    </BaseEmptyState>
+      :icon="BellOff"
+    />
 
     <template v-else>
-      <ul class="flex flex-col gap-3">
-        <li v-for="item in items" :key="item.id">
+      <BaseListGroup v-for="day in days" :key="day.day" :label="day.label">
+        <li v-for="item in day.items" :key="item.id">
           <button
             type="button"
-            class="flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:bg-surface-sunken"
-            :class="item.readAt ? '' : 'border-l-4 border-l-primary'"
+            class="flex min-h-(--rc-row-min) w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-sunken active:bg-surface-sunken"
             @click="open(item)"
           >
             <span
-              class="mt-1.5 size-2.5 shrink-0 rounded-full"
-              :class="item.readAt ? 'bg-transparent' : 'bg-primary'"
+              class="mt-2 size-2 shrink-0 rounded-full"
+              :class="item.readAt ? 'bg-transparent' : 'bg-badge'"
               aria-hidden="true"
             />
-            <span class="min-w-0 flex-1">
-              <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span class="font-semibold text-text" :class="item.readAt ? '' : 'font-bold'">{{
+            <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span class="flex items-baseline justify-between gap-3">
+                <span class="text-text" :class="item.readAt ? 'font-medium' : 'font-semibold'">{{
                   item.title
                 }}</span>
-                <time :datetime="item.createdAt" class="text-xs text-text-muted tabular-nums">
-                  {{ formatDateTime(item.createdAt) }}
+                <time :datetime="item.createdAt" class="shrink-0 text-xs text-text-muted tabular-nums">
+                  {{ storeTime(item.createdAt) }}
                 </time>
               </span>
-              <span class="mt-1 block text-sm text-text-muted">{{ item.body }}</span>
+              <span class="line-clamp-2 text-sm text-text-muted">{{ item.body }}</span>
               <span v-if="!item.readAt" class="sr-only">Não lida.</span>
             </span>
+            <ChevronRight
+              v-if="item.link"
+              class="mt-0.5 size-4.5 shrink-0 self-center text-text-muted"
+              aria-hidden="true"
+            />
           </button>
         </li>
-      </ul>
+      </BaseListGroup>
       <BasePagination v-if="pages > 1" v-model:page="page" :total="pages" label="Páginas de notificações" />
     </template>
   </div>

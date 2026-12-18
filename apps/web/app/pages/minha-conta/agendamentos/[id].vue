@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Ban, CalendarClock, Info, UserRound } from 'lucide-vue-next';
+import { Ban, CalendarClock, Info, UserRound } from 'lucide-vue-next';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
 import { optionalReason } from '~/utils/optional-reason';
 import { formatDateTime } from '~/utils/masks';
@@ -59,51 +59,35 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-5xl flex-col gap-5">
-    <NuxtLink
-      to="/minha-conta/agendamentos"
-      class="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-link"
-    >
-      <ArrowLeft class="size-4" aria-hidden="true" />
-      Meus agendamentos
-    </NuxtLink>
-
+  <div class="mx-auto flex max-w-5xl flex-col gap-(--rc-section-gap)">
     <ErrorState v-if="failed" :kind="notFound ? 'not-found' : 'server'" :heading-level="2" @retry="load" />
 
-    <div v-else-if="!request" class="grid gap-5 lg:grid-cols-[1fr_20rem]" role="status">
+    <div v-else-if="!request" role="status">
       <span class="sr-only">Carregando o agendamento…</span>
-      <BaseSkeleton class="h-72 w-full rounded-xl" />
-      <BaseSkeleton class="h-56 w-full rounded-xl" />
+      <BaseSkeleton preset="detail" :rows="2" />
     </div>
 
     <template v-else>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-extrabold text-text">{{ request.serviceType.name }}</h2>
-          <p class="text-sm text-text-muted">
-            Solicitação {{ request.id }} · feita em {{ formatDateTime(request.createdAt) }}
-          </p>
-        </div>
-        <BaseStatusBadge kind="serviceRequest" :status="request.status" :data-status="request.status" />
-      </div>
+      <BasePageHeader
+        :title="request.serviceType.name"
+        :description="`Solicitação ${request.id} · feita em ${formatDateTime(request.createdAt)}`"
+        back-to="/minha-conta/agendamentos"
+        back-label="Meus agendamentos"
+        :heading-level="2"
+      >
+        <template #status>
+          <BaseStatusBadge kind="serviceRequest" :status="request.status" :data-status="request.status" />
+        </template>
+      </BasePageHeader>
       <p class="rounded-lg bg-surface-sunken p-4 text-text" aria-live="polite">
         {{ REQUEST_NEXT_STEP[request.status] }}
       </p>
 
       <div class="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
         <div class="flex min-w-0 flex-col gap-5">
-          <ServiceConversation
-            :request-id="request.id"
-            :open="canTalk(request.status)"
-            placeholder="Responda a loja ou tire uma dúvida."
-            @sent="load"
-          />
-          <ServiceSummary :request="request" />
-        </div>
-        <div class="flex flex-col gap-5">
           <BaseCard v-if="request.appointment" title="Visita" :heading-level="3">
             <div class="flex flex-col gap-3 text-text" data-testid="visit">
-              <p class="flex items-start gap-2">
+              <p class="flex items-start gap-2 font-semibold">
                 <CalendarClock class="mt-0.5 size-5 shrink-0 text-text-muted" aria-hidden="true" />
                 {{ formatVisit(request.appointment) }}
               </p>
@@ -113,6 +97,15 @@ onMounted(load);
               </p>
             </div>
           </BaseCard>
+          <ServiceSummary :request="request" />
+          <ServiceConversation
+            :request-id="request.id"
+            :open="canTalk(request.status)"
+            placeholder="Responda a loja ou tire uma dúvida."
+            @sent="load"
+          />
+        </div>
+        <div class="flex flex-col gap-5">
           <BaseCard
             v-if="request.rejectionReason || request.cancellationReason"
             title="Motivo"

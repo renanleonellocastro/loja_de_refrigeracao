@@ -45,6 +45,7 @@ describe('request queue', () => {
         paged([]),
         paged([]),
         paged([]),
+        paged([]),
         problem(500, 'Erro.'),
         paged([requestListItem()]),
       )
@@ -60,6 +61,7 @@ describe('request queue', () => {
     expect(text()).toContain('Em conversa');
     expect(text()).toContain('Carla Cliente');
     expect(tabLabels()).toEqual([
+      'Abertas 7',
       'Solicitado 2',
       'Em conversa 1',
       'Aprovado 0',
@@ -74,7 +76,7 @@ describe('request queue', () => {
     press('Próxima página');
     await settle();
     expect(calls()[1]!.url.searchParams.get('page')).toBe('2');
-    expect(tabLabels()[0]).toBe('Solicitado');
+    expect(tabLabels()[0]).toBe('Abertas');
 
     openTab('Todas');
     await settle();
@@ -86,10 +88,14 @@ describe('request queue', () => {
     await settle();
     expect(text()).toContain('Nenhuma solicitação: cancelado');
 
+    openTab('Abertas');
+    await settle();
+    expect(text()).toContain('Nenhuma solicitação aberta');
+
     await fill('Buscar solicitações', 'Carla');
     await wait(350);
     await settle();
-    expect(calls()[4]!.url.searchParams.get('q')).toBe('Carla');
+    expect(calls()[5]!.url.searchParams.get('q')).toBe('Carla');
     expect(api.called(FACETS).at(-1)!.url.searchParams.get('q')).toBe('Carla');
     expect(text()).toContain('Nada encontrado para “Carla”');
 
@@ -103,12 +109,14 @@ describe('request queue', () => {
     page.unmount();
   });
 
-  it('starts on the new requests when the address has no status', async () => {
+  it('starts on the open requests when the address has no status', async () => {
     useAuthStore().apply(session(MANAGER_USER));
     const api = mockApi().on('GET /api/v1/service-requests', paged([]));
     await mountSuspended(QueuePage, { route: '/solicitacoes?estado=OUTRO' });
     await settle();
-    expect(api.called('GET /api/v1/service-requests')[0]!.url.searchParams.get('status')).toBe('REQUESTED');
+    expect(api.called('GET /api/v1/service-requests')[0]!.url.searchParams.get('status')).toBe(
+      'REQUESTED,AWAITING_CUSTOMER,APPROVED,SCHEDULED,AWAITING_COMPLETION_APPROVAL',
+    );
   });
 });
 

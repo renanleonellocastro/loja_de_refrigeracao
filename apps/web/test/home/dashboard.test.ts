@@ -74,6 +74,16 @@ describe('staff dashboard', () => {
     page.unmount();
   });
 
+  it('leaves the next visit out when nothing is scheduled ahead', async () => {
+    useAuthStore().apply(session(MANAGER_USER));
+    mockApi().on(DASHBOARD, { body: managementDashboard({ agendaToday: [] }) });
+    const page = await mountSuspended(DashboardPage, { route: '/painel' });
+    await settle();
+    expect(page.text()).toContain('Nenhuma visita marcada para hoje.');
+    expect(page.find('[data-testid="next-visit"]').exists()).toBe(false);
+    page.unmount();
+  });
+
   it('shows empty states, one visit and a failure with retry', async () => {
     useAuthStore().apply(session(MANAGER_USER));
     const one = managementDashboard({ lowStock: { total: 0, items: [] } });
@@ -81,7 +91,13 @@ describe('staff dashboard', () => {
     mockApi().on(
       DASHBOARD,
       problem(500, 'Erro.'),
-      { body: managementDashboard({ agendaToday: [], lowStock: { total: 0, items: [] } }) },
+      {
+        body: managementDashboard({
+          agendaToday: [],
+          nextVisit: appointment({ id: 12 }),
+          lowStock: { total: 0, items: [] },
+        }),
+      },
       { body: one },
     );
     const page = await mountSuspended(DashboardPage, { route: '/painel' });
@@ -93,6 +109,7 @@ describe('staff dashboard', () => {
       .trigger('click');
     await settle();
     expect(page.text()).toContain('Nenhuma visita marcada para hoje.');
+    expect(page.find('[data-testid="next-visit"]').attributes('href')).toBe('/agenda/12');
     expect(page.text()).toContain('nenhum produto abaixo do mínimo');
     page.unmount();
 

@@ -1,6 +1,11 @@
 <script setup lang="ts">
-/** Stock and archive flags of a product for the staff lists and the edit page. */
-defineProps<{ product: { archived: boolean; lowStock: boolean; stockAvailable: number } }>();
+/**
+ * Stock, archive and photo flags of a product for the staff lists and the edit page. "Sem foto" shows only
+ * when the cover is known to be missing (the lists pass it), so staff see which products still need one.
+ */
+defineProps<{
+  product: { archived: boolean; lowStock: boolean; stockAvailable: number; cover?: unknown };
+}>();
 </script>
 
 <template>
@@ -19,6 +24,12 @@ defineProps<{ product: { archived: boolean; lowStock: boolean; stockAvailable: n
       v-else-if="product.lowStock"
       class="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-on-warning-soft"
       >Estoque baixo</span
+    >
+    <span
+      v-if="product.cover === null"
+      class="rounded-full bg-info-soft px-2 py-0.5 text-xs font-semibold text-on-info-soft"
+      data-testid="no-photo"
+      >Sem foto</span
     >
   </span>
 </template>

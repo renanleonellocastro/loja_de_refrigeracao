@@ -160,9 +160,14 @@ onBeforeUnmount(() => clearInterval(timer));
               Ver agenda
             </BaseButton>
           </template>
-          <p v-if="management.agendaToday.length === 0" class="text-text-muted">
-            Nenhuma visita marcada para hoje.
-          </p>
+          <div v-if="management.agendaToday.length === 0" class="flex flex-col gap-3">
+            <p class="text-text-muted">Nenhuma visita marcada para hoje.</p>
+            <AgendaNextVisit
+              v-if="management.nextVisit"
+              :appointment="management.nextVisit"
+              show-technician
+            />
+          </div>
           <div v-else class="flex flex-col gap-5">
             <section
               v-for="group in management.agendaToday"

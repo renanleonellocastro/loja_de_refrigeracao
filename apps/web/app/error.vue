@@ -5,6 +5,10 @@ const props = defineProps<{ error: NuxtError }>();
 
 const online = useOnline();
 const route = useRoute();
+const auth = useAuthStore();
+
+/** The signed in area shell only makes sense with a person; a visitor sees the error inside the public site. */
+const layout = computed(() => (auth.signedIn ? undefined : 'default'));
 
 const kind = computed(() => errorKindFor(props.error.statusCode, online.value));
 
@@ -16,7 +20,7 @@ function retry(): void {
 </script>
 
 <template>
-  <NuxtLayout>
+  <NuxtLayout :name="layout">
     <ErrorState :kind="kind" :status-code="error.statusCode" @retry="retry" />
   </NuxtLayout>
 </template>

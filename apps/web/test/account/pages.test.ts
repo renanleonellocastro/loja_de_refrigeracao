@@ -110,6 +110,9 @@ describe('registration page', () => {
     await fill('CPF', '52998224725');
     await fill('Crie uma senha', 'Senha-Forte-2026');
     await fill('Confirme a senha', 'Senha-Forte-2026');
+    expect(page.findComponent({ name: 'FormAddressFields' }).exists()).toBe(false);
+    click('Adicionar endereço agora (opcional)');
+    await flushPromises();
     page
       .findComponent({ name: 'FormAddressFields' })
       .vm.$emit('update:modelValue', { ...PROFILE.address, complement: '' });
@@ -204,7 +207,7 @@ describe('profile page', () => {
     click('Tentar de novo');
     await flushPromises();
     expect(page.get('#perfil-nome').text()).toBe('Carla Cliente');
-    expect(page.text()).toContain('Conta criada em 3 de outubro de 2026');
+    expect(page.text()).toContain('Conta criada em 03/10/2026');
     expect(page.text()).toContain('Baixar meus dados');
     const replace = vi.spyOn(useRouter(), 'replace').mockResolvedValue(undefined);
     const tabs = page.findComponent({ name: 'BaseTabs' });
@@ -313,7 +316,8 @@ describe('notifications page', () => {
     click('Tentar de novo');
     await flushPromises();
     expect(page.text()).toContain('1 não lida.');
-    expect(page.text()).toContain('03/10/2026, 14:30');
+    expect(page.text()).toContain('14:30');
+    expect(page.find('h2').text()).toBe('sábado, 3 de outubro');
     click(page.findAll('li button')[0]!.text());
     await flushPromises();
     expect(api.called('POST /api/v1/me/notifications/1/read')).toHaveLength(1);

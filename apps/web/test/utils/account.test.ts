@@ -8,7 +8,7 @@ import {
   validateAddress,
 } from '~/utils/address';
 import { ApiError, problemToError, toApiError, unwrap } from '~/utils/api-error';
-import { formatDate, formatDateTime } from '~/utils/masks';
+import { formatDate, formatDateTime, formatShortDate } from '~/utils/masks';
 import { PRIVATE_ROUTES } from '~/utils/routes';
 import { accountHomeFor, firstName, landingFor, safeRedirect } from '~/utils/session';
 import { validateNewPassword, validatePerson } from '~/utils/validation';
@@ -87,6 +87,7 @@ describe('session helpers', () => {
   it('formats dates in the store time zone', () => {
     expect(formatDate('2026-10-03T15:00:00.000Z')).toBe('3 de outubro de 2026');
     expect(formatDateTime('2026-10-03T17:30:00.000Z')).toBe('03/10/2026, 14:30');
+    expect(formatShortDate('2026-10-04T02:30:00.000Z')).toBe('03/10/2026');
   });
 });
 

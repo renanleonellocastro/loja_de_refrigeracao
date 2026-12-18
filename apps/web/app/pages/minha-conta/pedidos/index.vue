@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ChevronRight } from 'lucide-vue-next';
-import { formatDate, formatMoney } from '~/utils/masks';
+import { Package } from 'lucide-vue-next';
+import { formatMoney, formatShortDate } from '~/utils/masks';
 import { countLabel } from '~/utils/catalog';
 
 /** UC Consultar Pedidos (RF-23): the orders of the signed in customer, newest first. */
@@ -35,46 +35,42 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-3xl flex-col gap-5">
+  <div class="mx-auto flex max-w-3xl flex-col gap-(--rc-section-gap)">
+    <AccountSectionNav />
+
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
 
-    <div v-else-if="!loaded" class="flex flex-col gap-3" role="status">
+    <div v-else-if="!loaded" role="status">
       <span class="sr-only">Carregando pedidos…</span>
-      <BaseSkeleton v-for="n in 3" :key="n" class="h-24 w-full rounded-xl" />
+      <BaseSkeleton preset="list" />
     </div>
 
     <BaseEmptyState
       v-else-if="items.length === 0"
       title="Nenhum pedido por aqui ainda"
       text="Que tal dar uma olhada nos produtos? Você reserva pelo site e paga na retirada."
+      :icon="Package"
     >
-      <template #illustration>
-        <img src="/illustrations/vazio-pedidos.svg" alt="" width="240" height="180" class="h-36 w-auto" />
-      </template>
       <template #action><BaseButton to="/produtos">Ver produtos</BaseButton></template>
     </BaseEmptyState>
 
     <template v-else>
-      <ul class="flex flex-col gap-3" aria-label="Pedidos">
-        <li v-for="order in items" :key="order.id">
-          <NuxtLink
-            :to="`/minha-conta/pedidos/${order.id}`"
-            class="flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary hover:bg-surface-sunken"
-          >
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="font-bold text-text tabular-nums">Pedido {{ order.number }}</span>
-                <BaseStatusBadge kind="order" :status="order.status" size="sm" />
-              </div>
-              <p class="mt-1 text-sm text-text-muted">
-                {{ formatDate(order.createdAt) }} · {{ countLabel(order.itemCount, 'item', 'itens') }} ·
-                <span class="font-semibold text-text tabular-nums">{{ formatMoney(order.totalCents) }}</span>
-              </p>
-            </div>
-            <ChevronRight class="size-5 shrink-0 text-text-muted" aria-hidden="true" />
-          </NuxtLink>
-        </li>
-      </ul>
+      <BaseListGroup>
+        <BaseListRow
+          v-for="order in items"
+          :key="order.id"
+          :title="`Pedido ${order.number}`"
+          :meta="`${formatShortDate(order.createdAt)} · ${countLabel(order.itemCount, 'item', 'itens')}`"
+          :to="`/minha-conta/pedidos/${order.id}`"
+        >
+          <template #trailing>
+            <span class="flex flex-col items-end gap-1">
+              <span class="rc-money font-semibold text-text">{{ formatMoney(order.totalCents) }}</span>
+              <BaseStatusBadge kind="order" :status="order.status" size="sm" />
+            </span>
+          </template>
+        </BaseListRow>
+      </BaseListGroup>
       <BasePagination v-model:page="page" :total="pages" label="Páginas de pedidos" />
     </template>
   </div>

@@ -79,10 +79,10 @@ async function submit(): Promise<void> {
 
 <template>
   <div v-if="expired" class="flex flex-col items-center text-center" role="status">
-    <span class="flex size-16 items-center justify-center rounded-full bg-warning-soft text-on-warning-soft">
+    <span class="flex size-14 items-center justify-center rounded-full bg-warning-soft text-on-warning-soft">
       <LinkIcon class="size-7" aria-hidden="true" />
     </span>
-    <h1 class="mt-5 text-3xl font-extrabold text-text">Este link não vale mais</h1>
+    <h1 class="mt-5 font-display text-h1 font-extrabold text-text">Este link não vale mais</h1>
     <p class="mt-3 text-text-muted">{{ copy.expiredText }}</p>
     <div class="mt-7 flex w-full flex-col gap-3">
       <BaseButton to="/esqueci-minha-senha" size="lg" block>Pedir um novo link</BaseButton>
@@ -91,7 +91,7 @@ async function submit(): Promise<void> {
   </div>
   <div v-else>
     <p class="rc-eyebrow text-link">{{ copy.eyebrow }}</p>
-    <h1 class="mt-2 text-3xl font-extrabold text-text sm:text-4xl">{{ copy.title }}</h1>
+    <h1 class="mt-2 font-display text-h1 font-extrabold text-text text-balance">{{ copy.title }}</h1>
     <p class="mt-2 text-text-muted">{{ copy.text }}</p>
     <form class="mt-7 flex flex-col gap-5" novalidate @submit.prevent="submit">
       <BasePasswordField
