@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { CheckCheck, Navigation, Phone } from 'lucide-vue-next';
+import { CalendarCheck, CheckCheck, Navigation, Phone } from 'lucide-vue-next';
 import {
   dayRange,
   formatLongDay,
   formatTimeRange,
   mapsUrl,
+  nextVisit,
   storeDay,
+  upcomingRange,
   REPORT_STATUS_LABELS,
 } from '~/utils/agenda';
 import { formatDateTime } from '~/utils/masks';
@@ -21,6 +23,8 @@ const today = storeDay();
 const visits = ref<Appointment[]>([]);
 const loading = ref(true);
 const failed = ref(false);
+/** On a day without visits, the next one still to be done, so "Dia livre" never hides a visit in two days. */
+const upcoming = ref<Appointment | null>(null);
 /** When the visits come from the copy saved on this phone, the time of that copy. */
 const savedAt = ref<string | null>(null);
 /**
@@ -56,12 +60,21 @@ function showLive(result: Appointment[]): void {
   saveDay({ userId: auth.user!.id, day: today, savedAt: new Date().toISOString(), visits: visits.value });
 }
 
+/** Without the next visit the empty day still shows; it is only a hint. */
+async function loadUpcoming(): Promise<void> {
+  const query = upcomingRange(today);
+  const result = await unwrap(api.GET('/api/v1/appointments', { params: { query } })).catch(() => []);
+  upcoming.value = nextVisit(result);
+}
+
 /** Today's visits from the API; without signal, the copy saved on this phone. */
 async function loadLive(): Promise<void> {
   loading.value = true;
   failed.value = false;
+  upcoming.value = null;
   try {
     showLive(await unwrap(api.GET('/api/v1/appointments', { params: { query: dayRange(today) } })));
+    if (visits.value.length === 0) await loadUpcoming();
   } catch {
     showSavedOrFail(readDay(auth.user!.id, today));
   } finally {
@@ -114,9 +127,19 @@ onMounted(load);
     </div>
     <BaseEmptyState
       v-else-if="visits.length === 0"
-      title="Dia livre"
-      text="Quando a loja marcar uma visita para você, ela aparece aqui e na agenda."
-    />
+      :icon="CalendarCheck"
+      :title="upcoming ? 'Hoje está livre' : 'Dia livre'"
+      :text="
+        upcoming
+          ? 'Esta é a próxima visita marcada para você.'
+          : 'Quando a loja marcar uma visita para você, ela aparece aqui e na agenda.'
+      "
+    >
+      <template v-if="upcoming" #next><AgendaNextVisit :appointment="upcoming" /></template>
+      <template v-if="!readOnly" #action>
+        <BaseButton to="/agenda" variant="secondary">Ver agenda</BaseButton>
+      </template>
+    </BaseEmptyState>
     <ol v-else class="flex flex-col gap-4" aria-label="Visitas de hoje">
       <li
         v-for="visit in visits"

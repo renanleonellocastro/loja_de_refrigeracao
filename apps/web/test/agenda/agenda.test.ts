@@ -226,6 +226,48 @@ describe('agenda on the phone', () => {
     expect(text()).toContain('Nenhum atendimento neste dia');
     page.unmount();
   });
+
+  it('points at the next visit after an empty day, ignoring answers of days left behind', async () => {
+    resizeTo(400);
+    useAuthStore().apply(session(MANAGER_USER));
+    const later = appointment({
+      id: 12,
+      startsAt: '2026-10-08T12:00:00.000Z',
+      endsAt: '2026-10-08T13:00:00.000Z',
+    });
+    const api = mockApi()
+      .on('GET /api/v1/employees/availability', availability())
+      .on(
+        LIST,
+        { body: [] },
+        { body: [later] },
+        { body: [] },
+        // The upcoming answer arrives after the person already moved on to another day.
+        () => {
+          press('Próximo dia');
+          return { body: [later] };
+        },
+        { body: [] },
+        // Without the upcoming answer the empty day still shows.
+        problem(500, 'Erro.'),
+        { body: [] },
+      );
+    const page = await mountSuspended(AgendaPage, { route: '/agenda', attachTo: document.body });
+    await settle();
+    expect(text()).toContain('toque num atendimento');
+    const upcoming = api.called(LIST)[1]!.url.searchParams;
+    expect(upcoming.get('from')).toBe('2026-10-06T03:00:00.000Z');
+    expect(upcoming.get('to')).toBe('2026-11-05T03:00:00.000Z');
+    const card = document.querySelector('[data-testid="next-visit"]')!;
+    expect(card.getAttribute('href')).toBe('/agenda/12');
+    expect(card.textContent).toContain('quinta-feira, 8 de outubro, 09:00 às 10:00');
+    expect(card.textContent).toContain('Tiago Técnico');
+
+    press('Próximo dia');
+    await settle();
+    expect(document.querySelector('[data-testid="next-visit"]')).toBeNull();
+    page.unmount();
+  });
 });
 
 describe('visits of removed technicians', () => {
