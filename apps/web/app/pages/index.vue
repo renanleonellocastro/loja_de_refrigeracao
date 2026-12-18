@@ -109,7 +109,11 @@ const REASONS = [
             Conserto, instalação e venda de refrigeração, com atendimento de balcão e técnico que vai até
             você.
           </p>
-          <div class="mt-7 flex flex-wrap items-center gap-x-2 gap-y-3">
+          <!-- Stacked or side by side by breakpoint, never by wrapping: a wrap that flips when the web font
+               loads would shift the illustration below (CLS). -->
+          <div
+            class="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-2 md:flex-col md:items-start md:gap-3 lg:flex-row lg:items-center lg:gap-2"
+          >
             <NuxtLink
               to="/agendar"
               class="inline-flex h-13 items-center gap-2 rounded-md bg-white px-5 font-semibold lg:px-6 text-castro-800 shadow-md transition-transform duration-200 hover:-translate-y-0.5"
