@@ -1,13 +1,14 @@
 import {
   breakpoints,
   dark,
+  layout,
   light,
   motion,
   palette,
   radius,
   shadow,
+  typeScale,
   typography,
-  type SemanticColors,
 } from './tokens.js';
 
 function paletteVariables(): string[] {
@@ -24,8 +25,9 @@ function paletteVariables(): string[] {
   return lines;
 }
 
-function semanticBlock(selector: string, colors: SemanticColors, indent = ''): string {
-  const body = Object.entries(colors)
+/** One rule that declares each value as an --rc-* custom property. */
+function variableBlock(selector: string, values: Readonly<Record<string, string>>, indent = ''): string {
+  const body = Object.entries(values)
     .map(([name, value]) => `${indent}  --rc-${name}: ${value};`)
     .join('\n');
   return `${indent}${selector} {\n${body}\n${indent}}`;
@@ -57,6 +59,13 @@ function fontVariables(): string[] {
   return [`  --font-display: ${typography.display};`, `  --font-sans: ${typography.body};`];
 }
 
+function typeScaleVariables(): string[] {
+  return Object.entries(typeScale).flatMap(([role, { size, lineHeight }]) => [
+    `  --text-${role}: ${size};`,
+    `  --text-${role}--line-height: ${lineHeight};`,
+  ]);
+}
+
 function motionVariables(): string[] {
   return [
     `  --ease-brand: ${motion.ease};`,
@@ -70,6 +79,7 @@ function themeBlock(): string {
   const lines = [
     ...paletteVariables(),
     ...fontVariables(),
+    ...typeScaleVariables(),
     ...prefixedVariables('radius', radius),
     ...prefixedVariables('shadow', shadow),
     ...breakpointVariables(),
@@ -85,19 +95,33 @@ function semanticThemeBlock(): string {
   return `@theme inline {\n${body}\n}`;
 }
 
+function layoutAtWidth(minPixels: number, values: Readonly<Record<string, string>>): string {
+  const nested = variableBlock(':root', values, NESTED_INDENT);
+  return `@media (width >= ${minPixels / PIXELS_PER_REM}rem) {\n${nested}\n}`;
+}
+
+/** Layout rhythm variables: phone defaults, then the tablet and desktop overrides. */
+function layoutBlocks(): string[] {
+  return [
+    variableBlock(':root', layout.phone),
+    layoutAtWidth(breakpoints.md, layout.tablet),
+    layoutAtWidth(breakpoints.lg, layout.desktop),
+  ];
+}
+
 function systemDarkModeBlock(): string {
-  const nested = semanticBlock(':root:not([data-theme="light"])', dark, NESTED_INDENT);
+  const nested = variableBlock(':root:not([data-theme="light"])', dark, NESTED_INDENT);
   return `@media (prefers-color-scheme: dark) {\n${nested}\n}`;
 }
 
 function semanticColorBlocks(): string[] {
   return [
-    semanticBlock(':root', light),
+    variableBlock(':root', light),
     systemDarkModeBlock(),
-    semanticBlock(':root[data-theme="dark"]', dark),
+    variableBlock(':root[data-theme="dark"]', dark),
     SCOPED_PREVIEWS_NOTE,
-    semanticBlock(':where(:root) [data-theme="light"]', light),
-    semanticBlock(':where(:root) [data-theme="dark"]', dark),
+    variableBlock(':where(:root) [data-theme="light"]', light),
+    variableBlock(':where(:root) [data-theme="dark"]', dark),
   ];
 }
 
@@ -108,6 +132,7 @@ export function buildCss(): string {
     themeBlock(),
     semanticThemeBlock(),
     ...semanticColorBlocks(),
+    ...layoutBlocks(),
     ...COLOR_SCHEME_RULES,
     '',
   ];

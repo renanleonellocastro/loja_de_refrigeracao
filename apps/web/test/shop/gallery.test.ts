@@ -71,7 +71,7 @@ describe('CatalogGallery', () => {
 
   it('shows the placeholder without photos and no arrows for one photo', async () => {
     const none = await mountSuspended(CatalogGallery, { props: { images: [], name: 'Peça' } });
-    expect(none.get('img').attributes('src')).toBe('/illustrations/produto-sem-foto.svg');
+    expect(none.get('[data-testid="product-placeholder"]').attributes('aria-label')).toBe('Peça, sem foto');
     expect(none.find('button').exists()).toBe(false);
     const one = await mountSuspended(CatalogGallery, {
       props: { images: detail().images.slice(0, 1), name: 'Peça' },

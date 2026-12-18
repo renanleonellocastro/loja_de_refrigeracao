@@ -41,7 +41,10 @@ describe('BaseButton', () => {
     const button = wrapper.get('button');
     expect(button.attributes('aria-busy')).toBe('true');
     expect(button.attributes('disabled')).toBeDefined();
-    expect(wrapper.find('[data-icon]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="button-spinner"]').exists()).toBe(true);
+    // The label stays in place (transparent), so the width and the accessible name do not change.
+    expect(button.text()).toBe('Salvando');
+    expect(wrapper.get('[data-icon]').element.closest('.opacity-0')).not.toBeNull();
   });
 
   it('renders a link when given a route', async () => {

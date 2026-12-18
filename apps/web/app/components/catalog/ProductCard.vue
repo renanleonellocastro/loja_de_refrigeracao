@@ -18,6 +18,7 @@ defineProps<{ product: ProductSummary; eager?: boolean; headingLevel?: 2 | 3 }>(
         :image="product.cover"
         :alt="product.name"
         :eager="eager"
+        :category-name="product.categoryName"
         class="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
       />
     </div>

@@ -78,16 +78,20 @@ export type SemanticName =
   | 'danger'
   | 'on-danger'
   | 'danger-soft'
-  | 'on-danger-soft';
+  | 'on-danger-soft'
+  | 'badge'
+  | 'on-badge'
+  | 'sidebar'
+  | 'on-sidebar';
 
 export type SemanticColors = Record<SemanticName, string>;
 
 export const light: SemanticColors = {
-  bg: palette.steel[50],
+  bg: '#F7F8FA',
   surface: palette.white,
   'surface-raised': palette.white,
-  'surface-sunken': palette.steel[100],
-  border: palette.steel[200],
+  'surface-sunken': '#F0F2F5',
+  border: '#E4E7EB',
   'border-strong': palette.steel[500],
   text: palette.steel[950],
   'text-muted': palette.steel[600],
@@ -114,21 +118,25 @@ export const light: SemanticColors = {
   'on-danger': palette.white,
   'danger-soft': palette.danger[100],
   'on-danger-soft': palette.danger[800],
+  badge: palette.frost[700],
+  'on-badge': palette.white,
+  sidebar: palette.castro[900],
+  'on-sidebar': palette.white,
 };
 
 export const dark: SemanticColors = {
-  bg: palette.castro[950],
-  surface: '#0F2440',
-  'surface-raised': '#15304F',
-  'surface-sunken': '#081729',
-  border: '#24405F',
+  bg: '#0B1626',
+  surface: '#111F33',
+  'surface-raised': '#17263D',
+  'surface-sunken': '#0D1A2B',
+  border: '#1F3049',
   'border-strong': palette.castro[400],
   text: palette.steel[50],
   'text-muted': palette.steel[300],
   'text-inverse': palette.steel[950],
-  primary: palette.castro[300],
-  'primary-hover': palette.castro[200],
-  'on-primary': palette.castro[950],
+  primary: palette.castro[500],
+  'primary-hover': palette.castro[600],
+  'on-primary': palette.white,
   'brand-band': palette.castro[800],
   'on-brand-band': palette.white,
   accent: palette.frost[300],
@@ -148,6 +156,10 @@ export const dark: SemanticColors = {
   'on-danger': palette.castro[950],
   'danger-soft': '#45141A',
   'on-danger-soft': palette.danger[100],
+  badge: palette.frost[300],
+  'on-badge': '#0B1626',
+  sidebar: '#0D1A2B',
+  'on-sidebar': palette.steel[50],
 };
 
 export const typography = {
@@ -155,8 +167,37 @@ export const typography = {
   body: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
 } as const;
 
-export const radius = { sm: '6px', md: '10px', lg: '16px', xl: '24px', full: '9999px' } as const;
+/** Font size and line height of each role of the type scale (docs/DESIGN.md, "Escala de tipos"). */
+export const typeScale = {
+  display: { size: 'clamp(2rem, 1.4rem + 2.4vw, 3rem)', lineHeight: '1.05' },
+  h1: { size: 'clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem)', lineHeight: '1.15' },
+  h2: { size: '1.125rem', lineHeight: '1.4' },
+  body: { size: 'clamp(1rem, 0.96rem + 0.18vw, 1.0625rem)', lineHeight: '1.55' },
+  sm: { size: '0.875rem', lineHeight: '1.45' },
+  xs: { size: '0.75rem', lineHeight: '1.35' },
+  nav: { size: '0.75rem', lineHeight: '1.2' },
+} as const;
 
+/**
+ * Layout rhythm on a 4 px base, per device class: page gutter, card padding, gap between page sections,
+ * minimum height of a list row and height of the phone bottom bar. Phone values are the default; tablet
+ * and desktop override them.
+ */
+export const layout = {
+  phone: {
+    'page-x': '1rem',
+    'card-p': '1rem',
+    'section-gap': '1.5rem',
+    'row-min': '3.5rem',
+    'bottom-nav-h': '3.8125rem',
+  },
+  tablet: { 'page-x': '1.5rem' },
+  desktop: { 'page-x': '2rem', 'card-p': '1.25rem', 'section-gap': '2rem' },
+} as const;
+
+export const radius = { sm: '6px', md: '10px', lg: '12px', xl: '20px', full: '9999px' } as const;
+
+/** Cards carry only a border; md is for menus and toasts, lg for dialogs and sheets. */
 export const shadow = {
   sm: '0 1px 2px rgb(9 29 53 / 0.08)',
   md: '0 4px 12px rgb(9 29 53 / 0.10), 0 1px 3px rgb(9 29 53 / 0.08)',
@@ -197,4 +238,7 @@ export const contrastPairs: ReadonlyArray<{ fg: SemanticName; bg: SemanticName; 
   { fg: 'focus', bg: 'surface', min: 3 },
   { fg: 'border-strong', bg: 'surface', min: 3 },
   { fg: 'danger', bg: 'surface', min: 3 },
+  { fg: 'primary', bg: 'surface', min: 3 },
+  { fg: 'on-badge', bg: 'badge', min: 4.5 },
+  { fg: 'on-sidebar', bg: 'sidebar', min: 4.5 },
 ];

@@ -27,7 +27,15 @@ describe('BaseCard', () => {
     expect(wrapper.get('h3').text()).toBe('Pedido');
     expect(wrapper.text()).toContain('Feito hoje');
     expect(wrapper.get('footer').text()).toBe('Rodapé');
-    expect(wrapper.classes().join(' ')).toContain('hover:shadow-md');
+    expect(wrapper.classes().join(' ')).toContain('active:scale-[0.99]');
+    expect(wrapper.classes()).not.toContain('shadow-sm');
+  });
+
+  it('leaves the header rule out unless divided', async () => {
+    const flat = await mountSuspended(BaseCard, { props: { title: 'Agenda' } });
+    expect(flat.get('header').classes()).not.toContain('border-b');
+    const divided = await mountSuspended(BaseCard, { props: { title: 'Agenda', divided: true } });
+    expect(divided.get('header').classes()).toContain('border-b');
   });
 
   it('renders only the body without a title', async () => {
@@ -141,6 +149,17 @@ describe('BaseEmptyState', () => {
     expect(wrapper.get('button').text()).toBe('Ver produtos');
   });
 
+  it('shows an icon instead of the illustration and the next item', async () => {
+    const wrapper = await mountSuspended(BaseEmptyState, {
+      props: { title: 'Dia livre', icon: PackageCheck, headingLevel: 4 },
+      slots: { next: () => h('p', 'Próxima visita: domingo, 20/12') },
+    });
+    expect(wrapper.find('[data-testid="empty-icon"] svg').exists()).toBe(true);
+    expect(wrapper.find('img').exists()).toBe(false);
+    expect(wrapper.get('h4').text()).toBe('Dia livre');
+    expect(wrapper.text()).toContain('Próxima visita: domingo, 20/12');
+  });
+
   it('accepts a custom illustration and no text', async () => {
     const wrapper = await mountSuspended(BaseEmptyState, {
       props: { title: 'Vazio' },
@@ -155,6 +174,19 @@ describe('BaseSkeleton', () => {
   it('is hidden from assistive technology', async () => {
     const wrapper = await mountSuspended(BaseSkeleton);
     expect(wrapper.attributes('aria-hidden')).toBe('true');
+    expect(wrapper.classes()).toContain('animate-rc-skeleton');
+  });
+
+  it('draws the list, detail and stats presets', async () => {
+    const list = await mountSuspended(BaseSkeleton, { props: { preset: 'list', rows: 2 } });
+    expect(list.attributes('data-preset')).toBe('list');
+    expect(list.findAll(':scope > div')).toHaveLength(2);
+    const detail = await mountSuspended(BaseSkeleton, { props: { preset: 'detail' } });
+    expect(detail.attributes('data-preset')).toBe('detail');
+    expect(detail.findAll('.h-24')).toHaveLength(3);
+    const stats = await mountSuspended(BaseSkeleton, { props: { preset: 'stats' } });
+    expect(stats.attributes('aria-hidden')).toBe('true');
+    expect(stats.findAll('span')).toHaveLength(4);
   });
 });
 
