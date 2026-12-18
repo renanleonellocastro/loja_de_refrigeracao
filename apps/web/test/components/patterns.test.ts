@@ -196,6 +196,11 @@ describe('BaseListGroup and BaseListRow', () => {
     expect(wrapper.find('[data-badge]').exists()).toBe(true);
     const plain = await mountSuspended(BaseListRow, { props: { title: 'Só título' } });
     expect(plain.findAll('span')).toHaveLength(2);
+    expect(plain.get('span span').classes()).toContain('truncate');
+    const long = await mountSuspended(BaseListRow, {
+      props: { title: 'Ar condicionado split inverter', wrap: true },
+    });
+    expect(long.get('span span').classes()).toContain('line-clamp-2');
   });
 });
 

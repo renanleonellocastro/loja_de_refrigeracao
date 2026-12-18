@@ -74,6 +74,20 @@ export function dayRange(firstDay: string, lastDay = firstDay): { from: string; 
   return { from: fromStoreWall(`${firstDay}T00:00`), to: fromStoreWall(`${addDays(lastDay, 1)}T00:00`) };
 }
 
+/** How far ahead "Próxima visita" looks when a day has no visit. */
+export const UPCOMING_DAYS = 30;
+
+/** The days after `day` where the next visit is searched. */
+export function upcomingRange(day: string): { from: string; to: string } {
+  return dayRange(addDays(day, 1), addDays(day, UPCOMING_DAYS));
+}
+
+/** The first visit still to be done among `appointments`, or null. */
+export function nextVisit(appointments: Appointment[]): Appointment | null {
+  const open = appointments.filter((item) => item.request.status === 'SCHEDULED');
+  return open.sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0] ?? null;
+}
+
 const longDay = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: 'numeric',

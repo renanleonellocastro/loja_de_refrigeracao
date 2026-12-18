@@ -271,6 +271,13 @@ describe('counter sale', () => {
     await settle();
     expect(document.querySelector('[data-testid="counter-total"]')!.textContent).toContain('R$ 1.088,00');
     expect(text()).toContain('3 itens');
+    // Phones: the pinned total leads to the sale panel below the products.
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    expect(document.querySelector('[data-testid="sticky-bar"]')!.textContent).toContain('R$ 1.088,00');
+    click('Ver venda');
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
+    expect(document.activeElement?.id).toBe('builder-order');
     press('Tirar Gás R134a da venda');
     await settle();
     expect(document.querySelector('[data-testid="counter-total"]')!.textContent).toContain('R$ 998,00');

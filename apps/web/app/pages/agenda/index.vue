@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
 import type { CalendarView } from '~/components/agenda/Calendar.vue';
-import { dayRange, etagOf, storeDay, technicianColor, toCalendarEvent, type Person } from '~/utils/agenda';
+import {
+  dayRange,
+  etagOf,
+  nextVisit,
+  storeDay,
+  technicianColor,
+  toCalendarEvent,
+  upcomingRange,
+  type Person,
+} from '~/utils/agenda';
 
 /**
  * UC Consultar Agenda (RF-35): month, week, day and list on desktop, week on tablets and a day list with swipe
@@ -37,6 +46,8 @@ const range = ref<Period | null>(null);
 const day = ref(storeDay());
 const technicians = ref<Person[]>([]);
 const technician = ref(typeof route.query.tecnico === 'string' ? route.query.tecnico : ALL);
+/** Phones: the next visit after an empty day. */
+const upcoming = ref<Appointment | null>(null);
 
 const isPhone = computed(() => viewport.value === 'phone');
 const views = computed(() => (viewport.value === 'desktop' ? DESKTOP_VIEWS : TABLET_VIEWS));
@@ -55,6 +66,12 @@ function fetchAppointments(period: Period): Promise<Appointment[] | null> {
   return unwrap(api.GET('/api/v1/appointments', { params: { query } })).catch(() => null);
 }
 
+/** An empty day on the phone looks ahead for the next visit; without it the empty day still shows. */
+async function loadUpcoming(id: number): Promise<void> {
+  const result = await fetchAppointments(upcomingRange(day.value));
+  if (id === loadId) upcoming.value = nextVisit(result ?? []);
+}
+
 let loadId = 0;
 async function load(): Promise<void> {
   const current = isPhone.value ? dayRange(day.value) : range.value;
@@ -62,12 +79,14 @@ async function load(): Promise<void> {
   const id = ++loadId;
   loading.value = true;
   failed.value = false;
+  upcoming.value = null;
   const result = await fetchAppointments(current);
   // Only the answer of the last request counts, so a fast swipe never shows the wrong day.
   if (id !== loadId) return;
   loading.value = false;
   if (result) appointments.value = result;
   else failed.value = true;
+  if (isPhone.value && result?.length === 0) await loadUpcoming(id);
 }
 
 async function loadTechnicians(): Promise<void> {
@@ -183,7 +202,7 @@ onMounted(() => {
       <p class="max-w-prose text-text-muted">
         {{
           manage
-            ? 'Atendimentos de toda a equipe. Cada técnico tem uma cor; clique num atendimento para abrir.'
+            ? `Atendimentos de toda a equipe. Cada técnico tem uma cor; ${viewport === 'desktop' ? 'clique' : 'toque'} num atendimento para abrir.`
             : 'Seus atendimentos. Toque num atendimento para ver o endereço e finalizar.'
         }}
       </p>
@@ -231,6 +250,7 @@ onMounted(() => {
       :appointments="appointments"
       :loading="loading"
       :show-technician="manage"
+      :next="upcoming"
       @change="onDay"
     />
     <template v-else>
