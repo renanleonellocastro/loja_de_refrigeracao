@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApiSchemas } from '@rc/contracts';
-import { ChevronDown, FilterX } from 'lucide-vue-next';
+import { ChevronDown, History } from 'lucide-vue-next';
 import { formatDateTime } from '~/utils/masks';
 import { auditActionLabel, auditResourceLabel, prettyJson } from '~/utils/staff';
 
@@ -16,6 +16,7 @@ const filters = reactive({ from: '', to: '', resourceType: '', actorId: '' });
 const team = ref<Map<number, string>>(new Map());
 
 const filtered = computed(() => Object.values(filters).some(Boolean));
+const activeFilters = computed(() => Object.values(filters).filter(Boolean).length);
 const resourceOptions = computed<SelectOption[]>(() => [
   { value: '', label: 'Todos os tipos' },
   ...Object.entries(AUDIT_RESOURCES).map(([value, label]) => ({ value, label })),
@@ -76,29 +77,33 @@ onMounted(() => {
 
 <template>
   <div class="mx-auto flex max-w-5xl flex-col gap-5">
-    <BaseCard padding="md">
-      <form
-        class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        aria-label="Filtros da auditoria"
-        @submit.prevent
-      >
-        <BaseTextField v-model="filters.from" label="De" type="date" />
-        <BaseTextField v-model="filters.to" label="Até" type="date" />
-        <BaseSelect v-model="filters.resourceType" label="Tipo de registro" :options="resourceOptions" />
-        <BaseSelect v-model="filters.actorId" label="Autor" :options="authorOptions" />
-      </form>
-      <div v-if="filtered" class="mt-3 flex justify-end">
-        <BaseButton variant="ghost" size="sm" @click="clearFilters">
-          <FilterX class="size-4" aria-hidden="true" /> Limpar filtros
+    <BaseFilterBar
+      :searchable="false"
+      :active-count="activeFilters"
+      sheet-title="Filtros da auditoria"
+      @clear="clearFilters"
+    >
+      <template #filters>
+        <div class="md:w-44"><BaseTextField v-model="filters.from" label="De" type="date" /></div>
+        <div class="md:w-44"><BaseTextField v-model="filters.to" label="Até" type="date" /></div>
+        <BaseSelect
+          v-model="filters.resourceType"
+          class="md:w-56"
+          label="Tipo de registro"
+          :options="resourceOptions"
+        />
+        <BaseSelect v-model="filters.actorId" class="md:w-56" label="Autor" :options="authorOptions" />
+        <BaseButton v-if="filtered" variant="ghost" class="hidden md:inline-flex" @click="clearFilters">
+          Limpar filtros
         </BaseButton>
-      </div>
-    </BaseCard>
+      </template>
+    </BaseFilterBar>
 
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
 
-    <div v-else-if="loading" class="flex flex-col gap-3" role="status">
+    <div v-else-if="loading" role="status">
       <span class="sr-only">Carregando auditoria…</span>
-      <BaseSkeleton v-for="index in 5" :key="index" class="h-20 w-full rounded-lg" />
+      <BaseSkeleton preset="list" :rows="5" />
     </div>
 
     <BaseEmptyState
@@ -109,17 +114,23 @@ onMounted(() => {
           ? 'Amplie o período ou limpe os filtros para ver mais.'
           : 'Cada alteração feita pela equipe aparece aqui, com quem fez e quando.'
       "
+      :icon="History"
     >
-      <template #illustration>
-        <img src="/illustrations/vazio-busca.svg" alt="" class="h-32 w-auto" />
+      <template v-if="filtered" #action>
+        <BaseButton variant="secondary" @click="clearFilters">Limpar filtros</BaseButton>
       </template>
     </BaseEmptyState>
 
-    <ul v-else class="flex flex-col gap-3" aria-label="Registros da auditoria">
+    <ul
+      v-else
+      role="list"
+      class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
+      aria-label="Registros da auditoria"
+    >
       <li v-for="log in logs" :key="log.id">
-        <details class="group rounded-lg border border-border bg-surface shadow-sm">
+        <details class="group">
           <summary
-            class="flex min-h-11 cursor-pointer list-none flex-col gap-1 p-4 sm:flex-row sm:items-center sm:gap-4 [&::-webkit-details-marker]:hidden"
+            class="flex min-h-(--rc-row-min) cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-sunken [&::-webkit-details-marker]:hidden"
           >
             <span class="min-w-0 flex-1">
               <span class="font-semibold text-text">
@@ -131,12 +142,12 @@ onMounted(() => {
                 <time :datetime="log.createdAt">{{ formatDateTime(log.createdAt) }}</time>
               </span>
             </span>
-            <span class="inline-flex items-center gap-1 text-sm font-semibold text-link">
-              Ver antes e depois
-              <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            <span class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-link">
+              <span class="sr-only sm:not-sr-only">Ver antes e depois</span>
+              <ChevronDown class="size-4.5 transition-transform group-open:rotate-180" aria-hidden="true" />
             </span>
           </summary>
-          <div class="grid gap-3 border-t border-border p-4 md:grid-cols-2">
+          <div class="grid gap-3 border-t border-border bg-surface-sunken/40 p-4 md:grid-cols-2">
             <div>
               <p class="mb-1 text-sm font-semibold text-text-muted">Antes</p>
               <pre
@@ -149,9 +160,7 @@ onMounted(() => {
                 class="max-h-80 overflow-auto rounded-md bg-surface-sunken p-3 text-xs leading-relaxed text-text"
                 >{{ prettyJson(log.after) }}</pre>
             </div>
-            <p class="text-xs text-text-muted md:col-span-2">
-              Ação {{ log.action }} · IP {{ log.ip ?? 'não registrado' }}
-            </p>
+            <p class="text-xs text-text-muted md:col-span-2">IP {{ log.ip ?? 'não registrado' }}</p>
           </div>
         </details>
       </li>

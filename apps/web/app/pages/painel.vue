@@ -10,8 +10,8 @@ import {
   PackageCheck,
   ReceiptText,
   TriangleAlert,
-  Wallet,
 } from 'lucide-vue-next';
+import type { StatTone } from '~/components/base/StatTile.vue';
 import { formatLongDay, formatTimeRange, storeDay } from '~/utils/agenda';
 import { formatMoney } from '~/utils/masks';
 
@@ -28,42 +28,49 @@ const DASHBOARD_TILES: ReadonlyArray<{
   label: string;
   to: string;
   icon: Component;
+  tone: StatTone;
   count: (management: Management) => number;
 }> = [
   {
     label: 'Pedidos em análise',
     to: '/pedidos?estado=PENDING_REVIEW',
     icon: Package,
+    tone: 'warning',
     count: (management) => management.ordersByStatus.PENDING_REVIEW,
   },
   {
     label: 'Prontos para retirada',
     to: '/pedidos?estado=READY_FOR_PICKUP',
     icon: PackageCheck,
+    tone: 'success',
     count: (management) => management.ordersByStatus.READY_FOR_PICKUP,
   },
   {
     label: 'Solicitações novas',
     to: '/solicitacoes?estado=REQUESTED',
     icon: Inbox,
+    tone: 'info',
     count: (management) => management.openServiceRequests.REQUESTED,
   },
   {
     label: 'Aguardando o cliente',
     to: '/solicitacoes?estado=AWAITING_CUSTOMER',
     icon: MessageCircle,
+    tone: 'progress',
     count: (management) => management.openServiceRequests.AWAITING_CUSTOMER,
   },
   {
     label: 'Orçamentos a responder',
     to: '/orcamentos?estado=REQUESTED',
     icon: ReceiptText,
+    tone: 'info',
     count: (management) => management.quotesAwaitingAnswer,
   },
   {
     label: 'Finalizações a aprovar',
     to: '/aprovacoes',
     icon: BadgeCheck,
+    tone: 'warning',
     count: (management) => management.reportsAwaitingApproval,
   },
 ];
@@ -88,9 +95,11 @@ async function load(): Promise<void> {
   }
 }
 
-const tiles = computed(() =>
-  DASHBOARD_TILES.map(({ count, ...tile }) => ({ ...tile, value: count(management.value!) })),
-);
+/** What needs attention comes first; the zeros keep their order at the end, muted. */
+const tiles = computed(() => {
+  const all = DASHBOARD_TILES.map(({ count, ...tile }) => ({ ...tile, value: count(management.value!) }));
+  return [...all.filter((tile) => tile.value > 0), ...all.filter((tile) => tile.value === 0)];
+});
 
 const visitsToday = computed(() =>
   management.value!.agendaToday.reduce((sum, group) => sum + group.appointments.length, 0),
@@ -109,61 +118,38 @@ onBeforeUnmount(() => clearInterval(timer));
 </script>
 
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-(--rc-section-gap)">
     <p class="text-text-muted first-letter:uppercase">{{ formatLongDay(storeDay()) }}</p>
 
     <p class="sr-only" role="status">{{ loading ? 'Carregando o painel…' : '' }}</p>
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
-    <div v-else-if="loading" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <BaseSkeleton v-for="n in 6" :key="n" class="h-28 w-full rounded-xl" />
-    </div>
+    <BaseSkeleton v-else-if="loading" preset="stats" />
 
     <template v-else-if="management">
-      <section aria-labelledby="indicadores-titulo">
-        <h2 id="indicadores-titulo" class="sr-only">Indicadores</h2>
-        <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <li v-for="tile in tiles" :key="tile.label">
-            <NuxtLink
+      <section aria-labelledby="indicadores-titulo" class="flex flex-col gap-3">
+        <h2 id="indicadores-titulo" class="font-sans text-h2 font-semibold text-text">A fazer agora</h2>
+        <ul class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <li v-for="tile in tiles" :key="tile.label" class="flex">
+            <BaseStatTile
+              class="w-full"
+              :label="tile.label"
+              :value="tile.value"
+              :tone="tile.tone"
+              :icon="tile.icon"
               :to="tile.to"
-              class="flex h-full items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-[box-shadow,border-color] hover:border-primary/40 hover:shadow-md"
               data-testid="kpi"
-            >
-              <span
-                class="flex size-12 shrink-0 items-center justify-center rounded-lg"
-                :class="
-                  tile.value > 0 ? 'bg-warning-soft text-on-warning-soft' : 'bg-info-soft text-on-info-soft'
-                "
-              >
-                <component :is="tile.icon" class="size-6" aria-hidden="true" />
-              </span>
-              <span class="flex flex-col">
-                <span class="text-3xl font-extrabold text-text tabular-nums">{{ tile.value }}</span>
-                <span class="text-text-muted">{{ tile.label }}</span>
-              </span>
-            </NuxtLink>
-          </li>
-          <li>
-            <div
-              class="flex h-full items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
-              data-testid="revenue"
-            >
-              <span
-                class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-success-soft text-on-success-soft"
-              >
-                <Wallet class="size-6" aria-hidden="true" />
-              </span>
-              <span class="flex flex-col">
-                <span class="text-2xl font-extrabold text-text tabular-nums">
-                  {{ formatMoney(management.serviceRevenueMonthCents) }}
-                </span>
-                <span class="text-text-muted">Serviços aprovados no mês</span>
-              </span>
-            </div>
+            />
           </li>
         </ul>
+        <p class="text-sm text-text-muted" data-testid="revenue">
+          Serviços aprovados no mês:
+          <strong class="rc-money font-semibold text-text">{{
+            formatMoney(management.serviceRevenueMonthCents)
+          }}</strong>
+        </p>
       </section>
 
-      <div class="grid gap-8 lg:grid-cols-[3fr_2fr]">
+      <div class="grid gap-(--rc-section-gap) lg:grid-cols-[3fr_2fr]">
         <BaseCard
           title="Agenda de hoje"
           :description="`${visitsToday} ${visitsToday === 1 ? 'visita' : 'visitas'}`"
@@ -184,14 +170,14 @@ onBeforeUnmount(() => clearInterval(timer));
               :aria-label="group.employee.name"
               data-testid="agenda-group"
             >
-              <h3 class="font-bold text-text">{{ group.employee.name }}</h3>
+              <h3 class="font-sans text-sm font-semibold text-text-muted">{{ group.employee.name }}</h3>
               <ul class="mt-2 flex flex-col divide-y divide-border">
                 <li v-for="visit in group.appointments" :key="visit.id">
                   <NuxtLink
                     :to="`/agenda/${visit.id}`"
                     class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 hover:underline"
                   >
-                    <span class="font-semibold text-text tabular-nums">
+                    <span class="font-semibold whitespace-nowrap text-text tabular-nums">
                       {{ formatTimeRange(visit.startsAt, visit.endsAt) }}
                     </span>
                     <span class="min-w-0 flex-1 text-text-muted">

@@ -128,6 +128,25 @@ describe('BaseFilterBar', () => {
     wrapper.unmount();
   });
 
+  it('keeps only the filters button on phones when the list has no text search', async () => {
+    const screen = stubWideScreen(false);
+    const wrapper = await mountSuspended(BaseFilterBar, {
+      props: { searchable: false },
+      slots: { filters: () => h('label', 'Autor') },
+    });
+    await flushPromises();
+    screen.change(false);
+    await flushPromises();
+    expect(wrapper.find('input').exists()).toBe(false);
+    expect(wrapper.get('button').classes()).toContain('flex-1');
+    expect(wrapper.get('.md\\:hidden').exists()).toBe(true);
+    const withAction = await mountSuspended(BaseFilterBar, {
+      props: { searchable: false },
+      slots: { action: () => h('a', { href: '/novo' }, 'Novo') },
+    });
+    expect(withAction.get('a').element.parentElement!.className).not.toContain('md:hidden');
+  });
+
   it('is only a search field without filters', async () => {
     stubWideScreen(false);
     const wrapper = await mountSuspended(BaseFilterBar, { props: { placeholder: 'Nome' } });
@@ -135,6 +154,7 @@ describe('BaseFilterBar', () => {
     expect(wrapper.find('button').exists()).toBe(false);
     expect(wrapper.get('input').attributes('placeholder')).toBe('Nome');
     expect(wrapper.get('.sr-only').text()).toBe('Buscar');
+    expect(wrapper.get('label').attributes('for')).toBe(wrapper.get('input').attributes('id'));
   });
 });
 

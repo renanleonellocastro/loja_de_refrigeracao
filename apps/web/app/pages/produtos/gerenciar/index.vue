@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PackagePlus, Search } from 'lucide-vue-next';
+import { PackagePlus } from 'lucide-vue-next';
 import { CONDITION_LABELS } from '~/utils/catalog';
 import { formatMoney } from '~/utils/masks';
 
@@ -25,11 +25,17 @@ const conditionOptions: SelectOption[] = [{ value: '', label: 'Novos e usados' }
 
 const columns: TableColumn[] = [
   { key: 'name', label: 'Produto' },
-  { key: 'categoryName', label: 'Categoria', priority: 'low' },
-  { key: 'condition', label: 'Condição', priority: 'low' },
-  { key: 'priceCents', label: 'Preço', align: 'end' },
-  { key: 'stockAvailable', label: 'Estoque', align: 'end' },
+  { key: 'categoryName', label: 'Categoria', priority: 'low', phone: 'hidden' },
+  { key: 'condition', label: 'Condição', priority: 'low', phone: 'hidden' },
+  { key: 'priceCents', label: 'Preço', align: 'end', phone: 'trailing' },
+  { key: 'stockAvailable', label: 'Estoque', align: 'end', phone: 'hidden' },
 ];
+
+/** Filters other than the text search, for the count on the phone "Filtros" button. */
+const activeFilters = computed(
+  () =>
+    [categoryId.value, condition.value, onlyAvailable.value, includeArchived.value].filter(Boolean).length,
+);
 
 function filterQuery(current: number) {
   const text = query.value.trim();
@@ -85,35 +91,35 @@ function clearFilters(): void {
   condition.value = '';
   onlyAvailable.value = false;
 }
+
+function clearSheetFilters(): void {
+  clearFilters();
+  includeArchived.value = false;
+}
 </script>
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <div class="flex-1">
-        <BaseTextField
-          v-model="query"
-          label="Buscar produtos"
-          type="search"
-          inputmode="search"
-          placeholder="Nome, marca ou modelo"
-          autocomplete="off"
-        >
-          <template #prefix><Search class="size-5" aria-hidden="true" /></template>
-        </BaseTextField>
-      </div>
-      <BaseButton to="/produtos/gerenciar/novo" class="sm:mb-px">
-        <PackagePlus class="size-5" aria-hidden="true" />
-        Cadastrar produto
-      </BaseButton>
-    </div>
-
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-      <FormSelect v-model="categoryId" label="Categoria" :options="categoryOptions" />
-      <FormSelect v-model="condition" label="Condição" :options="conditionOptions" />
-      <BaseSwitch v-model="onlyAvailable" label="Só com estoque" />
-      <BaseSwitch v-model="includeArchived" label="Mostrar arquivados" />
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar produtos"
+      placeholder="Nome, marca ou modelo"
+      :active-count="activeFilters"
+      @clear="clearSheetFilters"
+    >
+      <template #filters>
+        <FormSelect v-model="categoryId" class="md:w-56" label="Categoria" :options="categoryOptions" />
+        <FormSelect v-model="condition" class="md:w-52" label="Condição" :options="conditionOptions" />
+        <BaseSwitch v-model="onlyAvailable" label="Só com estoque" />
+        <BaseSwitch v-model="includeArchived" label="Mostrar arquivados" />
+      </template>
+      <template #action>
+        <BaseButton to="/produtos/gerenciar/novo" aria-label="Cadastrar produto">
+          <PackagePlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Cadastrar produto</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <p class="sr-only" role="status">
       {{ loading ? 'Carregando produtos…' : `${total} produtos encontrados` }}
@@ -128,24 +134,32 @@ function clearFilters(): void {
       row-key="id"
       caption="Lista de produtos"
       :loading="loading"
+      linked
     >
       <template #cell-name="{ row }">
         <span class="flex items-center gap-3">
-          <span class="size-12 shrink-0 overflow-hidden rounded-md bg-surface-sunken">
-            <CatalogProductImage :image="row.cover" alt="" sizes="48px" />
+          <span class="size-10 shrink-0 overflow-hidden rounded-md bg-surface-sunken md:size-12">
+            <CatalogProductImage :image="row.cover" alt="" sizes="48px" :category-name="row.categoryName" />
           </span>
           <span class="flex min-w-0 flex-col gap-1">
             <NuxtLink
               :to="`/produtos/gerenciar/${row.id}`"
-              class="font-semibold text-link underline-offset-4 hover:underline"
+              class="font-semibold text-text underline-offset-4 hover:underline"
               >{{ row.name }}</NuxtLink
             >
             <ProductsBadges :product="row" />
+            <span
+              class="text-sm font-normal md:hidden"
+              :class="row.lowStock ? 'text-on-warning-soft' : 'text-text-muted'"
+              >Estoque: {{ row.stockAvailable }}</span
+            >
           </span>
         </span>
       </template>
       <template #cell-condition="{ row }">{{ CONDITION_LABELS[row.condition] }}</template>
-      <template #cell-priceCents="{ row }">{{ formatMoney(row.priceCents) }}</template>
+      <template #cell-priceCents="{ row }"
+        ><span class="rc-money">{{ formatMoney(row.priceCents) }}</span></template
+      >
       <template #cell-stockAvailable="{ row }">
         <span :class="row.lowStock ? 'font-semibold text-on-warning-soft' : ''">{{
           row.stockAvailable
