@@ -333,6 +333,9 @@ importers:
       '@rc/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      defu:
+        specifier: ^6.1.7
+        version: 6.1.7
       lru-cache:
         specifier: ^11.6.0
         version: 11.6.0
