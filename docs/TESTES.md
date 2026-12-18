@@ -22,6 +22,8 @@ Regra do projeto: **todo código entra com teste, e o CI recusa qualquer mudanç
 
 No CI os jobs de E2E rodam dentro da imagem oficial do Playwright (`mcr.microsoft.com/playwright`) na mesma versão do `@playwright/test` de `apps/e2e/package.json`. Assim o job não baixa navegadores nem instala pacotes do sistema: em dezembro de 2026 uma imagem do runner sem as fontes do apt derrubou o job do WebKit. Jornadas longas (vários logins e varreduras do axe) usam `test.slow()`, porque o WebKit do runner passa dos 30 s padrão.
 
+No job `lighthouse`, o Chrome do runner às vezes grava o trace sem o início da navegação da página (`NO_NAVSTART`), mesmo com o site e a API no ar. O Lighthouse CI já repete cada medição três vezes, mas essa falha pode durar mais que as repetições e derrubar a coleta inteira, como no CI de 18 de dezembro de 2026. Por isso o job refaz a coleta do zero, até três vezes, só quando o erro é `NO_NAVSTART`; qualquer outra falha para o job na hora, e as asserções dos orçamentos rodam uma vez sobre a coleta completa, com os mesmos limites.
+
 Mutação com StrykerJS (pontuação mínima de 85%) roda nos módulos de regras críticas alterados: estoque, máquinas de estado, permissões, dinheiro. Teste de carga k6 antes de cada versão (seção 4).
 
 ## 2. O que cada camada garante

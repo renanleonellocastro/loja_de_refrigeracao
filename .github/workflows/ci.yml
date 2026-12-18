@@ -214,7 +214,24 @@ jobs:
         run: node apps/web/scripts/check-page-cache.mjs http://localhost:3000
       - name: Lighthouse CI (desempenho, acessibilidade, boas práticas e SEO)
         working-directory: apps/web
-        run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
+        # Chrome on the shared runner sometimes records a trace without the page's navigationStart
+        # (NO_NAVSTART). LHCI retries each run three times, but the flake can outlast those retries
+        # and abort the whole collection. Only that error restarts the collection from scratch; any
+        # other failure stops the job, and the assertions always run once on a complete collection.
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if npx --yes @lhci/cli@0.15.1 collect --config=lighthouserc.json 2>&1 | tee "$RUNNER_TEMP/lhci-collect.log"; then
+              break
+            fi
+            if [ "$attempt" = 3 ] || ! grep -q '"code": "NO_NAVSTART"' "$RUNNER_TEMP/lhci-collect.log"; then
+              exit 1
+            fi
+            echo "::warning::Lighthouse NO_NAVSTART on collection attempt $attempt, collecting again"
+            sleep 5
+          done
+          npx --yes @lhci/cli@0.15.1 assert --config=lighthouserc.json
+          npx --yes @lhci/cli@0.15.1 upload --config=lighthouserc.json
       # The CSP is only sent by the production build, so the check for violations runs here (docs/TESTES.md).
       - run: pnpm --filter @rc/e2e exec playwright install --with-deps chromium
       - name: CSP sem violações nas páginas principais (celular, tablet, desktop)
