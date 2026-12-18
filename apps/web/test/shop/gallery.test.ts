@@ -70,8 +70,12 @@ describe('CatalogGallery', () => {
   });
 
   it('shows the placeholder without photos and no arrows for one photo', async () => {
-    const none = await mountSuspended(CatalogGallery, { props: { images: [], name: 'Peça' } });
-    expect(none.get('[data-testid="product-placeholder"]').attributes('aria-label')).toBe('Peça, sem foto');
+    const none = await mountSuspended(CatalogGallery, {
+      props: { images: [], name: 'Peça', categoryName: 'Peças e acessórios' },
+    });
+    const placeholder = none.get('[data-testid="product-placeholder"]');
+    expect(placeholder.attributes('aria-label')).toBe('Peça, sem foto');
+    expect(placeholder.text()).toBe('Sem foto ainda');
     expect(none.find('button').exists()).toBe(false);
     const one = await mountSuspended(CatalogGallery, {
       props: { images: detail().images.slice(0, 1), name: 'Peça' },

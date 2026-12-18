@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, ZoomIn } from 'lucide-vue-next';
  * Product photos: swipe between them on touch screens (native scroll snap), arrows and thumbnails
  * everywhere, and a tap or click on a photo opens the zoom viewer. Without photos it shows the store placeholder.
  */
-const props = defineProps<{ images: ProductImage[]; name: string }>();
+const props = defineProps<{ images: ProductImage[]; name: string; categoryName?: string }>();
 
 type ProductImage = ProductDetail['images'][number];
 
@@ -48,7 +48,7 @@ const ARROW =
 
 <template>
   <div class="flex flex-col gap-3">
-    <div class="relative overflow-hidden rounded-xl border border-border bg-surface-sunken">
+    <div class="relative overflow-hidden rounded-lg border border-border bg-surface-sunken">
       <div
         v-if="images.length > 0"
         ref="track"
@@ -83,7 +83,7 @@ const ARROW =
         </div>
       </div>
       <div v-else class="aspect-square">
-        <CatalogProductImage :image="null" :alt="name" eager />
+        <CatalogProductImage :image="null" :alt="name" :category-name="categoryName" eager />
       </div>
       <span
         v-if="images.length > 0"

@@ -31,6 +31,17 @@ function applyPrice(): void {
   emit('change', { minPrice: toReais(minPrice.value), maxPrice: toReais(maxPrice.value) });
 }
 
+// Long brand lists show the first few; the chosen brand always stays in view.
+const BRANDS_SHOWN = 5;
+const showAllBrands = ref(false);
+const allBrands = computed(() => props.facets?.brands ?? []);
+const visibleBrands = computed(() =>
+  showAllBrands.value
+    ? allBrands.value
+    : allBrands.value.filter((item, index) => index < BRANDS_SHOWN || item.brand === props.filters.brand),
+);
+const hiddenBrandCount = computed(() => allBrands.value.length - visibleBrands.value.length);
+
 const conditions = computed(() =>
   (['NEW', 'USED'] as const).map((condition) => ({
     condition,
@@ -106,7 +117,7 @@ const priceHint = computed(() => {
       </label>
     </fieldset>
 
-    <fieldset v-if="(facets?.brands.length ?? 0) > 0">
+    <fieldset v-if="allBrands.length > 0">
       <legend class="mb-1 text-sm font-bold text-text">Marca</legend>
       <label :class="RADIO">
         <input
@@ -118,7 +129,7 @@ const priceHint = computed(() => {
         />
         Todas
       </label>
-      <label v-for="item in facets?.brands" :key="item.brand" :class="RADIO">
+      <label v-for="item in visibleBrands" :key="item.brand" :class="RADIO">
         <input
           type="radio"
           :name="`${idPrefix}-marca`"
@@ -129,21 +140,23 @@ const priceHint = computed(() => {
         <span class="flex-1">{{ item.brand }}</span>
         <span class="text-xs text-text-muted tabular-nums">{{ item.count }}</span>
       </label>
+      <button
+        v-if="hiddenBrandCount > 0"
+        type="button"
+        class="mt-1 inline-flex min-h-11 items-center px-2 text-sm font-semibold text-link underline-offset-4 hover:underline"
+        @click="showAllBrands = true"
+      >
+        Ver todas as marcas ({{ hiddenBrandCount }} a mais)
+      </button>
     </fieldset>
 
     <fieldset>
       <legend class="mb-1 text-sm font-bold text-text">Faixa de preço</legend>
       <p v-if="priceHint" class="mb-2 text-xs text-text-muted">{{ priceHint }}</p>
-      <form class="flex items-end gap-2" @submit.prevent="applyPrice">
-        <BaseTextField v-model="minPrice" label="De" prefix="R$" inputmode="numeric" class="min-w-0 flex-1" />
-        <BaseTextField
-          v-model="maxPrice"
-          label="Até"
-          prefix="R$"
-          inputmode="numeric"
-          class="min-w-0 flex-1"
-        />
-        <BaseButton type="submit" variant="secondary">Aplicar</BaseButton>
+      <form class="grid grid-cols-2 gap-2" @submit.prevent="applyPrice">
+        <BaseTextField v-model="minPrice" label="De" prefix="R$" inputmode="numeric" />
+        <BaseTextField v-model="maxPrice" label="Até" prefix="R$" inputmode="numeric" />
+        <BaseButton type="submit" variant="secondary" class="col-span-2">Aplicar</BaseButton>
       </form>
     </fieldset>
 

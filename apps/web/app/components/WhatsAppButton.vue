@@ -12,7 +12,7 @@ const href = computed(() => whatsappHref(props.phone, props.message));
     :href="href"
     target="_blank"
     rel="noopener noreferrer"
-    class="group fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#0F7A4F] pr-4 pl-3.5 font-semibold text-white shadow-lg ring-4 ring-white/70 transition-[transform,box-shadow] duration-200 ease-brand hover:-translate-y-0.5 hover:shadow-xl md:right-6 md:bottom-6 dark:ring-castro-950/60"
+    class="rc-whatsapp group fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 inline-flex h-14 items-center gap-2 rounded-full bg-[#0F7A4F] pr-4 pl-3.5 font-semibold text-white shadow-lg ring-4 ring-white/70 transition-[transform,box-shadow] duration-200 ease-brand hover:-translate-y-0.5 hover:shadow-xl md:right-6 md:bottom-6 dark:ring-castro-950/60"
     aria-label="Conversar no WhatsApp (abre em nova aba)"
   >
     <svg viewBox="0 0 32 32" class="size-7 shrink-0" aria-hidden="true">

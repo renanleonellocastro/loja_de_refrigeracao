@@ -58,7 +58,7 @@ const FACTS = [
           atendemos refrigeração comercial. Também vendemos eletrodomésticos novos e usados revisados.
         </p>
       </div>
-      <figure class="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+      <figure class="overflow-hidden rounded-lg border border-border bg-surface">
         <picture>
           <source type="image/avif" :srcset="facadeSrcset('avif')" :sizes="FACADE_SIZES" />
           <source type="image/webp" :srcset="facadeSrcset('webp')" :sizes="FACADE_SIZES" />
@@ -86,7 +86,7 @@ const FACTS = [
           <div
             v-for="fact in FACTS"
             :key="fact.label"
-            class="flex flex-col rounded-xl border border-border bg-surface p-6 text-center shadow-sm"
+            class="flex flex-col rounded-lg border border-border bg-surface p-6 text-center"
           >
             <dt class="text-text-muted">{{ fact.label }}</dt>
             <dd class="order-first text-4xl font-extrabold text-link">{{ fact.value }}</dd>

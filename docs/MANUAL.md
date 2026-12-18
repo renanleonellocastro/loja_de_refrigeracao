@@ -108,7 +108,7 @@ Em **Orçamentos**, abra os pedidos novos e responda com o valor, a validade em 
 
 ### Produtos e estoque
 
-Em **Produtos**, cadastre e edite produtos com preço, condição e categoria, adicione fotos do produto (a primeira vira capa e dá para reordenar) e registre entradas, ajustes e perdas de estoque. Produtos abaixo do mínimo aparecem no painel. Quando uma movimentação ou um pedido deixa um produto abaixo do mínimo, gerentes e super usuários recebem um aviso na central de notificações e por email, uma vez só; o aviso volta a ser enviado se o estoque for reposto e cair de novo.
+Em **Produtos**, cadastre e edite produtos com preço, condição e categoria, adicione fotos do produto (a primeira vira capa e dá para reordenar). Enquanto um produto não tem foto, o site mostra o ícone da categoria com o aviso "Sem foto ainda"; a primeira foto enviada já aparece no catálogo, sem outro passo. Use fotos reais do produto da loja, tiradas no celular mesmo e registre entradas, ajustes e perdas de estoque. Produtos abaixo do mínimo aparecem no painel. Quando uma movimentação ou um pedido deixa um produto abaixo do mínimo, gerentes e super usuários recebem um aviso na central de notificações e por email, uma vez só; o aviso volta a ser enviado se o estoque for reposto e cair de novo.
 
 No celular, o formulário do produto aparece em três etapas: **Identificação**, **Preço e estoque** e **Descrição**. No cadastro, toque em **Continuar** para avançar e em **Cadastrar produto** na última etapa. Na edição, toque no nome da etapa para abrir qualquer uma e salve de onde estiver. Se algum campo precisar de correção, o formulário volta para a etapa dele.
 

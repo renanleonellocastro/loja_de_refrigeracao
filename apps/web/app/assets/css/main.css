@@ -81,6 +81,20 @@
   }
 }
 
+/* Full page loads between pages of the site cross fade, with no JavaScript (skipped with reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* On phones the floating WhatsApp button rises above a sticky action bar, such as "Adicionar ao carrinho". */
+@media (width < 48rem) {
+  body:has([data-testid='sticky-bar']) .rc-whatsapp {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
 /* Centered page width: 1280 px max with the --rc-page-x gutter (16 px phone, 24 px tablet, 32 px desktop). */
 @utility rc-container {
   width: 100%;
