@@ -32,6 +32,28 @@ import {
 const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
 mockNuxtImport('navigateTo', () => navigateMock);
 
+/** Opens the actions menu of a category row and picks one of its items. */
+async function openActions(name: string): Promise<HTMLElement[]> {
+  const trigger = document.querySelector<HTMLElement>(`[aria-label="Ações de ${name}"]`)!;
+  trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  await settle();
+  return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+}
+
+async function choose(name: string, action: string): Promise<void> {
+  const items = await openActions(name);
+  items.find((item) => item.textContent?.trim() === action)!.click();
+  await settle();
+}
+
+async function actionDisabled(name: string, action: string): Promise<boolean> {
+  const items = await openActions(name);
+  const disabled = items.find((item) => item.textContent?.trim() === action)!.hasAttribute('data-disabled');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await settle();
+  return disabled;
+}
+
 const toastTitles = () => useToast().toasts.value.map((toast) => toast.title);
 const CATEGORIES = [category(7, 'Peças e acessórios', 3), category(1, 'Geladeiras', 0)];
 
@@ -145,6 +167,23 @@ describe('product management list', () => {
     toggle('Só com estoque');
     await settle();
     expect(text()).toContain('Nenhum produto com esses filtros');
+    page.unmount();
+  });
+
+  it('clears every filter of the phone sheet, archived included', async () => {
+    useAuthStore().apply(session(MANAGER_USER));
+    const api = mockApi().on('GET /api/v1/products', paged([product()]));
+    const page = await mountSuspended(ProductsPage, { attachTo: document.body });
+    await settle();
+    toggle('Mostrar arquivados');
+    toggle('Só com estoque');
+    await settle();
+    expect(page.findComponent({ name: 'BaseFilterBar' }).props('activeCount')).toBe(2);
+    page.findComponent({ name: 'BaseFilterBar' }).vm.$emit('clear');
+    await settle();
+    const last = api.called('GET /api/v1/products').at(-1)!.url.searchParams;
+    expect(last.get('includeArchived')).toBeNull();
+    expect(last.get('available')).toBeNull();
     page.unmount();
   });
 });
@@ -739,7 +778,7 @@ describe('categories page', () => {
     expect(text()).toContain('3 produtos');
     expect(text()).toContain('0 produtos');
 
-    press('Renomear Geladeiras');
+    await choose('Geladeiras', 'Renomear');
     await settle();
     expect(text()).toContain('Renomear Geladeiras');
     await fill('Nome da categoria', 'Refrigeradores');
@@ -747,20 +786,20 @@ describe('categories page', () => {
     await settle();
     expect(toastTitles()).toContain('Categoria renomeada.');
 
-    press('Renomear Geladeiras');
+    await choose('Geladeiras', 'Renomear');
     await settle();
     press('Fechar');
     await settle();
-    press('Renomear Geladeiras');
+    await choose('Geladeiras', 'Renomear');
     await settle();
     click('Cancelar');
     await settle();
 
-    expect(isDisabled('Subir Peças e acessórios')).toBe(true);
-    press('Subir Geladeiras');
+    expect(await actionDisabled('Peças e acessórios', 'Subir')).toBe(true);
+    await choose('Geladeiras', 'Subir');
     await settle();
     expect(toastTitles()).toContain('Algo deu errado do nosso lado. Tente de novo em instantes.');
-    press('Descer Peças e acessórios');
+    await choose('Peças e acessórios', 'Descer');
     await settle();
     expect(api.called('PUT /api/v1/categories/order')[1]!.body).toEqual({ ids: [1, 7] });
     page.unmount();
@@ -781,19 +820,19 @@ describe('categories page', () => {
     const page = await mountSuspended(CategoriesPage, { attachTo: document.body });
     await settle();
 
-    press('Excluir Geladeiras');
+    await choose('Geladeiras', 'Excluir');
     await settle();
     expect(useConfirm().current.value!.title).toBe('Excluir a categoria Geladeiras?');
     useConfirm().settle(false);
     await settle();
-    press('Excluir Geladeiras');
+    await choose('Geladeiras', 'Excluir');
     await settle();
     useConfirm().settle(true);
     await settle();
     expect(toastTitles()).toContain('Algo deu errado do nosso lado. Tente de novo em instantes.');
 
     // Archived products still belong to the category, so the API asks where they go.
-    press('Excluir Geladeiras');
+    await choose('Geladeiras', 'Excluir');
     await settle();
     useConfirm().settle(true);
     await settle();
@@ -808,7 +847,7 @@ describe('categories page', () => {
     expect(toastTitles()).toContain('Categoria Geladeiras excluída.');
     expect(document.querySelector('[role="dialog"]')).toBeNull();
 
-    press('Excluir Peças e acessórios');
+    await choose('Peças e acessórios', 'Excluir');
     await settle();
     expect(text()).toContain('Ela tem 3 produtos.');
     click('Mover e excluir');
@@ -816,7 +855,7 @@ describe('categories page', () => {
     expect(text()).toContain('Escolha a categoria que recebe os produtos.');
     press('Fechar');
     await settle();
-    press('Excluir Peças e acessórios');
+    await choose('Peças e acessórios', 'Excluir');
     await settle();
     click('Cancelar');
     await settle();

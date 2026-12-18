@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CalendarPlus, Search } from 'lucide-vue-next';
+import { CalendarPlus, Inbox } from 'lucide-vue-next';
 import { formatDateTime } from '~/utils/masks';
 import { REQUESTS_PAGE_SIZE } from '~/utils/service-requests';
 
@@ -38,8 +38,8 @@ const columns: TableColumn[] = [
   { key: 'id', label: 'Número' },
   { key: 'customer', label: 'Cliente' },
   { key: 'serviceType', label: 'Serviço' },
-  { key: 'status', label: 'Estado' },
-  { key: 'createdAt', label: 'Pedida em', priority: 'low' },
+  { key: 'status', label: 'Estado', phone: 'trailing' },
+  { key: 'createdAt', label: 'Pedida em', priority: 'low', phone: 'hidden' },
 ];
 
 function requestsQuery(current: number, search: string) {
@@ -89,20 +89,16 @@ const statusLabel = computed(() =>
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-      <BaseTextField
-        v-model="query"
-        label="Buscar solicitações"
-        type="search"
-        inputmode="search"
+    <div class="flex items-start gap-2">
+      <BaseFilterBar
+        v-model:search="query"
+        class="min-w-0 flex-1"
+        search-label="Buscar solicitações"
         placeholder="Número ou nome do cliente"
-        autocomplete="off"
-      >
-        <template #prefix><Search class="size-5" aria-hidden="true" /></template>
-      </BaseTextField>
-      <BaseButton to="/agendar" variant="secondary">
+      />
+      <BaseButton to="/agendar" aria-label="Nova solicitação">
         <CalendarPlus class="size-5" aria-hidden="true" />
-        Nova solicitação
+        <span class="hidden sm:inline">Nova solicitação</span>
       </BaseButton>
     </div>
 
@@ -117,6 +113,7 @@ const statusLabel = computed(() =>
           row-key="id"
           :caption="`Solicitações de visita: ${tab.label}`"
           :loading="loading"
+          linked
         >
           <template #cell-id="{ row }">
             <NuxtLink
@@ -128,7 +125,7 @@ const statusLabel = computed(() =>
           <template #cell-customer="{ row }">{{ row.customer.name }}</template>
           <template #cell-serviceType="{ row }">
             {{ row.serviceType }}
-            <span class="block text-sm text-text-muted">{{ row.productKind }}</span>
+            <span class="hidden text-sm text-text-muted md:block">{{ row.productKind }}</span>
           </template>
           <template #cell-status="{ row }">
             <BaseStatusBadge kind="serviceRequest" :status="row.status" size="sm" />
@@ -139,6 +136,7 @@ const statusLabel = computed(() =>
               v-if="searched"
               :title="`Nada encontrado para “${searched}”`"
               text="Busque pelo número da solicitação ou pelo nome do cliente."
+              :icon="Inbox"
             />
             <BaseEmptyState
               v-else
@@ -146,6 +144,7 @@ const statusLabel = computed(() =>
                 statusLabel ? `Nenhuma solicitação: ${statusLabel.toLowerCase()}` : 'Nenhuma solicitação'
               "
               text="Quando um cliente pedir uma visita, ela aparece aqui."
+              :icon="Inbox"
             />
           </template>
         </BaseResponsiveTable>

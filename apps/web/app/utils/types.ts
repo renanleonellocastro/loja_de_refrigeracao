@@ -21,6 +21,8 @@ export interface TableColumn {
   align?: 'start' | 'end';
   /** Low priority columns are hidden on tablets and only show on desktop. */
   priority?: 'high' | 'low';
+  /** Place in the phone list row: the meta line under the title (default), the trailing side or nowhere. */
+  phone?: 'meta' | 'trailing' | 'hidden';
 }
 
 export interface TimelineEvent {

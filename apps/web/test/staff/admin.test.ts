@@ -56,7 +56,10 @@ const SETTINGS: StoreSettings = {
 describe('staff helpers', () => {
   it('describes audit entries and filters', () => {
     expect(auditActionLabel('product.update')).toBe('Alteração');
-    expect(auditActionLabel('markReady')).toBe('markReady');
+    expect(auditActionLabel('order.markReady')).toBe('Separação');
+    expect(auditActionLabel('order.pickup')).toBe('Retirada');
+    expect(auditActionLabel('product.images.add')).toBe('Foto adicionada');
+    expect(auditActionLabel('order.unknown')).toBe('order.unknown');
     expect(auditResourceLabel('user')).toBe('Usuários');
     expect(auditResourceLabel('other')).toBe('other');
     expect(prettyJson(null)).toBe('—');
@@ -187,9 +190,6 @@ describe('audit page', () => {
     expect(filtered.get('from')).toBe('2026-10-01T00:00:00.000-03:00');
     expect(wrapper.text()).toContain('Nenhum registro com esses filtros');
 
-    document
-      .querySelector('form[aria-label="Filtros da auditoria"]')!
-      .dispatchEvent(new Event('submit', { cancelable: true }));
     wrapper.findAllComponents({ name: 'BaseSelect' })[0]!.vm.$emit('update:modelValue', 'user');
     wrapper.findAllComponents({ name: 'BaseSelect' })[1]!.vm.$emit('update:modelValue', '1');
     await fill('Até', '2026-10-03');

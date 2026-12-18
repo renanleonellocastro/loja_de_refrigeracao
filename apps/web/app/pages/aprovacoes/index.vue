@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { BadgeCheck } from 'lucide-vue-next';
+
 /**
  * UC Aprovar Finalização: the reports sent by the technicians that wait for the management, oldest first.
  * The requests waiting for approval point to their visit, which carries the report and its photos.
@@ -69,13 +71,18 @@ onMounted(load);
     <p class="sr-only" role="status">{{ loading ? 'Carregando as aprovações…' : '' }}</p>
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
     <div v-else-if="loading" class="flex flex-col gap-4">
-      <BaseSkeleton v-for="n in 2" :key="n" class="h-64 w-full rounded-xl" />
+      <BaseSkeleton v-for="n in 2" :key="n" class="h-64 w-full rounded-lg" />
     </div>
     <BaseEmptyState
       v-else-if="queue.length === 0"
       title="Nada para aprovar"
       text="Quando um técnico finalizar um serviço, o relatório aparece aqui."
-    />
+      :icon="BadgeCheck"
+    >
+      <template #action>
+        <BaseButton to="/agenda" variant="secondary">Ver agenda</BaseButton>
+      </template>
+    </BaseEmptyState>
     <div v-else class="flex flex-col gap-4">
       <AgendaApprovalCard v-for="item in queue" :key="item.id" :appointment="item" @decided="decided" />
     </div>

@@ -201,7 +201,7 @@ describe('BaseResponsiveTable', () => {
     { number: 'RC-2', customer: null, total: undefined },
   ];
 
-  it('renders a captioned table and stacked cards with the same data', async () => {
+  it('renders a captioned table and phone list rows with the same data', async () => {
     const wrapper = await mountSuspended(BaseResponsiveTable, {
       props: { columns, rows, rowKey: 'number', caption: 'Pedidos' },
       slots: { 'cell-total': ({ value }: { value: unknown }) => h('b', String(value ?? '-')) },
@@ -211,11 +211,32 @@ describe('BaseResponsiveTable', () => {
     expect(wrapper.findAll('th')[1]!.classes()).toContain('lg:table-cell');
     expect(wrapper.findAll('th')[2]!.classes()).toContain('text-right');
     expect(wrapper.findAll('tbody tr')).toHaveLength(2);
-    const cards = wrapper.get('ul[aria-label="Pedidos"]').findAll('li');
-    expect(cards).toHaveLength(2);
-    expect(cards[0]!.text()).toContain('RC-1');
-    expect(cards[1]!.findAll('dd')[0]!.text()).toBe('');
+    const items = wrapper.get('ul[aria-label="Pedidos"]').findAll('li');
+    expect(items).toHaveLength(2);
+    expect(items[0]!.text()).toContain('RC-1');
+    // Without placement every other column shares the meta line, split by a dot.
+    expect(items[0]!.get('p').text()).toBe('Maria · R$ 10,00');
+    expect(items[1]!.get('p').text()).toBe('· -');
     expect(wrapper.findAll('b').map((b) => b.text())).toContain('-');
+    expect(wrapper.find('li svg').exists()).toBe(false);
+  });
+
+  it('puts trailing columns on the right, hides others and links the whole row', async () => {
+    const placed = [
+      { key: 'number', label: 'Pedido' },
+      { key: 'customer', label: 'Cliente', phone: 'hidden' as const },
+      { key: 'total', label: 'Total', align: 'end' as const, phone: 'trailing' as const },
+    ];
+    const wrapper = await mountSuspended(BaseResponsiveTable, {
+      props: { columns: placed, rows: rows.slice(0, 1), rowKey: 'number', caption: 'Pedidos', linked: true },
+      slots: { 'cell-number': ({ value }: { value: unknown }) => h('a', { href: '/p' }, String(value)) },
+    });
+    const item = wrapper.get('ul li');
+    expect(item.find('p').exists()).toBe(false);
+    expect(item.get('.rc-money').text()).toBe('R$ 10,00');
+    expect(item.text()).not.toContain('Maria');
+    expect(item.get('a').element.parentElement!.className).toContain('[&_a]:after:absolute');
+    expect(item.find('svg[aria-hidden="true"]').exists()).toBe(true);
   });
 
   it('shows skeleton rows while loading', async () => {

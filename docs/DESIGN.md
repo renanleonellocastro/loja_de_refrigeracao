@@ -132,7 +132,7 @@ A página não é indexada (`robots: noindex`).
 |---|---|
 | Ações | Botão (primário, secundário, fantasma, perigo; tamanhos; carregando), botão de ícone, menu de ações |
 | Formulários | Campo de texto, área de texto, senha com mostrar e força, select com busca, data e período, upload de fotos com prévia e câmera no celular, máscaras de CPF, CNPJ, telefone, CEP e dinheiro, mensagens de erro em linha, formulários longos em etapas no celular (`useFormSteps` e `FormStepNav`: passo atual, botão por etapa, foco no título da etapa e volta para a etapa do primeiro erro) |
-| Exibição | Card, card de produto, badge de estado, avatar, linha do tempo, galeria com zoom e gesto de deslizar, tabela responsiva (vira lista de cards no celular), descrição em pares |
+| Exibição | Card, card de produto, badge de estado, avatar, linha do tempo, galeria com zoom e gesto de deslizar, tabela responsiva (vira linhas agrupadas no celular), descrição em pares |
 | Feedback | Toast com desfazer, alerta, diálogo de confirmação, esqueleto, estado vazio, barra de progresso |
 | Navegação | Cabeçalho público, barra lateral, trilho, barra inferior, abas, controle segmentado, migalhas, paginação, busca global da equipe |
 | Padrões de tela | Cabeçalho de página, busca com filtros, linhas agrupadas, indicadores, barra de ação fixa, esqueletos prontos, vazio com ícone, produto sem foto |
@@ -145,7 +145,7 @@ Peças para montar telas mais leves: menos caixas, um título por página e a a�
 | Componente | Para que serve |
 |---|---|
 | `BasePageHeader` | Topo da tela: voltar, título (`h1`), estado, descrição, uma ação principal e um menu com as demais. Substitui os cabeçalhos montados à mão nas telas de detalhe |
-| `BaseFilterBar` | Busca na largura toda e os filtros da lista. No celular os filtros (e a ordenação) ficam numa folha atrás do botão "Filtros", que mostra quantos estão ativos; do tablet em diante ficam numa linha |
+| `BaseFilterBar` | Busca na largura toda e os filtros da lista. No celular os filtros (e a ordenação) ficam numa folha atrás do botão "Filtros", que mostra quantos estão ativos; do tablet em diante ficam numa linha. Listas sem busca por texto (auditoria) usam `searchable` falso e ficam só com o botão |
 | `BaseListGroup` e `BaseListRow` | Linhas agrupadas numa superfície só, separadas por linhas finas: ícone ou foto, título, uma linha de detalhe, valor ou selo à direita e seta quando a linha é um link. Substituem os cards de chave e valor |
 | `BaseStatTile` | Indicador compacto: valor de 24 px sobre rótulo de 13 px. Zero fica apagado; valor acima de zero ganha a cor do tom |
 | `BaseStickyBar` | Ação principal presa embaixo no celular, acima da barra inferior (total e "Confirmar venda", "Finalizar atendimento", "Continuar"). Do tablet em diante fica no fim do conteúdo |
@@ -158,6 +158,7 @@ Mudanças nos componentes que já existiam:
 * `BaseCard`: sem sombra e sem linha sob o cabeçalho; a linha volta com `divided`. Título em Inter 600 (`text-h2`).
 * `BaseEmptyState`: aceita `icon` no lugar da ilustração e o slot `next` para o próximo item ("Próxima visita: domingo, 20/12"). Sempre ofereça uma próxima ação.
 * `BaseSkeleton`: presets `list`, `detail` e `stats`.
+* `BaseResponsiveTable`: no celular cada registro vira uma linha agrupada. A primeira coluna é o título; as colunas com `phone: 'trailing'` ficam à direita, as com `phone: 'hidden'` somem e as demais dividem uma linha de detalhe. Com `linked`, o link do título cobre a linha toda e aparece a seta.
 * `LayoutNotificationBell`: contador pequeno na cor `badge`, até "9+", afastado para o sino continuar visível.
 
 ## 3. Layouts responsivos
