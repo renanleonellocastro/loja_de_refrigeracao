@@ -6,9 +6,11 @@ import { useCheckout } from '~/composables/useCheckout';
  * UC Comprar Produto (RF-21, RF-22): the cart and the closing of the order on one screen. Visitors build the cart
  * and sign in to close it; a signed in customer leaves a note and confirms right here.
  */
+definePageMeta({ middleware: 'signed-in-area', title: 'Carrinho' });
 useSeoMeta({ title: 'Carrinho | Refrigeração Castro', robots: 'noindex, nofollow' });
 
 const cart = useCartStore();
+// Signed in, the page sits in the area layout, whose top bar already shows the title.
 const auth = useAuthStore();
 const { desk, blocked } = useCheckout();
 const { notes, placing } = desk;
@@ -18,10 +20,10 @@ onMounted(() => void cart.load());
 </script>
 
 <template>
-  <div class="rc-container py-6 sm:py-10">
-    <h1 class="text-3xl font-extrabold text-text sm:text-4xl">Carrinho</h1>
+  <div :class="auth.signedIn ? 'mx-auto max-w-5xl' : 'rc-container py-6 sm:py-10'">
+    <h1 v-if="!auth.signedIn" class="mb-6 text-3xl font-extrabold text-text sm:text-4xl">Carrinho</h1>
 
-    <div v-if="!cart.loaded" class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]" role="status">
+    <div v-if="!cart.loaded" class="grid gap-6 lg:grid-cols-[1fr_22rem]" role="status">
       <span class="sr-only">Carregando o carrinho…</span>
       <div class="flex flex-col gap-3">
         <BaseSkeleton v-for="n in 3" :key="n" class="h-28 w-full rounded-xl" />
@@ -40,7 +42,7 @@ onMounted(() => void cart.load());
       <template #action><BaseButton to="/produtos">Ver produtos</BaseButton></template>
     </BaseEmptyState>
 
-    <div v-else class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+    <div v-else class="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
       <ul
         class="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface p-(--rc-card-p)"
         aria-label="Itens do carrinho"

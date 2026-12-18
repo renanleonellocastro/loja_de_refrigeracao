@@ -285,6 +285,7 @@ describe('cart page', () => {
     mockApi();
     const wrapper = await mountSuspended(CartPage, { route: '/carrinho' });
     expect(wrapper.text()).toContain('Carregando o carrinho');
+    expect(wrapper.find('h1').text()).toBe('Carrinho');
     await settle();
     expect(wrapper.text()).toContain('Seu carrinho está vazio');
   });
@@ -318,6 +319,8 @@ describe('cart page', () => {
     await settle();
     const wrapper = await mountSuspended(CartPage, { route: '/carrinho', attachTo: document.body });
     await settle();
+    // Signed in, the area top bar carries the title.
+    expect(wrapper.find('h1').exists()).toBe(false);
     expect(wrapper.text()).toContain('Temos só 2 unidades disponíveis.');
     expect(wrapper.text()).toContain('Este produto esgotou.');
     expect(wrapper.text()).toContain('Resolva os itens marcados para continuar.');
