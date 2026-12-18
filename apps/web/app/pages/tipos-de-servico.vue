@@ -171,9 +171,9 @@ onMounted(load);
     </div>
 
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
-    <div v-else-if="loading" class="flex flex-col gap-2" role="status">
+    <div v-else-if="loading" role="status">
       <span class="sr-only">Carregando tipos de serviço…</span>
-      <BaseSkeleton v-for="index in 4" :key="index" class="h-24 w-full rounded-lg" />
+      <BaseSkeleton preset="list" :rows="4" />
     </div>
     <BaseEmptyState
       v-else-if="types.length === 0"
@@ -182,11 +182,14 @@ onMounted(load);
     />
     <template v-else>
       <p class="text-sm text-text-muted" aria-live="polite">{{ summary }}</p>
-      <ul class="flex flex-col gap-2" aria-label="Tipos de serviço">
+      <ul
+        class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
+        aria-label="Tipos de serviço"
+      >
         <li
           v-for="type in types"
           :key="type.id"
-          class="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-sm sm:flex-row sm:items-start"
+          class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-3"
           :data-active="type.active"
         >
           <div class="min-w-0 flex-1">
@@ -208,7 +211,7 @@ onMounted(load);
               <span>Duração estimada: {{ durationLabel(type.estimatedMinutes) }}</span>
             </p>
           </div>
-          <div class="-ml-2 flex items-center sm:ml-0">
+          <div class="-ml-2 flex items-center sm:-mr-2 sm:ml-0">
             <BaseIconButton :label="`Editar ${type.name}`" size="sm" @click="startEdit(type)">
               <Pencil class="size-5" aria-hidden="true" />
             </BaseIconButton>

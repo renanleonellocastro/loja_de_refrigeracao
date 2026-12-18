@@ -45,15 +45,17 @@ describe('staff dashboard', () => {
     await settle();
 
     const kpis = page.findAll('[data-testid="kpi"]');
+    // What needs attention first; the empty "ready for pickup" goes last, muted.
     expect(kpis.map((kpi) => kpi.attributes('href'))).toEqual([
       '/pedidos?estado=PENDING_REVIEW',
-      '/pedidos?estado=READY_FOR_PICKUP',
       '/solicitacoes?estado=REQUESTED',
       '/solicitacoes?estado=AWAITING_CUSTOMER',
       '/orcamentos?estado=REQUESTED',
       '/aprovacoes',
+      '/pedidos?estado=READY_FOR_PICKUP',
     ]);
-    expect(kpis[4]!.text()).toContain('4');
+    expect(kpis[3]!.text()).toContain('4');
+    expect(kpis[5]!.attributes('data-empty')).toBe('true');
     expect(page.get('[data-testid="revenue"]').text()).toContain('R$ 1.234,56');
     expect(page.findAll('[data-testid="agenda-group"]')).toHaveLength(1);
     expect(page.text()).toContain('2 visitas');
@@ -64,10 +66,10 @@ describe('staff dashboard', () => {
     // A failed refresh keeps the last numbers on screen; the next one updates them.
     intervals[0]!();
     await settle();
-    expect(page.findAll('[data-testid="kpi"]')[4]!.text()).toContain('4');
+    expect(page.findAll('[data-testid="kpi"]')[3]!.text()).toContain('4');
     intervals[0]!();
     await settle();
-    expect(page.findAll('[data-testid="kpi"]')[4]!.text()).toContain('9');
+    expect(page.findAll('[data-testid="kpi"]')[3]!.text()).toContain('9');
     expect(api.called(DASHBOARD)).toHaveLength(3);
     page.unmount();
   });

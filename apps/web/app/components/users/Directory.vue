@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
-import { Search, UserPlus } from 'lucide-vue-next';
+import { UserPlus } from 'lucide-vue-next';
 import { formatCpf, formatDate, formatPhone } from '~/utils/masks';
 
 /**
@@ -21,9 +21,9 @@ const searched = ref('');
 
 const columns: TableColumn[] = [
   { key: 'name', label: 'Nome' },
-  { key: 'email', label: 'Email' },
+  { key: 'email', label: 'Email', phone: 'hidden' },
   { key: 'phone', label: 'Telefone' },
-  { key: 'cpf', label: 'CPF', priority: 'low' },
+  { key: 'cpf', label: 'CPF', priority: 'low', phone: 'hidden' },
   { key: 'createdAt', label: 'Desde', priority: 'low' },
 ];
 
@@ -57,24 +57,18 @@ const optional = (value: string | null, format: (text: string) => string) => (va
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <div class="flex-1">
-        <BaseTextField
-          v-model="query"
-          :label="`Buscar ${config.title.toLowerCase()}`"
-          type="search"
-          inputmode="search"
-          placeholder="Nome, email, telefone ou CPF"
-          autocomplete="off"
-        >
-          <template #prefix><Search class="size-5" aria-hidden="true" /></template>
-        </BaseTextField>
-      </div>
-      <BaseButton v-if="canCreate" class="sm:mb-px" @click="creating = true">
-        <UserPlus class="size-5" aria-hidden="true" />
-        Cadastrar {{ config.noun }}
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      :search-label="`Buscar ${config.title.toLowerCase()}`"
+      placeholder="Nome, email, telefone ou CPF"
+    >
+      <template v-if="canCreate" #action>
+        <BaseButton :aria-label="`Cadastrar ${config.noun}`" @click="creating = true">
+          <UserPlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Cadastrar {{ config.noun }}</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <p class="sr-only" role="status">
       {{ loading ? `Carregando ${config.title.toLowerCase()}…` : `${total} encontrados` }}
@@ -89,6 +83,7 @@ const optional = (value: string | null, format: (text: string) => string) => (va
       row-key="id"
       :caption="`Lista de ${config.title.toLowerCase()}`"
       :loading="loading"
+      linked
     >
       <template #cell-name="{ row }">
         <NuxtLink
@@ -107,7 +102,9 @@ const optional = (value: string | null, format: (text: string) => string) => (va
       >
       <template #cell-phone="{ row }">{{ optional(row.phone, formatPhone) }}</template>
       <template #cell-cpf="{ row }">{{ optional(row.cpf, formatCpf) }}</template>
-      <template #cell-createdAt="{ row }">{{ formatDate(row.createdAt) }}</template>
+      <template #cell-createdAt="{ row }"
+        ><span class="md:hidden">Desde </span>{{ formatDate(row.createdAt) }}</template
+      >
       <template #empty>
         <BaseEmptyState
           v-if="searched"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PackagePlus, Search } from 'lucide-vue-next';
+import { Package, PackagePlus } from 'lucide-vue-next';
 import { formatDateTime, formatMoney } from '~/utils/masks';
 
 /**
@@ -30,8 +30,8 @@ const tabs = computed<TabItem[]>(() =>
 const columns: TableColumn[] = [
   { key: 'number', label: 'Pedido' },
   { key: 'customer', label: 'Cliente' },
-  { key: 'itemCount', label: 'Itens', align: 'end', priority: 'low' },
-  { key: 'totalCents', label: 'Total', align: 'end' },
+  { key: 'itemCount', label: 'Itens', align: 'end', priority: 'low', phone: 'hidden' },
+  { key: 'totalCents', label: 'Total', align: 'end', phone: 'trailing' },
   { key: 'createdAt', label: 'Feito em' },
 ];
 
@@ -71,22 +71,18 @@ const emptyText: Record<OrderStatus, string> = {
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-      <BaseTextField
-        v-model="query"
-        label="Buscar pedidos"
-        type="search"
-        inputmode="search"
-        placeholder="Número do pedido ou nome do cliente"
-        autocomplete="off"
-      >
-        <template #prefix><Search class="size-5" aria-hidden="true" /></template>
-      </BaseTextField>
-      <BaseButton to="/pedidos/novo" variant="secondary">
-        <PackagePlus class="size-5" aria-hidden="true" />
-        Novo pedido
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar pedidos"
+      placeholder="Número do pedido ou nome do cliente"
+    >
+      <template #action>
+        <BaseButton to="/pedidos/novo" aria-label="Novo pedido">
+          <PackagePlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Novo pedido</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <BaseTabs v-model="status" :tabs="tabs" label="Pedidos por estado">
       <template v-for="tab in tabs" :key="tab.value" #[tab.value]>
@@ -99,6 +95,7 @@ const emptyText: Record<OrderStatus, string> = {
           row-key="id"
           :caption="`Pedidos: ${tab.label}`"
           :loading="loading"
+          linked
         >
           <template #cell-number="{ row }">
             <NuxtLink
@@ -120,11 +117,13 @@ const emptyText: Record<OrderStatus, string> = {
               v-if="searched"
               :title="`Nada encontrado para “${searched}”`"
               text="Busque pelo número do pedido ou pelo nome do cliente."
+              :icon="Package"
             />
             <BaseEmptyState
               v-else
               :title="`Nenhum pedido ${tab.label.toLowerCase()}`"
               :text="emptyText[status]"
+              :icon="Package"
             />
           </template>
         </BaseResponsiveTable>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, FolderPlus, Pencil, Trash2 } from 'lucide-vue-next';
+import type { Component } from 'vue';
+import { ArrowDown, ArrowUp, FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-vue-next';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
 import { countLabel } from '~/utils/catalog';
 import { moveItem } from '~/utils/products';
@@ -173,6 +174,27 @@ async function confirmMove(): Promise<void> {
   if (await remove(removing.value!, Number(moveTo.value))) removing.value = null;
 }
 
+function moveAction(label: string, icon: Component, from: number, to: number): MenuAction {
+  const outside = to < 0 || to >= categories.value.length;
+  return { label, icon, disabled: outside || reordering.value, onSelect: () => void move(from, to) };
+}
+
+/** Move, rename and delete live in one menu per row, so long names keep the room. */
+function actionsOf(category: Category, index: number): MenuAction[] {
+  return [
+    moveAction('Subir', ArrowUp, index, index - 1),
+    moveAction('Descer', ArrowDown, index, index + 1),
+    { label: 'Renomear', icon: Pencil, onSelect: () => startRename(category) },
+    {
+      label: 'Excluir',
+      icon: Trash2,
+      danger: true,
+      separated: true,
+      onSelect: () => void startRemove(category),
+    },
+  ];
+}
+
 onMounted(load);
 </script>
 
@@ -187,54 +209,41 @@ onMounted(load);
     </div>
 
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
-    <div v-else-if="loading" class="flex flex-col gap-2" role="status">
+    <div v-else-if="loading" role="status">
       <span class="sr-only">Carregando categorias…</span>
-      <BaseSkeleton v-for="index in 4" :key="index" class="h-16 w-full rounded-lg" />
+      <BaseSkeleton preset="list" :rows="4" />
     </div>
     <BaseEmptyState
       v-else-if="categories.length === 0"
       title="Nenhuma categoria ainda"
       text="Crie as categorias para organizar o catálogo, como Compressores ou Gás refrigerante."
     />
-    <ol v-else class="flex flex-col gap-2" aria-label="Categorias em ordem">
+    <ol
+      v-else
+      class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
+      aria-label="Categorias em ordem"
+    >
       <li
         v-for="(category, index) in categories"
         :key="category.id"
-        class="flex items-center gap-3 rounded-lg border border-border bg-surface p-3 shadow-sm"
+        class="flex min-h-(--rc-row-min) items-center gap-3 py-2 pr-2 pl-4"
       >
         <span class="w-6 text-center text-sm font-semibold text-text-muted tabular-nums">{{
           index + 1
         }}</span>
         <div class="min-w-0 flex-1">
-          <p class="truncate font-semibold text-text">{{ category.name }}</p>
+          <p class="font-medium break-words text-text">{{ category.name }}</p>
           <p class="text-sm text-text-muted">
             {{ countLabel(category.productCount, 'produto', 'produtos') }}
           </p>
         </div>
-        <div class="flex items-center">
-          <BaseIconButton
-            :label="`Subir ${category.name}`"
-            size="sm"
-            :disabled="index === 0 || reordering"
-            @click="move(index, index - 1)"
-          >
-            <ArrowUp class="size-5" aria-hidden="true" />
-          </BaseIconButton>
-          <BaseIconButton
-            :label="`Descer ${category.name}`"
-            size="sm"
-            :disabled="index === categories.length - 1 || reordering"
-            @click="move(index, index + 1)"
-          >
-            <ArrowDown class="size-5" aria-hidden="true" />
-          </BaseIconButton>
-          <BaseIconButton :label="`Renomear ${category.name}`" size="sm" @click="startRename(category)">
-            <Pencil class="size-5" aria-hidden="true" />
-          </BaseIconButton>
-          <BaseIconButton :label="`Excluir ${category.name}`" size="sm" @click="startRemove(category)">
-            <Trash2 class="size-5" aria-hidden="true" />
-          </BaseIconButton>
-        </div>
+        <BaseMenu :items="actionsOf(category, index)" :heading="category.name">
+          <template #trigger>
+            <BaseIconButton :label="`Ações de ${category.name}`" size="sm">
+              <MoreVertical class="size-5" aria-hidden="true" />
+            </BaseIconButton>
+          </template>
+        </BaseMenu>
       </li>
     </ol>
 

@@ -58,6 +58,10 @@ describe('quote queue', () => {
     await settle();
     expect(api.called(LIST)[3]!.url.searchParams.get('q')).toBe('Zé');
     expect(text()).toContain('Nada encontrado para “Zé”');
+
+    page.findComponent({ name: 'BaseFilterBar' }).vm.$emit('clear');
+    await settle();
+    expect(api.called(LIST).at(-1)!.url.searchParams.get('status')).toBe('REQUESTED');
     page.unmount();
   });
 

@@ -125,21 +125,33 @@ export const AUDIT_RESOURCES: Record<string, string> = {
 const AUDIT_VERBS: Record<string, string> = {
   create: 'Cadastro',
   update: 'Alteração',
+  edit: 'Alteração',
   delete: 'Exclusão',
   cancel: 'Cancelamento',
   approve: 'Aprovação',
   reject: 'Recusa',
+  rework: 'Devolução ao técnico',
   answer: 'Resposta',
   stock: 'Ajuste de estoque',
   reorder: 'Nova ordem',
+  archive: 'Arquivamento',
   deactivate: 'Desativação',
   unarchive: 'Reativação',
+  markReady: 'Separação',
+  pickup: 'Retirada',
+};
+
+/** Actions whose last word alone would read wrong, such as the photos of a product. */
+const AUDIT_ACTIONS: Record<string, string> = {
+  'product.images.add': 'Foto adicionada',
+  'product.images.remove': 'Foto removida',
+  'product.images.reorder': 'Nova ordem das fotos',
 };
 
 /** "product.update" becomes "Alteração"; unknown actions keep their code so nothing is hidden. */
 export function auditActionLabel(action: string): string {
   const verb = action.split('.').pop()!;
-  return AUDIT_VERBS[verb] ?? action;
+  return AUDIT_ACTIONS[action] ?? AUDIT_VERBS[verb] ?? action;
 }
 
 export function auditResourceLabel(resourceType: string): string {

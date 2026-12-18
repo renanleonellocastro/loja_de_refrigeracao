@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ReceiptText, Search } from 'lucide-vue-next';
+import { ReceiptText } from 'lucide-vue-next';
 import { formatDateTime, formatMoney } from '~/utils/masks';
 import { QUOTES_PAGE_SIZE } from '~/utils/quotes';
 
@@ -30,9 +30,9 @@ const columns: TableColumn[] = [
   { key: 'id', label: 'Número' },
   { key: 'customer', label: 'Cliente' },
   { key: 'serviceType', label: 'Serviço' },
-  { key: 'status', label: 'Estado' },
-  { key: 'amountCents', label: 'Valor', align: 'end', priority: 'low' },
-  { key: 'createdAt', label: 'Pedido em', priority: 'low' },
+  { key: 'status', label: 'Estado', phone: 'trailing' },
+  { key: 'amountCents', label: 'Valor', align: 'end', priority: 'low', phone: 'hidden' },
+  { key: 'createdAt', label: 'Pedido em', priority: 'low', phone: 'hidden' },
 ];
 
 function quotesQuery(current: number, search: string) {
@@ -66,6 +66,8 @@ watch(status, (value) => {
 onBeforeUnmount(() => clearTimeout(timer));
 onMounted(load);
 
+const activeFilters = computed(() => (status.value === 'REQUESTED' ? 0 : 1));
+
 const statusLabel = computed(() =>
   status.value === ALL ? '' : STATUS_META.quote[status.value as QuoteStatus].label,
 );
@@ -73,23 +75,23 @@ const statusLabel = computed(() =>
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="grid gap-4 md:grid-cols-[1fr_16rem_auto] md:items-end">
-      <BaseTextField
-        v-model="query"
-        label="Buscar orçamentos"
-        type="search"
-        inputmode="search"
-        placeholder="Número ou nome do cliente"
-        autocomplete="off"
-      >
-        <template #prefix><Search class="size-5" aria-hidden="true" /></template>
-      </BaseTextField>
-      <FormSelect v-model="status" label="Estado" :options="statusOptions" />
-      <BaseButton to="/orcamento" variant="secondary">
-        <ReceiptText class="size-5" aria-hidden="true" />
-        Novo orçamento
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar orçamentos"
+      placeholder="Número ou nome do cliente"
+      :active-count="activeFilters"
+      @clear="status = 'REQUESTED'"
+    >
+      <template #filters>
+        <FormSelect v-model="status" class="md:w-64" label="Estado" :options="statusOptions" />
+      </template>
+      <template #action>
+        <BaseButton to="/orcamento" aria-label="Novo orçamento">
+          <ReceiptText class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Novo orçamento</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <p class="sr-only" role="status">{{ loading ? 'Carregando orçamentos…' : '' }}</p>
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
@@ -100,6 +102,7 @@ const statusLabel = computed(() =>
       row-key="id"
       caption="Orçamentos"
       :loading="loading"
+      linked
     >
       <template #cell-id="{ row }">
         <NuxtLink
@@ -124,11 +127,13 @@ const statusLabel = computed(() =>
           v-if="searched"
           :title="`Nada encontrado para “${searched}”`"
           text="Busque pelo número do orçamento ou pelo nome do cliente."
+          :icon="ReceiptText"
         />
         <BaseEmptyState
           v-else
           :title="statusLabel ? `Nenhum orçamento: ${statusLabel.toLowerCase()}` : 'Nenhum orçamento'"
           text="Quando um cliente pedir um orçamento, ele aparece aqui."
+          :icon="ReceiptText"
         />
       </template>
     </BaseResponsiveTable>
