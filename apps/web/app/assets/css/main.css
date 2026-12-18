@@ -81,15 +81,18 @@
   }
 }
 
-/* Centered page width: 1280 px max with 16 px gutters on phones and 32 px from tablets up. */
+/* Centered page width: 1280 px max with the --rc-page-x gutter (16 px phone, 24 px tablet, 32 px desktop). */
 @utility rc-container {
   width: 100%;
   max-width: 80rem;
   margin-inline: auto;
-  padding-inline: max(1rem, env(safe-area-inset-left));
-  @media (width >= 48rem) {
-    padding-inline: 2rem;
-  }
+  padding-inline: max(var(--rc-page-x), env(safe-area-inset-left));
+}
+
+/* Every price: digits of equal width and never split across lines ("R$ 179,80" stays whole). */
+@utility rc-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* The storefront wall: brand blue with a soft light falloff and a faint plaster grain. */
@@ -192,5 +195,8 @@
   --animate-rc-slide-left: rc-slide-left var(--duration-slow) var(--ease-brand) both;
   --animate-rc-slide-up: rc-slide-up var(--duration-slow) var(--ease-brand) both;
   --animate-rc-shimmer: rc-shimmer 1.4s ease-in-out infinite;
+  /* Skeletons stay invisible for 300 ms, then fade in and shimmer: quick loads never flash. */
+  --animate-rc-skeleton:
+    rc-fade var(--duration-base) var(--ease-brand) 300ms both, rc-shimmer 1.4s ease-in-out 300ms infinite;
   --animate-rc-indeterminate: rc-indeterminate 1.2s var(--ease-brand) infinite;
 }

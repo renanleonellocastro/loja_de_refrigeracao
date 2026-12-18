@@ -139,7 +139,7 @@ describe('NotificationBell', () => {
     const wrapper = await mountSuspended(NotificationBell);
     await flushPromises();
     expect(wrapper.get('a').attributes('aria-label')).toBe('Notificações, 120 não lidas');
-    expect(wrapper.get('[data-testid="unread-badge"]').text()).toBe('99+');
+    expect(wrapper.get('[data-testid="unread-badge"]').text()).toBe('9+');
     useUnreadCount().count.value = 1;
     await flushPromises();
     expect(wrapper.get('a').attributes('aria-label')).toBe('Notificações, 1 não lida');

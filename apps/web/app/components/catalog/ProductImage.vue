@@ -4,7 +4,7 @@ import type { ApiSchemas } from '@rc/contracts';
 /**
  * Product photo with the API variants in srcset (AVIF first, WebP as the fallback) and its real size, so the
  * browser picks the lightest file and the layout does not jump. Without a photo, or when it fails to load,
- * shows the store placeholder.
+ * shows the category placeholder.
  */
 const props = withDefaults(
   defineProps<{
@@ -16,8 +16,14 @@ const props = withDefaults(
     eager?: boolean;
     /** cover fills the box (cards, thumbnails); contain shows the whole photo (zoom viewer). */
     fit?: 'cover' | 'contain';
+    /** Picks the icon of the placeholder shown when there is no photo. */
+    categoryName?: string | null;
   }>(),
-  { sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw', fit: 'cover' },
+  {
+    sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw',
+    fit: 'cover',
+    categoryName: undefined,
+  },
 );
 
 const FITS = { cover: 'object-cover', contain: 'object-contain' } as const;
@@ -65,15 +71,5 @@ const source = computed(() =>
       @error="failed = true"
     />
   </picture>
-  <img
-    v-else
-    src="/illustrations/produto-sem-foto.svg"
-    width="320"
-    height="320"
-    :alt="alt ? `${alt}, sem foto` : ''"
-    :loading="eager ? 'eager' : 'lazy'"
-    :fetchpriority="eager ? 'high' : undefined"
-    class="size-full"
-    :class="FITS[fit]"
-  />
+  <ProductsPlaceholder v-else :alt="alt" :category-name="categoryName" />
 </template>

@@ -75,6 +75,7 @@ describe('design page', () => {
       'exibicao',
       'feedback',
       'navegacao',
+      'padroes',
       'erros',
       'layouts',
     ]) {

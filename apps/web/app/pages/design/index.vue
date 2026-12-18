@@ -22,8 +22,31 @@ const SECTIONS = [
   { id: 'exibicao', label: 'Exibição' },
   { id: 'feedback', label: 'Feedback' },
   { id: 'navegacao', label: 'Navegação' },
+  { id: 'padroes', label: 'Padrões de tela' },
   { id: 'erros', label: 'Páginas de erro' },
   { id: 'layouts', label: 'Layouts' },
+];
+
+const TYPE_SAMPLES = [
+  {
+    token: 'text-display',
+    classes: 'font-display text-display font-extrabold text-text',
+    text: 'Gelou na hora',
+  },
+  {
+    token: 'text-h1',
+    classes: 'font-display text-h1 font-extrabold text-text',
+    text: 'Conserto com garantia',
+  },
+  { token: 'text-h2', classes: 'text-h2 font-semibold text-text', text: 'Agenda de hoje' },
+  {
+    token: 'text-body',
+    classes: 'text-body text-text',
+    text: 'Atendimento de balcão, com nome e sobrenome.',
+  },
+  { token: 'text-sm', classes: 'text-sm text-text-muted', text: 'Texto de apoio, datas e detalhes.' },
+  { token: 'text-xs', classes: 'rc-eyebrow text-text-muted', text: 'Etiqueta e selo' },
+  { token: 'rc-money', classes: 'rc-money text-h2 font-semibold text-text', text: formatMoney(129990) },
 ];
 
 const SWATCHES = [
@@ -240,15 +263,14 @@ const roleNavigation = computed(() =>
 
           <DesignExample
             title="Tipografia"
-            note="Archivo nos títulos, Inter no texto. Números tabulares em preços."
+            note="Archivo 800 só em destaque e título da página; Inter no resto. Preços com rc-money."
           >
-            <div class="flex flex-col gap-4">
-              <p class="font-display text-5xl font-extrabold text-text">Gelou na hora</p>
-              <p class="font-display text-3xl font-bold text-text">Conserto com garantia</p>
-              <p class="text-lg text-text">Atendimento de balcão, com nome e sobrenome.</p>
-              <p class="text-text-muted">Texto secundário para explicações e detalhes de apoio.</p>
-              <p class="text-2xl font-semibold text-text tabular-nums">{{ formatMoney(129990) }}</p>
-            </div>
+            <dl class="flex flex-col gap-4">
+              <div v-for="sample in TYPE_SAMPLES" :key="sample.token" class="flex flex-col gap-1">
+                <dt class="font-mono text-xs text-text-muted">{{ sample.token }}</dt>
+                <dd :class="sample.classes">{{ sample.text }}</dd>
+              </div>
+            </dl>
           </DesignExample>
         </DesignSection>
 
@@ -597,6 +619,8 @@ const roleNavigation = computed(() =>
             <BasePagination v-model:page="page" :total="12" />
           </DesignExample>
         </DesignSection>
+
+        <DesignPatterns />
 
         <DesignSection
           id="erros"

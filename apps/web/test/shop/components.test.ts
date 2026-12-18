@@ -33,15 +33,16 @@ describe('CatalogProductImage', () => {
     expect(img.attributes('fetchpriority')).toBe('high');
     await img.trigger('error');
     expect(wrapper.find('picture').exists()).toBe(false);
-    expect(wrapper.get('img').attributes('src')).toBe('/illustrations/produto-sem-foto.svg');
-    expect(wrapper.get('img').attributes('alt')).toBe('Compressor, sem foto');
-    expect(wrapper.get('img').attributes('loading')).toBe('eager');
-    expect(wrapper.get('img').attributes('fetchpriority')).toBe('high');
+    const placeholder = wrapper.get('[data-testid="product-placeholder"]');
+    expect(placeholder.attributes('role')).toBe('img');
+    expect(placeholder.attributes('aria-label')).toBe('Compressor, sem foto');
     await wrapper.setProps({ image: { ...IMAGE, url: '/outra.webp' }, eager: false });
     expect(wrapper.get('img').attributes('loading')).toBe('lazy');
     expect(wrapper.get('img').attributes('fetchpriority')).toBeUndefined();
     await wrapper.setProps({ image: null, alt: '' });
-    expect(wrapper.get('img').attributes('alt')).toBe('');
+    const decorative = wrapper.get('[data-testid="product-placeholder"]');
+    expect(decorative.attributes('aria-hidden')).toBe('true');
+    expect(decorative.attributes('role')).toBeUndefined();
   });
 });
 

@@ -32,13 +32,14 @@ watch(
     class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors duration-150 hover:bg-surface-sunken hover:text-text"
   >
     <Bell class="size-5" aria-hidden="true" />
+    <!-- Informative, not alarming: a small frost dot offset to the corner so the bell stays visible. -->
     <span
       v-if="count > 0"
-      class="absolute top-1.5 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-[0.6875rem] font-bold text-on-danger tabular-nums ring-2 ring-surface"
+      class="absolute top-1 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-badge px-1 text-[0.625rem] leading-none font-bold text-on-badge tabular-nums ring-2 ring-surface"
       aria-hidden="true"
       data-testid="unread-badge"
     >
-      {{ count > 99 ? '99+' : count }}
+      {{ count > 9 ? '9+' : count }}
     </span>
   </NuxtLink>
 </template>

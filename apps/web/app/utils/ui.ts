@@ -1,7 +1,7 @@
 /** Shared look of text inputs: the frame carries border, focus ring and error state; the input inside is bare. */
 export function controlFrameClasses(invalid: boolean, disabled = false): string[] {
   return [
-    'group/control flex min-h-11 w-full items-center gap-2 rounded-md border bg-surface px-3.5 shadow-sm',
+    'group/control flex min-h-11 w-full items-center gap-2 rounded-md border bg-surface px-3.5',
     'transition-[border-color,box-shadow] duration-150 ease-brand',
     'focus-within:border-primary focus-within:ring-4 focus-within:ring-focus/25',
     invalid ? 'border-danger' : 'border-border-strong/45 hover:border-border-strong',
