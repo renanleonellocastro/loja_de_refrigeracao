@@ -43,8 +43,11 @@ test.describe('RF-33 a RF-35 orçamentos', { tag: ['@RF-33', '@RF-34', '@RF-35']
     await expect(page).toHaveURL(/\/orcamento$/);
     await closeWelcomeToast(page);
 
+    // The same wizard as /agendar: a tap on the service moves on to the description.
+    const title = page.getByTestId('step-title');
+    await expect(title).toHaveText('Qual serviço você quer orçar?');
     await page.locator('label', { hasText: 'Conserto de geladeira' }).click();
-    await expect(page.getByRole('radio', { name: /Conserto de geladeira/ })).toBeChecked();
+    await expect(title).toHaveText('O que você precisa?');
     await page.getByLabel('Descrição').fill(description);
     await page.locator('input[type="file"][multiple]').setInputFiles({
       name: 'sala.png',
@@ -52,6 +55,10 @@ test.describe('RF-33 a RF-35 orçamentos', { tag: ['@RF-33', '@RF-34', '@RF-35']
       buffer: PIXEL,
     });
     await expect(page.getByText('1 de 6 fotos')).toBeVisible();
+    await expectAccessibleSettled(page);
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(title).toHaveText('Confira e peça');
+    await expect(page.getByText('Conserto de geladeira')).toBeVisible();
     await expectAccessibleSettled(page);
     const created = page.waitForRequest(
       (request) => request.method() === 'POST' && request.url().endsWith('/api/v1/quotes'),

@@ -20,7 +20,7 @@ Em **Entrar**, toque em **Criar conta**. Informe nome, email, telefone e uma sen
 
 1. Em **Produtos**, busque pelo nome ou filtre por categoria, marca, condição (novo ou usado revisado) e preço.
 2. Abra o produto para ver fotos, descrição e disponibilidade e toque em **Adicionar ao carrinho**. Toque numa foto para abrir em tela cheia: afaste dois dedos ou toque duas vezes para ampliar e arraste para ver os detalhes. No computador, a roda do mouse, os botões de mais e menos e as teclas `+`, `-`, `0` e as setas fazem o mesmo.
-3. No **Carrinho**, ajuste as quantidades e toque em **Fechar pedido**. O estoque fica reservado para você.
+3. No **Carrinho**, ajuste as quantidades, deixe um recado para a loja se quiser e toque em **Confirmar pedido**, tudo na mesma tela. Se ainda não entrou, toque em **Entrar e fechar pedido** e volte direto para o carrinho. O estoque fica reservado para você.
 4. Acompanhe em **Pedidos**: o pedido começa **Em análise**, passa para **Aguardando retirada** quando a loja separa e para **Retirado** no balcão. Você recebe um email a cada mudança e pode cancelar enquanto ele estiver em análise.
 
 ![Página do produto](assets/manual/cliente-produto.webp)
@@ -29,7 +29,7 @@ Em **Entrar**, toque em **Criar conta**. Informe nome, email, telefone e uma sen
 
 ### Pedir uma visita técnica
 
-Em **Agendar visita** (ou no botão da página inicial), escolha o serviço, diga qual é o aparelho e descreva o problema. Mostre o problema com fotos, se puder, e marque as datas e períodos (manhã ou tarde) que ficam bons. Confira o endereço da visita e envie. A loja pode responder pela conversa da solicitação, aprova e marca o técnico; tudo aparece em **Agendamentos**, de onde também dá para cancelar até a véspera.
+Em **Agendar visita** (ou no botão da página inicial) são quatro passos: toque no serviço e o formulário já avança; diga qual é o aparelho e descreva o problema, com fotos se puder; marque as datas e períodos (manhã ou tarde) que ficam bons; confira tudo e envie. A visita vai para o endereço do seu cadastro, que aparece na revisão; para mandar o técnico a outro lugar, toque em **Trocar endereço**. A loja pode responder pela conversa da solicitação, aprova e marca o técnico; tudo aparece em **Agendamentos**, de onde também dá para cancelar até a véspera.
 
 <img src="assets/manual/cliente-agendar.webp" alt="Formulário de agendamento no celular" width="300">
 
@@ -37,7 +37,7 @@ Em **Agendar visita** (ou no botão da página inicial), escolha o serviço, dig
 
 ### Pedir um orçamento
 
-Em **Orçamento**, escolha o tipo de serviço e descreva o que precisa (fotos ajudam). Quando a loja responde, o orçamento mostra o valor, o que está incluído e a validade. Dentro da validade você pode **aceitar**, escolhendo as datas da visita, ou **recusar**. Orçamentos não respondidos a tempo vencem sozinhos.
+Em **Orçamento**, o formulário segue os mesmos passos do agendamento: toque no tipo de serviço, descreva o que precisa (fotos ajudam), confira e peça. Quando a loja responde, o orçamento mostra o valor, o que está incluído e a validade. Dentro da validade você pode **aceitar**, escolhendo as datas da visita, ou **recusar**. Orçamentos não respondidos a tempo vencem sozinhos.
 
 ![Orçamento respondido, com valor, validade e os botões de aceitar e recusar](assets/manual/cliente-orcamento.webp)
 

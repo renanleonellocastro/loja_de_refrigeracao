@@ -1,8 +1,16 @@
 import type { ApiSchemas } from '@rc/contracts';
 import type { QuoteStatus } from './status';
+import type { FormStep } from './types';
 
 export type Quote = ApiSchemas['Quote'];
 export type QuoteListItem = ApiSchemas['QuoteListItem'];
+
+/** Steps of /orcamento, the same wizard as /agendar: service, what is needed with photos, review. */
+export const QUOTE_REQUEST_STEPS: readonly FormStep[] = [
+  { key: 'servico', label: 'Serviço', fields: ['serviceTypeId'] },
+  { key: 'detalhes', label: 'Detalhes', fields: ['description'] },
+  { key: 'revisao', label: 'Revisão', fields: [] },
+];
 
 /** Limits of the API (apps/api quotes module). */
 export const MAX_QUOTE_PHOTOS = 6;

@@ -7,10 +7,12 @@ export interface FormStepsOptions {
   validate: () => FieldErrors;
   /** Free steps can be opened in any order (editing); otherwise the person goes forward one step at a time. */
   free?: boolean;
+  /** One step at a time on every screen (a wizard like /agendar), not only on the phone. */
+  always?: boolean;
 }
 
 export interface FormSteps {
-  /** True on the phone, where the form shows one step at a time; tablets and computers show every field. */
+  /** True when the form shows one step at a time: on the phone, or everywhere with `always`. */
   stepped: ComputedRef<boolean>;
   steps: readonly FormStep[];
   current: Ref<number>;
@@ -70,17 +72,20 @@ function errorRevealer(state: Pick<FormSteps, 'stepped' | 'steps' | 'goTo'>, err
 
 type StepState = Pick<FormSteps, 'stepped' | 'steps' | 'current' | 'reached' | 'goTo'>;
 
-function stepState(steps: readonly FormStep[]): StepState {
+function stepState(steps: readonly FormStep[], always: boolean): StepState {
   const viewport = useViewport();
   const current = ref(0);
   const reached = ref(0);
-  const stepped = computed(() => viewport.value === 'phone');
+  const stepped = computed(() => always || viewport.value === 'phone');
   return { stepped, steps, current, reached, goTo: stepMover(current, reached) };
 }
 
-/** A form that shows one step at a time on the phone (docs/DESIGN.md, forms) and every field on wider screens. */
+/**
+ * A form that shows one step at a time on the phone (docs/DESIGN.md, forms) and every field on wider screens,
+ * or one step at a time everywhere with `always`.
+ */
 export function useFormSteps(steps: readonly FormStep[], options: FormStepsOptions): FormSteps {
-  const state = stepState(steps);
+  const state = stepState(steps, options.always ?? false);
   const { stepped, current } = state;
   return {
     ...state,
