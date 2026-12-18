@@ -198,7 +198,7 @@ Entre elementos de um bloco, use os passos 8, 12, 16, 24 e 32 px.
 Início · Produtos (catálogo) · Produto · Serviços · Orçamento e agendamento (chamada para entrar) · Sobre · Contato e localização · Política de privacidade · Entrar · Criar conta · Esqueci minha senha · Definir senha (convite e recuperação)
 
 ### Cliente
-Carrinho · Fechar pedido · Meus pedidos · Pedido · Solicitar agendamento · Meus agendamentos · Agendamento (com conversa) · Solicitar orçamento · Meus orçamentos · Orçamento · Perfil · Privacidade · Notificações
+Carrinho (com o fechamento do pedido na mesma tela) · Meus pedidos · Pedido · Solicitar agendamento · Meus agendamentos · Agendamento (com conversa) · Solicitar orçamento · Meus orçamentos · Orçamento · Perfil · Privacidade · Notificações
 
 ### Colaborador
 Hoje (agenda do dia) · Agenda · Serviço (com finalizar) · Venda no balcão · Clientes · Notificações · Perfil

@@ -52,15 +52,17 @@ test.describe('RF-14, RF-15, RF-18, RF-19, RF-21 e RF-23 compras', REQUIREMENTS,
     await open(page, '/carrinho');
     await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole('link', { name: 'Fechar pedido' }).click();
+    await page.getByRole('link', { name: 'Entrar e fechar pedido' }).click();
 
-    // Closing the order asks to sign in; the visitor cart joins the account cart.
+    // Closing the order asks to sign in; the visitor cart joins the account cart, closed on the same screen.
     await expect(page).toHaveURL(/\/entrar\?redirect=/);
     await page.getByLabel('Email').fill(email);
     await page.locator('input[autocomplete="current-password"]').fill(PASSWORD);
     await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-    await expect(page).toHaveURL(/\/carrinho\/finalizar$/);
-    await expect(page.locator('[data-product="compressor-embraco-1-4-hp"]')).toContainText('2 ×');
+    await expect(page).toHaveURL(/\/carrinho$/);
+    await expect(
+      page.getByRole('spinbutton', { name: 'Quantidade de Compressor Embraco 1/4 HP' }),
+    ).toHaveValue('2');
     await expectAccessible(page);
     await page.getByLabel('Recado para a loja (opcional)').fill('Retiro na sexta.');
     // The order carries an Idempotency-Key, so a retry after a dropped connection cannot duplicate it.

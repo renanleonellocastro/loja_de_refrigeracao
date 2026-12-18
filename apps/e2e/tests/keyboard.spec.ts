@@ -50,12 +50,11 @@ async function forgetSession(page: Page): Promise<void> {
   await page.evaluate(() => localStorage.clear());
 }
 
-/** Moves to the next step of the booking form with Enter on "Continuar"; focus lands on the new step title. */
+/** Moves to the next step of the booking form with Enter on "Continuar"; focus lands on the new step heading. */
 async function nextStep(page: Page, title: string): Promise<void> {
   await activate(page, page.getByRole('button', { name: 'Continuar' }));
-  const heading = page.getByTestId('step-title');
-  await expect(heading).toHaveText(title);
-  await expect(heading).toBeFocused();
+  await expect(page.getByTestId('step-title')).toHaveText(title);
+  await expect(page.locator('[data-step-heading]')).toBeFocused();
 }
 
 test.describe('RNF-06 navegação por teclado', () => {
@@ -88,8 +87,6 @@ test.describe('RNF-06 navegação por teclado', () => {
     await expect(page.getByRole('link', { name: 'Carrinho com 2 itens' })).toBeVisible();
     await activate(page, page.getByRole('link', { name: 'Carrinho com 2 itens' }));
     await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
-    await activate(page, page.getByRole('link', { name: 'Fechar pedido' }));
-    await expect(page).toHaveURL(/\/carrinho\/finalizar$/);
     await activate(page, page.getByRole('button', { name: 'Confirmar pedido' }));
     await expect(page.getByRole('heading', { name: 'Pronto! Recebemos seu pedido.' })).toBeVisible();
     // Canceling gives the stock back, so repeated runs keep finding the product available.

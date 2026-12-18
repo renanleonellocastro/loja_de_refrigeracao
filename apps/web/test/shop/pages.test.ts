@@ -3,7 +3,6 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useToast } from '~/composables/useToast';
 import CartPage from '~/pages/carrinho/index.vue';
-import CheckoutPage from '~/pages/carrinho/finalizar.vue';
 import PlacedPage from '~/pages/carrinho/pedido/[id].vue';
 import OrderPage from '~/pages/minha-conta/pedidos/[id].vue';
 import OrdersPage from '~/pages/minha-conta/pedidos/index.vue';
@@ -290,6 +289,16 @@ describe('cart page', () => {
     expect(wrapper.text()).toContain('Seu carrinho está vazio');
   });
 
+  it('asks visitors to sign in and come back to close the order', async () => {
+    mockApi();
+    localStorage.setItem('rc-cart', JSON.stringify(guestCart(2)));
+    const wrapper = await mountSuspended(CartPage, { route: '/carrinho' });
+    await settle();
+    expect(wrapper.text()).toContain('Pagamento na retirada.');
+    expect(wrapper.get('a[href="/entrar?redirect=/carrinho"]').text()).toContain('Entrar e fechar pedido');
+    expect(wrapper.find('form').exists()).toBe(false);
+  });
+
   it('changes quantities, fixes problems and removes items', async () => {
     const api = mockApi()
       .on(CART, {
@@ -312,7 +321,7 @@ describe('cart page', () => {
     expect(wrapper.text()).toContain('Temos só 2 unidades disponíveis.');
     expect(wrapper.text()).toContain('Este produto esgotou.');
     expect(wrapper.text()).toContain('Resolva os itens marcados para continuar.');
-    expect(wrapper.get('a[href="/carrinho/finalizar"]').attributes('aria-disabled')).toBe('true');
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined();
     click('Ajustar para 2');
     await settle();
     expect(api.called('PUT /api/v1/me/cart/items/14')[0]!.body).toEqual({ quantity: 2 });
@@ -341,7 +350,7 @@ describe('cart page', () => {
   });
 });
 
-describe('checkout page', () => {
+describe('closing the order in the cart', () => {
   let keys: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
@@ -356,10 +365,7 @@ describe('checkout page', () => {
     const api = mockApi().on(CART, { body: cart(lines) });
     useAuthStore().apply(session());
     await settle();
-    const wrapper = await mountSuspended(CheckoutPage, {
-      route: '/carrinho/finalizar',
-      attachTo: document.body,
-    });
+    const wrapper = await mountSuspended(CartPage, { route: '/carrinho', attachTo: document.body });
     await settle();
     return { api, wrapper };
   }
@@ -368,7 +374,8 @@ describe('checkout page', () => {
     const { api, wrapper } = await mountCheckout([{ quantity: 2 }]);
     api.on(ORDERS, { status: 201, body: order() });
     expect(wrapper.text()).toContain('Pagamento na retirada.');
-    expect(wrapper.text()).toContain('2 × R$ 499,00');
+    expect(wrapper.text()).toContain('R$ 499,00 cada');
+    expect(wrapper.text()).toContain('Os itens ficam reservados para você');
     await wrapper.get('textarea').setValue('  Retiro na sexta. ');
     await wrapper.get('form').trigger('submit');
     await settle();
@@ -377,7 +384,7 @@ describe('checkout page', () => {
     expect(useCartStore().count).toBe(0);
   });
 
-  it('shows items without stock and fixes them', async () => {
+  it('marks the items without stock and fixes them', async () => {
     const third = {
       quantity: 1,
       product: { id: 16, slug: 'c', name: 'Terceiro', stockAvailable: 0 },
@@ -405,7 +412,7 @@ describe('checkout page', () => {
       })
       .on('DELETE /api/v1/me/cart/items/15', { body: cart([{ quantity: 2 }, third]) })
       .on('DELETE /api/v1/me/cart/items/16', { body: cart([{ quantity: 2 }]) });
-    expect(wrapper.text()).toContain('Este produto esgotou enquanto você comprava.');
+    expect(wrapper.text()).toContain('Este produto esgotou. Tire do carrinho para continuar.');
     await wrapper.get('form').trigger('submit');
     await settle();
     // An answered attempt ends the key; the next attempt is a new request.
@@ -415,14 +422,15 @@ describe('checkout page', () => {
     expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined();
     click('Ajustar para 2');
     await settle();
+    // A refused change keeps the warning, so the person sees what is still wrong.
     expect(toastTitles()).toContain('Mudou de novo.');
     expect(wrapper.text()).toContain('Ajustar para 2');
     click('Ajustar para 2');
     await settle();
     expect(wrapper.text()).not.toContain('Ajustar para 2');
-    click('Tirar do pedido');
+    click('Tirar do carrinho');
     await settle();
-    click('Tirar do pedido');
+    click('Tirar do carrinho');
     await settle();
     expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeUndefined();
     await wrapper.get('form').trigger('submit');
@@ -449,17 +457,6 @@ describe('checkout page', () => {
     // Only the 409 answer renews the key; the dropped connection kept it for the retry.
     expect(keys).toHaveBeenCalledTimes(2);
     expect(navigateMock).not.toHaveBeenCalled();
-  });
-
-  it('sends an empty cart back to the products', async () => {
-    const { wrapper } = await mountCheckout([]);
-    expect(wrapper.text()).toContain('Escolha os produtos primeiro');
-  });
-
-  it('shows skeletons before the cart loads', async () => {
-    mockApi();
-    const wrapper = await mountSuspended(CheckoutPage, { route: '/carrinho/finalizar' });
-    expect(wrapper.text()).toContain('Carregando o pedido');
   });
 });
 

@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import { ArrowRight, Store, Trash2 } from 'lucide-vue-next';
-import { formatMoney } from '~/utils/masks';
+import { can } from '@rc/contracts';
+import { useCheckout } from '~/composables/useCheckout';
 
-/** UC Comprar Produto, cart step (RF-21): open to visitors; closing the order asks to sign in. */
+/**
+ * UC Comprar Produto (RF-21, RF-22): the cart and the closing of the order on one screen. Visitors build the cart
+ * and sign in to close it; a signed in customer leaves a note and confirms right here.
+ */
 useSeoMeta({ title: 'Carrinho | Refrigeração Castro', robots: 'noindex, nofollow' });
 
 const cart = useCartStore();
+const auth = useAuthStore();
+const { desk, blocked } = useCheckout();
+const { notes, placing } = desk;
+const canOrder = computed(() => can(auth.actor, 'orders.create'));
 
 onMounted(() => void cart.load());
-
-function problemText(line: CartLine): string {
-  if (line.problem === 'unavailable') return 'Este produto esgotou. Tire do carrinho para continuar.';
-  return `Temos só ${countLabel(line.product.stockAvailable, 'unidade disponível', 'unidades disponíveis')}.`;
-}
-
-async function fix(line: CartLine): Promise<void> {
-  if (line.problem === 'unavailable') await cart.remove(line.product.id);
-  else await cart.setQuantity(line.product, line.product.stockAvailable);
-}
 </script>
 
 <template>
@@ -44,99 +41,25 @@ async function fix(line: CartLine): Promise<void> {
     </BaseEmptyState>
 
     <div v-else class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
-      <ul class="flex flex-col gap-3" aria-label="Itens do carrinho">
-        <li
+      <ul
+        class="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface p-(--rc-card-p)"
+        aria-label="Itens do carrinho"
+      >
+        <CartItem
           v-for="line in cart.items"
           :key="line.product.id"
-          class="flex gap-3 rounded-xl border bg-surface p-3 sm:gap-4 sm:p-4"
-          :class="line.problem ? 'border-danger' : 'border-border'"
-          :data-product="line.product.slug"
-        >
-          <NuxtLink
-            :to="`/produtos/${line.product.slug}`"
-            class="size-20 shrink-0 overflow-hidden rounded-lg bg-surface-sunken sm:size-24"
-            tabindex="-1"
-            aria-hidden="true"
-          >
-            <CatalogProductImage :image="line.product.cover" alt="" sizes="96px" />
-          </NuxtLink>
-          <div class="flex min-w-0 flex-1 flex-col gap-2">
-            <div class="flex items-start justify-between gap-2">
-              <NuxtLink
-                :to="`/produtos/${line.product.slug}`"
-                class="line-clamp-2 font-semibold text-text hover:text-link"
-              >
-                {{ line.product.name }}
-              </NuxtLink>
-              <BaseIconButton
-                :label="`Remover ${line.product.name}`"
-                size="sm"
-                :disabled="cart.busy"
-                @click="cart.remove(line.product.id)"
-              >
-                <Trash2 />
-              </BaseIconButton>
-            </div>
-            <p class="text-sm text-text-muted tabular-nums">
-              {{ formatMoney(line.product.priceCents) }} cada
-            </p>
-            <div class="mt-auto flex flex-wrap items-center justify-between gap-2">
-              <CatalogQuantityStepper
-                :model-value="line.quantity"
-                :max="Math.max(line.product.stockAvailable, line.quantity)"
-                :label="`Quantidade de ${line.product.name}`"
-                :disabled="cart.busy || line.problem === 'unavailable'"
-                size="sm"
-                @update:model-value="cart.setQuantity(line.product, $event)"
-              />
-              <p class="font-bold text-text tabular-nums">{{ formatMoney(line.subtotalCents) }}</p>
-            </div>
-            <div
-              v-if="line.problem"
-              class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-danger-soft px-3 py-2 text-sm text-on-danger-soft"
-              role="alert"
-            >
-              <span class="flex-1">{{ problemText(line) }}</span>
-              <button type="button" class="font-semibold underline underline-offset-2" @click="fix(line)">
-                {{
-                  line.problem === 'unavailable'
-                    ? 'Tirar do carrinho'
-                    : `Ajustar para ${line.product.stockAvailable}`
-                }}
-              </button>
-            </div>
-          </div>
-        </li>
+          :line="line"
+          :shortage="desk.shortageOf(line)"
+          @fix="desk.fix(line, $event)"
+        />
       </ul>
-
-      <aside
-        class="flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm lg:sticky lg:top-24"
-        aria-labelledby="resumo-titulo"
-      >
-        <h2 id="resumo-titulo" class="text-lg font-bold text-text">Resumo</h2>
-        <dl class="flex flex-col gap-2 text-sm">
-          <div class="flex justify-between text-text-muted">
-            <dt>Itens</dt>
-            <dd class="tabular-nums">{{ cart.count }}</dd>
-          </div>
-          <div class="flex items-baseline justify-between border-t border-border pt-3 text-text">
-            <dt class="font-semibold">Total</dt>
-            <dd class="text-2xl font-extrabold tabular-nums">{{ formatMoney(cart.totalCents) }}</dd>
-          </div>
-        </dl>
-        <p class="flex items-start gap-2 text-sm text-text-muted">
-          <Store class="mt-0.5 size-4 shrink-0 text-link" aria-hidden="true" />
-          Você reserva agora e paga na loja, na hora de retirar.
-        </p>
-        <BaseButton to="/carrinho/finalizar" size="lg" block :disabled="!cart.ready || cart.busy">
-          Fechar pedido
-          <ArrowRight class="size-5" aria-hidden="true" />
-        </BaseButton>
-        <p v-if="!cart.ready" class="text-sm text-danger">Resolva os itens marcados para continuar.</p>
-        <NuxtLink to="/produtos" class="text-center text-sm font-semibold text-link hover:underline">
-          Continuar comprando
-        </NuxtLink>
-      </aside>
+      <CartCheckout
+        v-model:notes="notes"
+        :can-order="canOrder"
+        :blocked="blocked"
+        :placing="placing"
+        @place="desk.place()"
+      />
     </div>
   </div>
 </template>
