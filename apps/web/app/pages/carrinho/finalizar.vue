@@ -9,7 +9,7 @@ import { STORE_INFO } from '~/utils/store';
  * the stock. The Idempotency-Key makes a retry after a dropped connection safe; a 409 lists the items
  * without stock so each one can be fixed right here.
  */
-definePageMeta({ permission: 'orders.create' });
+definePageMeta({ layout: 'area', permission: 'orders.create', title: 'Fechar pedido' });
 useSeoMeta({ title: 'Fechar pedido | Refrigeração Castro', robots: 'noindex, nofollow' });
 
 type StockProblem = { productId: number; requested: number; available: number };
@@ -95,12 +95,14 @@ async function place(): Promise<void> {
 </script>
 
 <template>
-  <div class="rc-container max-w-5xl py-6 sm:py-10">
-    <NuxtLink to="/carrinho" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link">
+  <div class="mx-auto max-w-5xl">
+    <NuxtLink
+      to="/carrinho"
+      class="-mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link"
+    >
       <ArrowLeft class="size-4" aria-hidden="true" />
       Voltar ao carrinho
     </NuxtLink>
-    <h1 class="mt-2 text-3xl font-extrabold text-text sm:text-4xl">Fechar pedido</h1>
 
     <div v-if="!cart.loaded" class="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]" role="status">
       <span class="sr-only">Carregando o pedido…</span>

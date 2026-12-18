@@ -3,14 +3,19 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RouteLocationNormalized } from 'vue-router';
 import authGuard from '~/middleware/auth.global';
+import signedInArea from '~/middleware/signed-in-area';
 import sessionPlugin from '~/plugins/session.client';
 import { SIGNED_IN_HINT, useAuthStore } from '~/stores/auth';
 import { saveDay } from '~/utils/offline-day';
 import { useToast } from '~/composables/useToast';
 import { CLIENT_USER, MANAGER_USER, mockApi, problem, session } from '../support/api';
 
-const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
+const { navigateMock, setPageLayoutMock } = vi.hoisted(() => ({
+  navigateMock: vi.fn(),
+  setPageLayoutMock: vi.fn(),
+}));
 mockNuxtImport('navigateTo', () => navigateMock);
+mockNuxtImport('setPageLayout', () => setPageLayoutMock);
 
 const REFRESH = 'POST /api/v1/auth/sessions/refresh';
 
@@ -22,6 +27,7 @@ afterEach(() => {
   useAuthStore().clear();
   useToast().clear();
   navigateMock.mockReset();
+  setPageLayoutMock.mockReset();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -181,20 +187,31 @@ describe('auth middleware', () => {
       fullPath: '/hoje',
     } as unknown as RouteLocationNormalized;
     mockApi().on(REFRESH, new TypeError('offline'), new TypeError('offline'), problem(401, 'Sem sessão.'));
-    await run(today);
-    expect(navigateMock).toHaveBeenCalledTimes(1);
+    // No saved copy: the error page offers to try again instead of a sign in form that cannot work offline.
+    await expect(run(today)).rejects.toMatchObject({ statusCode: 503 });
+    expect(navigateMock).not.toHaveBeenCalled();
 
-    useAuthStore().clear();
     saveDay({ userId: 2, day: '2026-10-05', savedAt: '2026-10-05T11:00:00.000Z', visits: [] });
     expect(await run(today)).toBeUndefined();
     expect(useAuthStore().unreachable).toBe(true);
-    expect(navigateMock).toHaveBeenCalledTimes(1);
+    expect(navigateMock).not.toHaveBeenCalled();
 
     // Reachable again: the API says there is no session, so sign in as usual.
-    useAuthStore().clear();
     await run(today);
     expect(useAuthStore().unreachable).toBe(false);
-    expect(navigateMock).toHaveBeenCalledTimes(2);
+    expect(navigateMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the person signed in and shows the error page while the API answers with a server error', async () => {
+    const api = mockApi().on(REFRESH, problem(500, 'Falhou.'), { body: session() });
+    await expect(run(to('profile.manage'))).rejects.toMatchObject({ statusCode: 503 });
+    expect(useAuthStore().unreachable).toBe(true);
+    expect(navigateMock).not.toHaveBeenCalled();
+
+    // "Tentar de novo" asks the API again, since the session is still unknown.
+    expect(await run(to('profile.manage'))).toBeUndefined();
+    expect(api.called(REFRESH)).toHaveLength(2);
+    expect(useAuthStore().signedIn).toBe(true);
   });
 
   it('blocks people without the permission and lets the others in', async () => {
@@ -202,5 +219,21 @@ describe('auth middleware', () => {
     useAuthStore().apply(session(CLIENT_USER));
     await expect(run(to('customers.read'))).rejects.toMatchObject({ statusCode: 403 });
     expect(await run(to('profile.manage'))).toBeUndefined();
+  });
+});
+
+describe('signed in area middleware', () => {
+  const cart = { meta: {}, fullPath: '/carrinho' } as unknown as RouteLocationNormalized;
+  const run = () => signedInArea(cart, cart);
+
+  it('keeps the public site for visitors and the area shell for signed in people', async () => {
+    const api = mockApi().on(REFRESH, { body: session() });
+    await run();
+    expect(api.calls).toHaveLength(0);
+    expect(setPageLayoutMock).not.toHaveBeenCalled();
+
+    localStorage.setItem(SIGNED_IN_HINT, '1');
+    await run();
+    expect(setPageLayoutMock).toHaveBeenCalledWith('area');
   });
 });
