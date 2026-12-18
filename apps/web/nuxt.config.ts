@@ -121,6 +121,8 @@ export default defineNuxtConfig({
   // Public pages render on the server for speed and search engines; signed in areas render in the browser,
   // where the session lives (the access token is kept in memory only). See app/utils/route-rules.ts.
   routeRules: pageRouteRules({ cachePublicPages: false }),
+  // While a browser rendered page restores the session, the frame of the area shows instead of a blank page.
+  spaLoadingTemplate: 'spa-loading-template.html',
   // Production builds also keep the public pages in a server cache for a minute (stale while revalidate).
   $production: { routeRules: pageRouteRules({ cachePublicPages: true }) },
   // Built CSS, JS and SVG ship with gzip and brotli copies, served without compressing on each request.

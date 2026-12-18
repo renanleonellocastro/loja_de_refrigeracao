@@ -35,12 +35,13 @@ function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
 }
 
 const MIN_REFRESH_DELAY_SECONDS = 5;
+const FIRST_SERVER_ERROR_STATUS = 500;
 const MILLISECONDS_PER_SECOND = 1000;
 
 interface AuthState {
   user: Ref<SessionUser | null>;
   accessToken: Ref<string | null>;
-  /** The last session refresh could not reach the API (no signal), so the session is unknown, not over. */
+  /** The last session refresh got no answer (no signal or a server error), so the session is unknown, not over. */
   unreachable: Ref<boolean>;
 }
 
@@ -108,7 +109,10 @@ class SessionKeeper {
    */
   restore(options: RestoreOptions = {}): Promise<void> {
     if (this.state.user.value || (options.onlyWithHint && !readHint())) return Promise.resolve();
-    this.restoring ??= this.refresh().then(() => undefined);
+    // Without an answer the session is still unknown, so the next page or "Tentar de novo" asks again.
+    this.restoring ??= this.refresh().then(() => {
+      if (this.state.unreachable.value) this.restoring = null;
+    });
     return this.restoring;
   }
 
@@ -143,9 +147,8 @@ class SessionKeeper {
 
   private async renew(): Promise<boolean> {
     try {
-      const { data } = await this.api.POST('/api/v1/auth/sessions/refresh');
-      this.state.unreachable.value = false;
-      return this.settleRenewal(data);
+      const { data, response } = await this.api.POST('/api/v1/auth/sessions/refresh');
+      return this.settleRenewal(data, response.status);
     } catch {
       // No connection: keep what we have; the next call tries again.
       this.state.unreachable.value = true;
@@ -153,8 +156,13 @@ class SessionKeeper {
     }
   }
 
-  /** A renewed session starts again; a refused one ends here. */
-  private settleRenewal(session: Session | undefined): boolean {
+  /**
+   * A renewed session starts again; a refused one ends here. A server error says nothing about the session,
+   * so it is kept, as without signal, instead of signing the person out.
+   */
+  private settleRenewal(session: Session | undefined, status: number): boolean {
+    this.state.unreachable.value = status >= FIRST_SERVER_ERROR_STATUS;
+    if (this.state.unreachable.value) return false;
     if (!session) {
       this.clear();
       return false;

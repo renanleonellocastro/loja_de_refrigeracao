@@ -172,6 +172,13 @@ Mudanças nos componentes que já existiam:
 | Tabelas | Cards empilhados | Tabela com colunas prioritárias | Tabela completa |
 | Toasts | No topo, sobre o cabeçalho, para nunca cobrir a barra inferior nem os botões do formulário | Canto inferior direito | Canto inferior direito |
 
+Moldura da área logada:
+
+* Enquanto a sessão é restaurada, as páginas da área mostram a moldura (barra lateral ou inferior, cabeçalho e blocos de esqueleto) em vez de uma tela em branco (`app/spa-loading-template.html`).
+* Quem está logado vê o carrinho e o fechamento do pedido dentro da área, com a barra inferior; visitantes continuam no site público.
+* Se a API não responde ao restaurar a sessão (sem sinal ou erro do servidor), aparece a página de erro com "Tentar de novo", nunca a tela de entrar. A sessão só termina quando a API a recusa.
+* Títulos longos do cabeçalho quebram em até duas linhas no celular em vez de serem cortados.
+
 Regras gerais: mobile first; contêiner máximo de 1280 px; espaçamento em múltiplos de 4 px; alvos de toque de 44 px; respeito a `prefers-reduced-motion` e às áreas seguras do iPhone.
 
 ### Espaçamento, raio e elevação
