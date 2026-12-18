@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import {
   addDays,
   formatLongDay,
@@ -15,6 +15,8 @@ const props = defineProps<{
   appointments: Appointment[];
   loading: boolean;
   showTechnician: boolean;
+  /** The next visit after an empty day, so the empty screen still says what comes next. */
+  next?: Appointment | null;
 }>();
 
 const emit = defineEmits<{ change: [day: string] }>();
@@ -82,9 +84,14 @@ function touchEnd(event: TouchEvent): void {
     </div>
     <BaseEmptyState
       v-else-if="sorted.length === 0"
+      :icon="CalendarDays"
       title="Nenhum atendimento neste dia"
       text="Deslize para o lado ou use as setas para ver outros dias."
-    />
+    >
+      <template v-if="next" #next>
+        <AgendaNextVisit :appointment="next" :show-technician="showTechnician" />
+      </template>
+    </BaseEmptyState>
     <ol v-else class="flex flex-col gap-3" aria-label="Atendimentos do dia">
       <li v-for="item in sorted" :key="item.id">
         <NuxtLink
