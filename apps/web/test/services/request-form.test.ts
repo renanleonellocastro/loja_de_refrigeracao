@@ -24,6 +24,38 @@ async function next(): Promise<void> {
   await settle();
 }
 
+/** A tap on a service row: pointer clicks carry a click count, which moves the wizard on. */
+async function tapService(id: number): Promise<void> {
+  const radio = document.querySelector<HTMLInputElement>(`input[value="${id}"]`)!;
+  radio.closest('label')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  await settle();
+}
+
+async function pickCarla(): Promise<void> {
+  await fill('Cliente', 'Carla');
+  await wait(350);
+  await settle();
+  [...document.querySelectorAll('button')]
+    .find((item) => item.textContent?.includes('Carla Cliente'))!
+    .click();
+  await settle();
+}
+
+async function fillVisitAddress(street: string, number: string): Promise<void> {
+  await fill('CEP', '13800061');
+  await settle();
+  await fill('Rua', street);
+  await fill('Número', number);
+  await fill('Bairro', 'Centro');
+  await fill('Cidade', 'Mogi Mirim');
+  await fill('UF', 'SP');
+}
+
+async function addWindow(): Promise<void> {
+  click('Adicionar data');
+  await settle();
+}
+
 afterEach(async () => {
   useAuthStore().clear();
   useToast().clear();
@@ -34,7 +66,7 @@ afterEach(async () => {
 });
 
 describe('visit request form for customers', () => {
-  it('walks the steps, validates each one and sends with photos', async () => {
+  it('walks the four steps, validates each one and sends with photos', async () => {
     useAuthStore().apply(session());
     stubImages();
     const uploads = mockUploads({ status: 201, body: [] });
@@ -48,20 +80,17 @@ describe('visit request form for customers', () => {
     });
     await settle();
     expect(stepTitle()).toBe('Qual serviço você precisa?');
+    expect(text()).toContain('Passo 1 de 4');
     expect(page.findAll('input[name="serviceTypeId"]')).toHaveLength(2);
     await next();
 
-    expect(stepTitle()).toBe('Qual é o aparelho?');
+    expect(stepTitle()).toBe('Qual é o aparelho e o que ele tem?');
     await next();
     expect(text()).toContain('Diga qual é o aparelho');
+    expect(text()).toContain('pelo menos 10 letras');
     await fill('Aparelho', 'Geladeira duplex');
     await fill('Marca', 'Brastemp');
     await fill('Modelo', 'BRM44');
-    await next();
-
-    expect(stepTitle()).toBe('O que está acontecendo?');
-    await next();
-    expect(text()).toContain('pelo menos 10 letras');
     await fill('Problema', 'Não gela embaixo desde ontem.');
     pickFiles(['defeito.jpg']);
     await settle();
@@ -71,15 +100,12 @@ describe('visit request form for customers', () => {
     await next();
     expect(text()).toContain('Escolha pelo menos um dia e período.');
     await fill('Período', 'AFTERNOON');
-    click('Adicionar data');
-    await settle();
-    click('Adicionar data');
-    await settle();
+    await addWindow();
+    await addWindow();
     expect(text()).toContain('Esse dia e período já estão na lista.');
     await fill('Período', 'MORNING');
     await fill('Dia', (document.querySelector('option:nth-child(3)') as HTMLOptionElement).value);
-    click('Adicionar data');
-    await settle();
+    await addWindow();
     expect(document.querySelectorAll('[aria-label="Datas escolhidas"] li')).toHaveLength(2);
     const remove = document.querySelector<HTMLButtonElement>('[aria-label^="Remover"][aria-label*="tarde"]')!;
     remove.click();
@@ -87,11 +113,9 @@ describe('visit request form for customers', () => {
     expect(text()).toContain('removido');
     await next();
 
-    expect(stepTitle()).toBe('Onde vai ser a visita?');
-    expect(text()).toContain('Rua Doutor Ulhôa Cintra, 91');
-    await next();
-
+    // The address on file goes straight to the review.
     expect(stepTitle()).toBe('Confira e envie');
+    expect(page.find('[data-testid="visit-address"]').text()).toContain('Rua Doutor Ulhôa Cintra, 91');
     expect(text()).toContain('Conserto de geladeira');
     expect(text()).toContain('Geladeira duplex · Brastemp');
     expect(text()).toContain('1 de 6');
@@ -122,7 +146,7 @@ describe('visit request form for customers', () => {
     expect(text()).toContain('Escolha o serviço.');
   });
 
-  it('asks for the address when the profile has none and warns when photos fail', async () => {
+  it('moves on when a service is tapped, asks for the address when the profile has none and warns when photos fail', async () => {
     useAuthStore().apply(session());
     stubImages();
     mockUploads({ status: 500, body: { title: 'Erro.' } });
@@ -136,42 +160,43 @@ describe('visit request form for customers', () => {
     expect(text()).toContain('Tentar de novo');
     click('Tentar de novo');
     await settle();
+    // Keyboard choices and the copy of the click on the radio only change the choice.
     (document.querySelector('input[value="2"]') as HTMLInputElement).click();
+    document
+      .querySelector('input[value="2"]')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     await settle();
-    await next();
+    expect(stepTitle()).toBe('Qual serviço você precisa?');
+    await tapService(2);
+    expect(stepTitle()).toBe('Qual é o aparelho e o que ele tem?');
     await fill('Aparelho', 'Lavadora');
-    await next();
     await fill('Problema', 'Não centrifuga mais a roupa.');
     pickFiles(['a.jpg']);
     await settle();
     await next();
-    click('Adicionar data');
-    await settle();
+    await addWindow();
     await next();
     expect(text()).toContain('Seu cadastro não tem endereço.');
-    await next();
-    expect(text()).toContain('Digite os 8 números do CEP');
-    await fill('CEP', '13800061');
+    expect(text()).not.toContain('Trocar endereço');
+    submit('Enviar solicitação');
     await settle();
-    await fill('Rua', 'Rua Um');
-    await fill('Número', '10');
-    await fill('Bairro', 'Centro');
-    await fill('Cidade', 'Mogi Mirim');
-    await fill('UF', 'SP');
-    await next();
-    expect(text()).toContain('Rua Um, 10, Centro, Mogi Mirim/SP');
+    expect(stepTitle()).toBe('Confira e envie');
+    expect(text()).toContain('Digite os 8 números do CEP');
+    expect(api.called(CREATE)).toHaveLength(0);
+    await fillVisitAddress('Rua Um', '10');
     submit('Enviar solicitação');
     await settle();
     await wait(5);
     await settle();
     expect((api.called(CREATE)[0]!.body as Record<string, unknown>).address).toMatchObject({
       cep: '13800061',
+      street: 'Rua Um',
     });
     expect(text()).toContain('as fotos não chegaram');
     expect(page.find('a[href="/minha-conta/agendamentos/77"]').exists()).toBe(true);
   });
 
-  it('goes back to the refused field and retries after a dropped connection', async () => {
+  it('changes the address in the review, goes back to the refused field and retries after a dropped connection', async () => {
     useAuthStore().apply(session());
     const api = mockApi()
       .on('GET /api/v1/service-types', { body: TYPES })
@@ -190,35 +215,34 @@ describe('visit request form for customers', () => {
     await settle();
     await next();
     await fill('Aparelho', 'Freezer');
-    await next();
     await fill('Problema', 'Faz muito barulho à noite.');
     await next();
-    click('Adicionar data');
-    await settle();
+    await addWindow();
     await next();
-    // Another address, typed by hand.
-    (document.querySelector('input[value="other"]') as HTMLInputElement).click();
+    // Another address, typed by hand; "Usar meu endereço" goes back to the one on file.
+    click('Trocar endereço');
     await settle();
-    await fill('CEP', '13800061');
-    await fill('Rua', 'Rua Dois');
-    await fill('Número', '20');
-    await fill('Bairro', 'Centro');
-    await fill('Cidade', 'Mogi Mirim');
-    await fill('UF', 'SP');
-    await next();
+    await fillVisitAddress('Rua Dois', '20');
+    click('Usar meu endereço');
+    await settle();
+    expect(text()).toContain('Rua Doutor Ulhôa Cintra, 91');
+    click('Trocar endereço');
+    await settle();
     submit('Enviar solicitação');
     await settle();
-    expect(stepTitle()).toBe('O que está acontecendo?');
+    expect(stepTitle()).toBe('Qual é o aparelho e o que ele tem?');
     expect(text()).toContain('Descreva melhor.');
+    expect((api.called(CREATE)[0]!.body as Record<string, unknown>).address).toMatchObject({ number: '20' });
 
-    // The step bar goes back to an earlier step.
-    click('2. Aparelho');
-    await settle();
-    expect(stepTitle()).toBe('Qual é o aparelho?');
+    // "Voltar" and the step bar go back to earlier steps.
     click('Voltar');
     await settle();
     expect(stepTitle()).toBe('Qual serviço você precisa?');
-    for (let step = 0; step < 5; step++) await next();
+    await next();
+    click('Serviço');
+    await settle();
+    expect(stepTitle()).toBe('Qual serviço você precisa?');
+    for (let step = 0; step < 3; step++) await next();
     submit('Enviar solicitação');
     await settle();
     submit('Enviar solicitação');
@@ -248,45 +272,34 @@ describe('visit request form for the store', () => {
     const page = await mountSuspended(RequestFormPage, { route: '/agendar', attachTo: document.body });
     await settle();
     expect(stepTitle()).toBe('Para qual cliente é a visita?');
+    expect(text()).toContain('Passo 1 de 5');
     await next();
     expect(text()).toContain('Escolha o cliente.');
-    await fill('Cliente', 'Carla');
-    await wait(350);
-    await settle();
-    [...document.querySelectorAll('button')]
-      .find((item) => item.textContent?.includes('Carla Cliente'))!
-      .click();
-    await settle();
+    await pickCarla();
     click('Trocar');
     await settle();
-    await fill('Cliente', 'Carla');
-    await wait(350);
-    await settle();
-    [...document.querySelectorAll('button')]
-      .find((item) => item.textContent?.includes('Carla Cliente'))!
-      .click();
-    await settle();
+    await pickCarla();
     await next();
-    (document.querySelector('input[value="1"]') as HTMLInputElement).click();
-    await settle();
-    await next();
+    await tapService(1);
     await fill('Aparelho', 'Geladeira');
-    await next();
     await fill('Problema', 'Porta não fecha direito.');
     await next();
-    click('Adicionar data');
-    await settle();
+    await addWindow();
     await next();
     expect(text()).toContain('Endereço do cadastro do cliente');
-    await next();
     expect(text()).toContain('Carla Cliente');
+    click('Trocar endereço');
+    await settle();
+    click('Usar o do cadastro');
+    await settle();
     submit('Enviar solicitação');
     await settle();
     expect(stepTitle()).toBe('Para qual cliente é a visita?');
-    for (let step = 0; step < 6; step++) await next();
+    for (let step = 0; step < 4; step++) await next();
     submit('Enviar solicitação');
     await settle();
     expect((api.called(CREATE)[1]!.body as Record<string, unknown>).customerId).toBe(4);
+    expect((api.called(CREATE)[1]!.body as Record<string, unknown>).address).toBeUndefined();
     expect(page.find('a[href="/solicitacoes/41"]').text()).toContain('Ver solicitação');
     expect(api.called('GET /api/v1/me')).toHaveLength(0);
   });

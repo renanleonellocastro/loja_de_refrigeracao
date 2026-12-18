@@ -104,7 +104,7 @@ test.describe('RNF-06 navegação por teclado', () => {
   });
 
   test('pede uma visita técnica só com o teclado', async ({ page }, testInfo) => {
-    // A new customer has no address on file, so the address step is filled with the keyboard too.
+    // A new customer has no address on file, so the review asks for it and it is filled with the keyboard too.
     await createAccountByKeyboard(page, uniqueEmail('teclado.visita', testInfo));
     await open(page, '/agendar');
     await expect(page.getByTestId('step-title')).toHaveText('Qual serviço você precisa?');
@@ -112,16 +112,15 @@ test.describe('RNF-06 navegação por teclado', () => {
     await tabTo(page, page.getByRole('radio').first());
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('radio').nth(1)).toBeChecked();
-    await nextStep(page, 'Qual é o aparelho?');
+    await nextStep(page, 'Qual é o aparelho e o que ele tem?');
     await typeInto(page, page.getByLabel('Aparelho'), 'Ar condicionado split');
-    await nextStep(page, 'O que está acontecendo?');
     await typeInto(page, page.getByLabel('Problema'), `Pinga água (${testInfo.project.name} ${Date.now()}).`);
     await nextStep(page, 'Quais dias ficam bons?');
     await activate(page, page.getByRole('button', { name: 'Adicionar data' }));
     await expect(page.getByRole('list', { name: 'Datas escolhidas' }).getByRole('listitem')).toHaveCount(1);
-    await nextStep(page, 'Onde vai ser a visita?');
-    await fillAddressByKeyboard(page);
+    // The review asks for the address, since a new customer has none on file.
     await nextStep(page, 'Confira e envie');
+    await fillAddressByKeyboard(page);
     await activate(page, page.getByRole('button', { name: 'Enviar solicitação' }));
     await expect(page.getByRole('heading', { name: 'Pronto! Recebemos sua solicitação.' })).toBeVisible();
   });

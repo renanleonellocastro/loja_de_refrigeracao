@@ -32,8 +32,32 @@ async function send(): Promise<void> {
   await settle();
 }
 
+async function next(): Promise<void> {
+  submit('Continuar');
+  await settle();
+}
+
+const stepTitle = () => document.querySelector('[data-testid="step-title"]')!.textContent!.trim();
+
+/** A tap on a service row: pointer clicks carry a click count, which moves the wizard on. */
+async function tapService(id: number): Promise<void> {
+  const radio = document.querySelector<HTMLInputElement>(`input[value="${id}"]`)!;
+  radio.closest('label')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  await settle();
+}
+
+async function pickCarla(): Promise<void> {
+  await fill('Cliente', 'Carla');
+  await wait(350);
+  await settle();
+  [...document.querySelectorAll('button')]
+    .find((item) => item.textContent?.includes('Carla Cliente'))!
+    .click();
+  await settle();
+}
+
 describe('quote request form for customers', () => {
-  it('validates, sends and uploads the photos', async () => {
+  it('walks service, details and review, validates and uploads the photos', async () => {
     useAuthStore().apply(session());
     stubImages();
     const uploads = mockUploads({ status: 201, body: [] });
@@ -45,16 +69,24 @@ describe('quote request form for customers', () => {
       attachTo: document.body,
     });
     await settle();
+    expect(stepTitle()).toBe('Qual serviço você quer orçar?');
+    expect(text()).toContain('Passo 1 de 3');
     expect(page.findAll('input[name="serviceTypeId"]')).toHaveLength(2);
     expect(page.find<HTMLInputElement>('input[value="2"]').element.checked).toBe(true);
-    expect(text()).not.toContain('Cliente');
+    await next();
 
-    await send();
+    expect(stepTitle()).toBe('O que você precisa?');
+    await next();
     expect(text()).toContain('pelo menos 10 letras');
-    expect(api.called(CREATE)).toHaveLength(0);
     await fill('Descrição', 'Instalar um split de 12.000 BTUs na sala.');
     pickFiles(['sala.jpg']);
     await settle();
+    await next();
+
+    expect(stepTitle()).toBe('Confira e peça');
+    expect(text()).toContain('Instalação de ar condicionado');
+    expect(text()).toContain('1 de 6');
+    expect(text()).not.toContain('Cliente');
     await send();
     await wait(5);
     await settle();
@@ -69,7 +101,8 @@ describe('quote request form for customers', () => {
 
     click('Pedir outro orçamento');
     await settle();
-    await send();
+    expect(stepTitle()).toBe('Qual serviço você quer orçar?');
+    await next();
     expect(text()).toContain('Escolha o serviço.');
   });
 
@@ -89,14 +122,23 @@ describe('quote request form for customers', () => {
     await settle();
     click('Tentar de novo');
     await settle();
-    (document.querySelector('input[value="1"]') as HTMLInputElement).click();
+    await tapService(1);
+    expect(stepTitle()).toBe('O que você precisa?');
     await fill('Descrição', 'Geladeira faz barulho alto.');
     pickFiles(['a.jpg']);
     await settle();
+    await next();
+    expect(text()).toContain('1 de 6');
     await send();
     expect(text()).toContain('Não conseguimos falar com a loja agora');
     await send();
+    expect(stepTitle()).toBe('O que você precisa?');
     expect(text()).toContain('Descreva melhor.');
+    click('Voltar');
+    await settle();
+    expect(stepTitle()).toBe('Qual serviço você quer orçar?');
+    await next();
+    await next();
     await send();
     await wait(5);
     await settle();
@@ -116,28 +158,21 @@ describe('quote request form for the store', () => {
       .on(CREATE, { status: 201, body: quote() });
     const page = await mountSuspended(QuoteFormPage, { route: '/orcamento', attachTo: document.body });
     await settle();
-    await send();
+    expect(stepTitle()).toBe('Para qual cliente é o orçamento?');
+    await next();
     expect(text()).toContain('Escolha o cliente.');
-    await fill('Cliente', 'Carla');
-    await wait(350);
-    await settle();
-    [...document.querySelectorAll('button')]
-      .find((item) => item.textContent?.includes('Carla Cliente'))!
-      .click();
-    await settle();
+    await pickCarla();
     click('Trocar');
     await settle();
-    await send();
+    await next();
     expect(text()).toContain('Escolha o cliente.');
-    await fill('Cliente', 'Carla');
-    await wait(350);
-    await settle();
-    [...document.querySelectorAll('button')]
-      .find((item) => item.textContent?.includes('Carla Cliente'))!
-      .click();
-    await settle();
-    (document.querySelector('input[value="1"]') as HTMLInputElement).click();
+    await pickCarla();
+    await next();
+    await tapService(1);
     await fill('Descrição', 'Freezer horizontal não gela.');
+    await next();
+    expect(text()).toContain('Carla Cliente');
+    expect(text()).toContain('Nenhuma');
     await send();
     expect((api.called(CREATE)[0]!.body as Record<string, unknown>).customerId).toBe(4);
     expect(uploads).toHaveLength(0);
