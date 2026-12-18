@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Ban, CalendarCheck, CheckCheck, ThumbsDown } from 'lucide-vue-next';
+import { Ban, CalendarCheck, CheckCheck, ThumbsDown } from 'lucide-vue-next';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
 import { optionalReason } from '~/utils/optional-reason';
 import { formatDateTime } from '~/utils/masks';
@@ -98,33 +98,26 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-5xl flex-col gap-5">
-    <NuxtLink
-      to="/minha-conta/orcamentos"
-      class="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-link"
-    >
-      <ArrowLeft class="size-4" aria-hidden="true" />
-      Meus orçamentos
-    </NuxtLink>
-
+  <div class="mx-auto flex max-w-5xl flex-col gap-(--rc-section-gap)">
     <ErrorState v-if="failed" :kind="notFound ? 'not-found' : 'server'" :heading-level="2" @retry="load" />
 
-    <div v-else-if="!quote" class="grid gap-5 lg:grid-cols-[1fr_20rem]" role="status">
+    <div v-else-if="!quote" role="status">
       <span class="sr-only">Carregando o orçamento…</span>
-      <BaseSkeleton class="h-72 w-full rounded-xl" />
-      <BaseSkeleton class="h-56 w-full rounded-xl" />
+      <BaseSkeleton preset="detail" :rows="2" />
     </div>
 
     <template v-else>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-extrabold text-text">{{ quote.serviceType.name }}</h2>
-          <p class="text-sm text-text-muted">
-            Orçamento {{ quote.id }} · pedido em {{ formatDateTime(quote.createdAt) }}
-          </p>
-        </div>
-        <BaseStatusBadge kind="quote" :status="quote.status" :data-status="quote.status" />
-      </div>
+      <BasePageHeader
+        :title="quote.serviceType.name"
+        :description="`Orçamento ${quote.id} · pedido em ${formatDateTime(quote.createdAt)}`"
+        back-to="/minha-conta/orcamentos"
+        back-label="Meus orçamentos"
+        :heading-level="2"
+      >
+        <template #status>
+          <BaseStatusBadge kind="quote" :status="quote.status" :data-status="quote.status" />
+        </template>
+      </BasePageHeader>
       <p class="rounded-lg bg-surface-sunken p-4 text-text" aria-live="polite">
         {{ QUOTE_NEXT_STEP[quote.status] }}
       </p>
@@ -142,6 +135,24 @@ onMounted(load);
       <div class="grid items-start gap-5 lg:grid-cols-[1fr_20rem]">
         <div class="flex min-w-0 flex-col gap-5">
           <QuoteOffer v-if="quote.amountCents !== null" :quote="quote" />
+          <!-- Right under the value, so the decision never sits below the conversation on phones. -->
+          <div
+            v-if="(quote.canAccept && !accepting) || quote.canDecline || quote.canCancel"
+            class="flex flex-col gap-2 sm:flex-row"
+          >
+            <BaseButton v-if="quote.canAccept && !accepting" @click="accepting = true">
+              <CheckCheck class="size-5" aria-hidden="true" />
+              Aceitar
+            </BaseButton>
+            <BaseButton v-if="quote.canDecline" variant="secondary" @click="open('decline')">
+              <ThumbsDown class="size-5" aria-hidden="true" />
+              Recusar
+            </BaseButton>
+            <BaseButton v-if="quote.canCancel" variant="ghost" @click="open('cancel')">
+              <Ban class="size-5" aria-hidden="true" />
+              Cancelar
+            </BaseButton>
+          </div>
           <QuoteAcceptForm
             v-if="accepting"
             :quote-id="quote.id"
@@ -156,29 +167,12 @@ onMounted(load);
             empty-text="Nenhuma mensagem ainda. Use a conversa para tirar dúvidas sobre o orçamento."
             @sent="load"
           />
-          <QuoteRequest :quote="quote" />
         </div>
         <div class="flex flex-col gap-5">
-          <div
-            v-if="(quote.canAccept && !accepting) || quote.canDecline || quote.canCancel"
-            class="flex flex-col gap-2"
-          >
-            <BaseButton v-if="quote.canAccept && !accepting" block @click="accepting = true">
-              <CheckCheck class="size-5" aria-hidden="true" />
-              Aceitar
-            </BaseButton>
-            <BaseButton v-if="quote.canDecline" variant="secondary" block @click="open('decline')">
-              <ThumbsDown class="size-5" aria-hidden="true" />
-              Recusar
-            </BaseButton>
-            <BaseButton v-if="quote.canCancel" variant="ghost" block @click="open('cancel')">
-              <Ban class="size-5" aria-hidden="true" />
-              Cancelar
-            </BaseButton>
-          </div>
           <BaseCard v-if="quote.declineReason" title="Motivo" :heading-level="3">
             <p class="whitespace-pre-line text-text">{{ quote.declineReason }}</p>
           </BaseCard>
+          <QuoteRequest :quote="quote" />
         </div>
       </div>
     </template>

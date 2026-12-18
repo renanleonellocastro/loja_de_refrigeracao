@@ -21,6 +21,22 @@ export const MAX_WINDOWS = 10;
 export const MAX_REQUEST_PHOTOS = 6;
 export const REQUESTS_PAGE_SIZE = 20;
 
+/** Requests the store still has to act on or finish: the default view of the queue ("Abertas"). */
+export const OPEN_REQUEST_STATUSES: ReadonlyArray<ServiceRequest['status']> = [
+  'REQUESTED',
+  'AWAITING_CUSTOMER',
+  'APPROVED',
+  'SCHEDULED',
+  'AWAITING_COMPLETION_APPROVAL',
+];
+
+/** How many requests of the facets are open, or undefined while the counts are unknown. */
+export function openRequestCount(facets: ServiceRequestFacets | null): number | undefined {
+  if (!facets) return undefined;
+  const open = facets.statuses.filter((item) => OPEN_REQUEST_STATUSES.includes(item.status));
+  return open.reduce((sum, item) => sum + item.count, 0);
+}
+
 export const PERIOD_LABELS: Record<VisitPeriod, string> = {
   MORNING: 'Manhã, das 8h às 12h',
   AFTERNOON: 'Tarde, das 13h às 18h',

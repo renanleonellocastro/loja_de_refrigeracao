@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { CalendarPlus, Inbox } from 'lucide-vue-next';
 import { formatDateTime } from '~/utils/masks';
-import { REQUESTS_PAGE_SIZE } from '~/utils/service-requests';
+import { OPEN_REQUEST_STATUSES, openRequestCount, REQUESTS_PAGE_SIZE } from '~/utils/service-requests';
 
 /**
- * UC Fila de Solicitações (RF-26, RF-32): one tab per status with its count, plus every request,
- * searched by customer or number. Counts come from GET /service-requests/facets.
+ * UC Fila de Solicitações (RF-26, RF-32): opens on the open requests, then one tab per status with its
+ * count, plus every request, searched by customer or number. Counts come from GET /service-requests/facets.
  */
 definePageMeta({ layout: 'area', permission: 'serviceRequests.manage', title: 'Solicitações' });
 useHead({ title: 'Solicitações | Refrigeração Castro' });
@@ -15,17 +15,19 @@ const route = useRoute();
 const router = useRouter();
 
 const ALL = 'TODOS';
+const OPEN = 'ABERTAS';
 const fromQuery = route.query.estado;
 const status = ref<string>(
   fromQuery === ALL || SERVICE_REQUEST_STATUSES.some((value) => value === fromQuery)
     ? (fromQuery as string)
-    : 'REQUESTED',
+    : OPEN,
 );
 const query = ref('');
 const searched = ref('');
 const facets = ref<ServiceRequestFacets | null>(null);
 
 const tabs = computed<TabItem[]>(() => [
+  { value: OPEN, label: 'Abertas', count: openRequestCount(facets.value) },
   ...SERVICE_REQUEST_STATUSES.map((value) => ({
     value,
     label: STATUS_META.serviceRequest[value].label,
@@ -42,9 +44,15 @@ const columns: TableColumn[] = [
   { key: 'createdAt', label: 'Pedida em', priority: 'low', phone: 'hidden' },
 ];
 
+/** The status filter of the API: a list for "Abertas", none for "Todas". */
+function statusFilter(): string | undefined {
+  if (status.value === OPEN) return OPEN_REQUEST_STATUSES.join(',');
+  return status.value === ALL ? undefined : status.value;
+}
+
 function requestsQuery(current: number, search: string) {
   return {
-    status: status.value === ALL ? undefined : (status.value as ServiceRequest['status']),
+    status: statusFilter() as ServiceRequest['status'] | undefined,
     q: search || undefined,
     page: current,
     pageSize: REQUESTS_PAGE_SIZE,
@@ -82,9 +90,12 @@ watch(status, (value) => {
 onBeforeUnmount(() => clearTimeout(timer));
 onMounted(load);
 
-const statusLabel = computed(() =>
-  status.value === ALL ? '' : STATUS_META.serviceRequest[status.value as ServiceRequest['status']].label,
-);
+const emptyTitle = computed(() => {
+  if (status.value === OPEN) return 'Nenhuma solicitação aberta';
+  if (status.value === ALL) return 'Nenhuma solicitação';
+  const label = STATUS_META.serviceRequest[status.value as ServiceRequest['status']].label;
+  return `Nenhuma solicitação: ${label.toLowerCase()}`;
+});
 </script>
 
 <template>
@@ -140,9 +151,7 @@ const statusLabel = computed(() =>
             />
             <BaseEmptyState
               v-else
-              :title="
-                statusLabel ? `Nenhuma solicitação: ${statusLabel.toLowerCase()}` : 'Nenhuma solicitação'
-              "
+              :title="emptyTitle"
               text="Quando um cliente pedir uma visita, ela aparece aqui."
               :icon="Inbox"
             />

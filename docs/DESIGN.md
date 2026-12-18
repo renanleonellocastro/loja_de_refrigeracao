@@ -166,7 +166,7 @@ Mudanças nos componentes que já existiam:
 | | Celular (até 767 px) | Tablet (768 a 1023 px) | Desktop (1024 px ou mais) |
 |---|---|---|---|
 | Site público | Cabeçalho compacto com menu em gaveta, botão flutuante de WhatsApp, catálogo em 2 colunas | Catálogo em 3 colunas | Cabeçalho completo, catálogo em 4 colunas com filtros laterais |
-| Área do cliente | Barra inferior: Início, Produtos, Serviços, Pedidos, Perfil | Trilho lateral com ícones | Barra lateral com rótulos |
+| Área do cliente | Barra inferior: Início, Produtos, Pedidos, Carrinho e Mais (Agendamentos, Orçamentos, Perfil); no celular, Pedidos troca entre pedidos, agendamentos e orçamentos | Trilho lateral com ícones | Barra lateral com rótulos |
 | Área da equipe | Barra inferior com as 4 ações do papel e menu "Mais"; formulários em tela cheia | Trilho lateral; listas e detalhe lado a lado | Barra lateral, painel em grade, listas com detalhe lateral |
 | Agenda | Lista do dia com deslizar entre dias | Semana | Mês, semana e dia |
 | Tabelas | Cards empilhados | Tabela com colunas prioritárias | Tabela completa |

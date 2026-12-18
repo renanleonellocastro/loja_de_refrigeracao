@@ -156,6 +156,16 @@ describe('dashboard', () => {
       '2026-10-05T16:00:00.000Z',
     ]);
     expect(agenda[1]!.appointments).toHaveLength(1);
+    expect(body.management.nextVisit).toMatchObject({
+      startsAt: '2026-10-06T13:00:00.000Z',
+      employee: { name: 'Bruno Técnico' },
+    });
+  });
+
+  it('has no next visit when nothing is scheduled after today', async () => {
+    const { headers } = await t.as('MANAGER');
+    const response = await t.app.inject({ method: 'GET', url: '/api/v1/dashboard', headers });
+    expect(response.json().management.nextVisit).toBeNull();
   });
 
   it('gives the technician only the own visits of the day and the pending reports', async () => {

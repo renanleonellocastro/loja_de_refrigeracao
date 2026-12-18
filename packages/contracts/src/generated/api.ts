@@ -9758,6 +9758,8 @@ export interface components {
                     };
                     appointments: components["schemas"]["AppointmentInput"][];
                 }[];
+                /** @description Primeira visita agendada nos 30 dias depois de hoje; nula quando não há nenhuma */
+                nextVisit: components["schemas"]["AppointmentInput"] | null;
                 lowStock: {
                     items: {
                         id: number;
@@ -10391,6 +10393,8 @@ export interface components {
                     };
                     appointments: components["schemas"]["Appointment"][];
                 }[];
+                /** @description Primeira visita agendada nos 30 dias depois de hoje; nula quando não há nenhuma */
+                nextVisit: components["schemas"]["Appointment"] | null;
                 lowStock: {
                     items: {
                         id: number;

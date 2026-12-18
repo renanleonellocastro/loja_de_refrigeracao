@@ -9,6 +9,8 @@ import DesignPage from '~/pages/design/index.vue';
 import { useConfirm } from '~/composables/useConfirm';
 import { useCurrentActor } from '~/composables/useCurrentActor';
 import { useToast } from '~/composables/useToast';
+import { useAuthStore } from '~/stores/auth';
+import { session } from './support/api';
 
 const { clearErrorMock } = vi.hoisted(() => ({ clearErrorMock: vi.fn() }));
 mockNuxtImport('clearError', () => clearErrorMock);
@@ -39,6 +41,23 @@ describe('error page', () => {
       .find((b) => b.text() === 'Tentar de novo')!
       .trigger('click');
     expect(clearErrorMock).toHaveBeenCalledWith({ redirect: '/servicos' });
+  });
+
+  it('shows a visitor the public site instead of the area shell', async () => {
+    const options = {
+      props: { error: createError({ statusCode: 503 }) },
+      global: {
+        stubs: { NuxtLayout: { props: ['name'], template: '<div :data-layout="name"><slot /></div>' } },
+      },
+    };
+    const guest = await mountSuspended(ErrorPage, options);
+    expect(guest.find('[data-layout]').attributes('data-layout')).toBe('default');
+    guest.unmount();
+    useAuthStore().apply(session());
+    const member = await mountSuspended(ErrorPage, options);
+    expect(member.find('div').attributes('data-layout')).toBeUndefined();
+    member.unmount();
+    useAuthStore().clear();
   });
 });
 

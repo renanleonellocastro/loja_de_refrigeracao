@@ -25,6 +25,7 @@ export const managementDashboard = (overrides: Partial<Management> = {}): Dashbo
     agendaToday: [
       { employee: { id: 3, name: 'Tiago Técnico' }, appointments: [appointment(), appointment({ id: 10 })] },
     ],
+    nextVisit: null,
     lowStock: {
       total: 3,
       items: [

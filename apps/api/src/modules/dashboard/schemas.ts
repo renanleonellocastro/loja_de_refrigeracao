@@ -26,6 +26,9 @@ const managementSchema = z.object({
       appointments: z.array(appointmentSchema),
     }),
   ),
+  nextVisit: appointmentSchema
+    .nullable()
+    .describe('Primeira visita agendada nos 30 dias depois de hoje; nula quando não há nenhuma'),
   lowStock: z.object({ items: z.array(lowStockItemSchema), total: z.number().int() }),
 });
 

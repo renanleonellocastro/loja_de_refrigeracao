@@ -14,8 +14,8 @@ describe('navigationFor', () => {
     expect(routes('CLIENT')).toEqual([
       '/',
       '/produtos',
-      '/carrinho',
       '/minha-conta/pedidos',
+      '/carrinho',
       '/minha-conta/agendamentos',
       '/minha-conta/orcamentos',
       '/perfil',

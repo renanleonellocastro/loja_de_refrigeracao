@@ -9,6 +9,8 @@ const SAO_PAULO_OFFSET_MS = -3 * 3_600_000;
 const LOW_STOCK_LIMIT = 10;
 const ORDER_STATUSES: repo.OrderStatus[] = ['PENDING_REVIEW', 'READY_FOR_PICKUP', 'PICKED_UP', 'CANCELED'];
 const OPEN_REQUEST_STATUSES: repo.RequestStatus[] = ['REQUESTED', 'AWAITING_CUSTOMER'];
+/** How far after today the dashboard looks for the next visit. */
+const UPCOMING_DAYS = 30;
 
 /** Start of the store day and of the store month (São Paulo time) that contain the instant. */
 export function storePeriods(now: Date) {
@@ -42,6 +44,16 @@ function byTechnician(visits: Visit[]) {
 }
 
 const todayOf = (period: ReturnType<typeof storePeriods>) => ({ from: period.dayStart, to: period.dayEnd });
+const upcomingOf = (period: ReturnType<typeof storePeriods>) => ({
+  from: period.dayEnd,
+  to: new Date(period.dayEnd.getTime() + UPCOMING_DAYS * DAY),
+});
+
+/** The first visit after today that is still to be done, so an empty day points at what comes next. */
+function firstScheduled(visits: Visit[]): Visit | null {
+  const open = visits.filter((visit) => visit.request.status === 'SCHEDULED');
+  return open.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0] ?? null;
+}
 
 /** Orders, requests, quotes and reports still waiting for the store. */
 async function pendingWork(ctx: AppContext) {
@@ -59,15 +71,24 @@ async function pendingWork(ctx: AppContext) {
   };
 }
 
+/** Today's visits by technician and, for an empty day, the next visit to point at. */
+async function agendaView(ctx: AppContext, viewer: AccessClaims, period: ReturnType<typeof storePeriods>) {
+  const [visits, upcoming] = await Promise.all([
+    agenda.listAgenda(ctx, viewer, todayOf(period)),
+    agenda.listAgenda(ctx, viewer, upcomingOf(period)),
+  ]);
+  return { agendaToday: byTechnician(visits), nextVisit: firstScheduled(upcoming) };
+}
+
 async function managementView(ctx: AppContext, viewer: AccessClaims, now: Date) {
   const period = storePeriods(now);
   const [work, revenue, visits, lowStock] = await Promise.all([
     pendingWork(ctx),
     repo.approvedServiceRevenue(ctx.db, period.monthStart, now),
-    agenda.listAgenda(ctx, viewer, todayOf(period)),
+    agendaView(ctx, viewer, period),
     catalog.lowStockProducts(ctx.db, LOW_STOCK_LIMIT),
   ]);
-  return { ...work, serviceRevenueMonthCents: revenue, agendaToday: byTechnician(visits), lowStock };
+  return { ...work, serviceRevenueMonthCents: revenue, ...visits, lowStock };
 }
 
 async function employeeView(ctx: AppContext, viewer: AccessClaims, now: Date) {

@@ -92,6 +92,8 @@ describe('product management list', () => {
     expect(text()).toContain('Estoque baixo');
     expect(text()).toContain('Arquivado');
     expect(text()).toContain('Sem estoque');
+    // Only the product without a cover, once in the phone list and once in the desktop table.
+    expect(page.findAll('[data-testid="no-photo"]')).toHaveLength(2);
     expect(text()).toContain('Usado');
     expect(page.find('a[href="/produtos/gerenciar/2"]').exists()).toBe(true);
     expect(calls()[0]!.url.searchParams.get('sort')).toBe('name');

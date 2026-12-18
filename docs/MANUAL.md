@@ -12,7 +12,7 @@ Guia curto dos principais fluxos do sistema da Refrigeração Castro, separado p
 
 ### Criar a conta
 
-Em **Entrar**, toque em **Criar conta**. Informe nome, email, telefone e uma senha forte e aceite a política de privacidade; CPF e endereço são opcionais e o endereço se completa sozinho pelo CEP. Você entra na hora e recebe um email de boas vindas. Se a loja cadastrou você no balcão, chega um convite por email para definir a senha.
+Em **Entrar**, toque em **Criar conta**. Informe nome, email, telefone e uma senha forte e aceite a política de privacidade; CPF e endereço são opcionais: toque em **Adicionar endereço agora** para preencher, e ele se completa sozinho pelo CEP. Você entra na hora e recebe um email de boas vindas. Se a loja cadastrou você no balcão, chega um convite por email para definir a senha.
 
 <img src="assets/manual/cliente-criar-conta.webp" alt="Tela de criar conta no celular" width="300">
 
@@ -42,6 +42,8 @@ Em **Orçamento**, o formulário segue os mesmos passos do agendamento: toque no
 ![Orçamento respondido, com valor, validade e os botões de aceitar e recusar](assets/manual/cliente-orcamento.webp)
 
 ### Minha conta e privacidade
+
+No celular, a barra inferior tem **Início**, **Produtos**, **Pedidos** e **Carrinho**; o botão **Mais** abre Agendamentos, Orçamentos e Perfil. Em **Pedidos**, os botões do topo trocam entre pedidos, agendamentos e orçamentos. Em **Notificações**, os avisos aparecem agrupados por dia (hoje, ontem e os dias anteriores) e tocar num aviso abre o pedido, a visita ou o orçamento.
 
 Em **Perfil** você vê seus 3 últimos pedidos, serviços e orçamentos, cada um com link para a sua tela, e muda seus dados, endereço e senha. Um email novo só passa a valer depois de confirmado pelo link enviado a ele. Na aba de privacidade dá para baixar todos os seus dados e excluir a conta; os pedidos e serviços ficam anônimos no histórico da loja.
 
@@ -75,7 +77,7 @@ Em **Clientes** você busca qualquer cliente por nome, email, telefone ou CPF e 
 
 ## Gerente
 
-O gerente faz tudo o que o colaborador faz e cuida da operação da loja. O **Painel** reúne pedidos em análise, prontos para retirada, solicitações novas, orçamentos a responder, finalizações a aprovar, a agenda de hoje e os produtos com estoque baixo.
+O gerente faz tudo o que o colaborador faz e cuida da operação da loja. O **Painel** reúne pedidos em análise, prontos para retirada, solicitações novas, orçamentos a responder, finalizações a aprovar, a agenda de hoje e os produtos com estoque baixo. Num dia sem visitas, a agenda mostra a próxima visita marcada, com o técnico.
 
 ![Painel do gerente](assets/telas/painel.webp)
 
@@ -89,7 +91,7 @@ Quando um cliente pedir por telefone ou WhatsApp, toque em **Novo pedido**: esco
 
 ### Solicitações de visita e agenda
 
-1. Em **Solicitações**, as abas mostram quantas solicitações há em cada estado (e em **Todas**), já contando a busca por número ou cliente. Abra uma solicitação nova, converse com o cliente se faltar alguma informação e **aprove** ou **recuse** com o motivo.
+1. Em **Solicitações**, a lista abre em **Abertas** (tudo o que ainda não foi concluído, recusado ou cancelado) e as outras abas mostram quantas solicitações há em cada estado (e em **Todas**), já contando a busca por número ou cliente. Abra uma solicitação nova, converse com o cliente se faltar alguma informação e **aprove** ou **recuse** com o motivo.
 2. Na solicitação aprovada, marque o técnico e o horário. A **Agenda** mostra todos os técnicos com cores diferentes e impede horários sobrepostos; dá para remarcar arrastando ou pela visita. O formulário de agendamento e o de remarcação salvam sozinhos neste aparelho enquanto você preenche: se a janela fechar ou a página recarregar, o que foi digitado volta ao abrir de novo. **Cancelar** descarta o rascunho.
    Quando um técnico é excluído, as visitas que ele ainda tinha ficam na agenda como **Sem técnico** e a gerência recebe um aviso. Elas aparecem num alerta no alto da **Agenda**; abra cada uma, toque em **Remarcar** e escolha outro técnico.
 3. Em **Aprovações**, revise as finalizações dos técnicos e aprove com o valor cobrado ou devolva para ajuste.
@@ -108,7 +110,7 @@ Em **Orçamentos**, abra os pedidos novos e responda com o valor, a validade em 
 
 ### Produtos e estoque
 
-Em **Produtos**, cadastre e edite produtos com preço, condição e categoria, adicione fotos do produto (a primeira vira capa e dá para reordenar). Enquanto um produto não tem foto, o site mostra o ícone da categoria com o aviso "Sem foto ainda"; a primeira foto enviada já aparece no catálogo, sem outro passo. Use fotos reais do produto da loja, tiradas no celular mesmo e registre entradas, ajustes e perdas de estoque. Produtos abaixo do mínimo aparecem no painel. Quando uma movimentação ou um pedido deixa um produto abaixo do mínimo, gerentes e super usuários recebem um aviso na central de notificações e por email, uma vez só; o aviso volta a ser enviado se o estoque for reposto e cair de novo.
+Em **Produtos**, cadastre e edite produtos com preço, condição e categoria, adicione fotos do produto (a primeira vira capa e dá para reordenar). Enquanto um produto não tem foto, o site mostra o ícone da categoria com o aviso "Sem foto ainda" e a lista de produtos da equipe marca o produto com **Sem foto**, para ficar fácil ver quais ainda precisam de uma; a primeira foto enviada já aparece no catálogo, sem outro passo. Use fotos reais do produto da loja, tiradas no celular mesmo e registre entradas, ajustes e perdas de estoque. Produtos abaixo do mínimo aparecem no painel. Quando uma movimentação ou um pedido deixa um produto abaixo do mínimo, gerentes e super usuários recebem um aviso na central de notificações e por email, uma vez só; o aviso volta a ser enviado se o estoque for reposto e cair de novo.
 
 No celular, o formulário do produto aparece em três etapas: **Identificação**, **Preço e estoque** e **Descrição**. No cadastro, toque em **Continuar** para avançar e em **Cadastrar produto** na última etapa. Na edição, toque no nome da etapa para abrir qualquer uma e salve de onde estiver. Se algum campo precisar de correção, o formulário volta para a etapa dele.
 

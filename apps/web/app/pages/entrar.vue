@@ -54,7 +54,7 @@ watch(
 <template>
   <div>
     <p class="rc-eyebrow text-link">Minha conta</p>
-    <h1 class="mt-2 text-3xl font-extrabold text-text sm:text-4xl">Entrar</h1>
+    <h1 class="mt-2 font-display text-h1 font-extrabold text-text">Entrar</h1>
     <p class="mt-2 text-text-muted">
       {{
         redirect

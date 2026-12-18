@@ -31,7 +31,7 @@ async function submit(): Promise<void> {
     <span class="flex size-16 items-center justify-center rounded-full bg-success-soft text-on-success-soft">
       <MailCheck class="size-7" aria-hidden="true" />
     </span>
-    <h1 class="mt-5 text-3xl font-extrabold text-text">Confira seu email</h1>
+    <h1 class="mt-5 font-display text-h1 font-extrabold text-text">Confira seu email</h1>
     <p class="mt-3 text-text-muted">
       Se o email <strong class="font-semibold break-all text-text">{{ sentTo }}</strong> estiver cadastrado,
       você receberá um link em instantes.
@@ -51,7 +51,7 @@ async function submit(): Promise<void> {
   </div>
   <div v-else>
     <p class="rc-eyebrow text-link">Recuperar senha</p>
-    <h1 class="mt-2 text-3xl font-extrabold text-text sm:text-4xl">Esqueci minha senha</h1>
+    <h1 class="mt-2 font-display text-h1 font-extrabold text-text">Esqueci minha senha</h1>
     <p class="mt-2 text-text-muted">
       Acontece! Informe o email da sua conta e mandamos um link para você criar uma senha nova.
     </p>

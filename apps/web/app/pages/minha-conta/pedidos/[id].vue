@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Ban, Wallet } from 'lucide-vue-next';
+import { Ban, Wallet } from 'lucide-vue-next';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
 import { optionalReason } from '~/utils/optional-reason';
 import { formatDateTime } from '~/utils/masks';
@@ -51,31 +51,24 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-4xl flex-col gap-5">
-    <NuxtLink
-      to="/minha-conta/pedidos"
-      class="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-link"
-    >
-      <ArrowLeft class="size-4" aria-hidden="true" />
-      Meus pedidos
-    </NuxtLink>
-
+  <div class="mx-auto flex max-w-4xl flex-col gap-(--rc-section-gap)">
     <ErrorState v-if="failed" :kind="notFound ? 'not-found' : 'server'" :heading-level="2" @retry="load" />
 
-    <div v-else-if="!order" class="grid gap-5 lg:grid-cols-[1fr_20rem]" role="status">
+    <div v-else-if="!order" role="status">
       <span class="sr-only">Carregando o pedido…</span>
-      <BaseSkeleton class="h-72 w-full rounded-xl" />
-      <BaseSkeleton class="h-56 w-full rounded-xl" />
+      <BaseSkeleton preset="detail" :rows="2" />
     </div>
 
     <template v-else>
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-extrabold text-text tabular-nums">Pedido {{ order.number }}</h2>
-          <p class="text-sm text-text-muted">Feito em {{ formatDateTime(order.createdAt) }}</p>
-        </div>
-        <BaseStatusBadge kind="order" :status="order.status" />
-      </div>
+      <BasePageHeader
+        :title="`Pedido ${order.number}`"
+        :description="`Feito em ${formatDateTime(order.createdAt)}`"
+        back-to="/minha-conta/pedidos"
+        back-label="Meus pedidos"
+        :heading-level="2"
+      >
+        <template #status><BaseStatusBadge kind="order" :status="order.status" /></template>
+      </BasePageHeader>
       <p class="rounded-lg bg-surface-sunken p-4 text-text" aria-live="polite">
         {{ ORDER_NEXT_STEP[order.status] }}
       </p>

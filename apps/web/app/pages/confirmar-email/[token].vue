@@ -46,7 +46,7 @@ onMounted(confirm);
       >
         <MailCheck class="size-7" aria-hidden="true" />
       </span>
-      <h1 class="mt-5 text-3xl font-extrabold text-text">Email confirmado!</h1>
+      <h1 class="mt-5 font-display text-h1 font-extrabold text-text">Email confirmado!</h1>
       <p class="mt-3 text-text-muted">
         A partir de agora, use o novo email para entrar e receber nossos avisos.
       </p>
@@ -60,7 +60,7 @@ onMounted(confirm);
       >
         <LinkIcon class="size-7" aria-hidden="true" />
       </span>
-      <h1 class="mt-5 text-3xl font-extrabold text-text">
+      <h1 class="mt-5 font-display text-h1 font-extrabold text-text">
         {{ state === 'expired' ? 'Este link não vale mais' : 'Não deu para confirmar agora' }}
       </h1>
       <p class="mt-3 text-text-muted">

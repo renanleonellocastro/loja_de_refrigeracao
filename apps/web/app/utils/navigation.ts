@@ -67,8 +67,8 @@ const GROUPS: ReadonlyArray<EntryGroup> = [
     entries: [
       { label: 'Início', to: '/', icon: Home, visible: isCustomer },
       { label: 'Produtos', to: '/produtos', icon: ShoppingBag, visible: isCustomer },
-      { label: 'Carrinho', to: '/carrinho', icon: ShoppingCart, visible: isCustomer },
       { label: 'Pedidos', to: '/minha-conta/pedidos', icon: Package, visible: isCustomer },
+      { label: 'Carrinho', to: '/carrinho', icon: ShoppingCart, visible: isCustomer },
       {
         label: 'Agendamentos',
         to: '/minha-conta/agendamentos',

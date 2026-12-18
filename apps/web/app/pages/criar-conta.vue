@@ -1,5 +1,10 @@
 <script setup lang="ts">
-/** UC Cadastrar Cliente by the customer (RF-04, RF-10): signs in at the end and sends the welcome email. */
+import { MapPinPlus } from 'lucide-vue-next';
+
+/**
+ * UC Cadastrar Cliente by the customer (RF-04, RF-10): signs in at the end and sends the welcome email.
+ * The optional address stays folded until the person asks for it, so the form fits in a few screens.
+ */
 definePageMeta({ layout: 'auth' });
 useSeoMeta({
   title: 'Criar conta | Refrigeração Castro',
@@ -8,6 +13,15 @@ useSeoMeta({
 
 const auth = useAuthStore();
 const api = useApi();
+const addressOpen = ref(false);
+const addressFields = useTemplateRef<HTMLFieldSetElement>('addressFields');
+
+/** Unfolds the address and moves the focus to its first field, since the button that had it is gone. */
+async function openAddress(): Promise<void> {
+  addressOpen.value = true;
+  await nextTick();
+  addressFields.value!.querySelector('input')!.focus();
+}
 const route = useRoute();
 const toast = useToast();
 const redirect = computed(() => safeRedirect(route.query.redirect));
@@ -71,14 +85,14 @@ async function submit(): Promise<void> {
 <template>
   <div>
     <p class="rc-eyebrow text-link">Minha conta</p>
-    <h1 class="mt-2 text-3xl font-extrabold text-text sm:text-4xl">Criar conta</h1>
+    <h1 class="mt-2 font-display text-h1 font-extrabold text-text">Criar conta</h1>
     <p class="mt-2 text-text-muted">
       Leva um minutinho. Com a conta você compra para retirar na loja, pede orçamento e agenda visitas.
     </p>
 
     <form class="mt-7 flex flex-col gap-8" novalidate @submit.prevent="submit">
       <fieldset class="flex flex-col gap-5">
-        <legend class="mb-4 font-display text-lg font-bold text-text">Seus dados</legend>
+        <legend class="mb-4 font-sans text-h2 font-semibold text-text">Seus dados</legend>
         <BaseTextField
           v-model="form.values.name"
           label="Nome completo"
@@ -117,7 +131,7 @@ async function submit(): Promise<void> {
       </fieldset>
 
       <fieldset class="flex flex-col gap-5">
-        <legend class="mb-4 font-display text-lg font-bold text-text">Senha</legend>
+        <legend class="mb-4 font-sans text-h2 font-semibold text-text">Senha</legend>
         <BasePasswordField
           v-model="form.values.password"
           label="Crie uma senha"
@@ -136,15 +150,19 @@ async function submit(): Promise<void> {
         />
       </fieldset>
 
-      <fieldset>
-        <legend class="font-display text-lg font-bold text-text">Endereço</legend>
+      <fieldset v-if="addressOpen" ref="addressFields">
+        <legend class="font-sans text-h2 font-semibold text-text">Endereço</legend>
         <p class="mt-1 mb-4 text-sm text-text-muted">
           Opcional. Ajuda quando você pedir uma visita técnica; dá para preencher depois no perfil.
         </p>
         <FormAddressFields v-model="form.values.address" :errors="form.errors.value" />
       </fieldset>
+      <BaseButton v-else variant="secondary" block @click="openAddress">
+        <MapPinPlus class="size-5" aria-hidden="true" />
+        Adicionar endereço agora (opcional)
+      </BaseButton>
 
-      <div class="rounded-lg border border-border bg-surface-sunken/60 px-4 py-2">
+      <div class="border-t border-border pt-4">
         <BaseCheckbox
           v-model="form.values.acceptPrivacy"
           label="Li e aceito a política de privacidade"

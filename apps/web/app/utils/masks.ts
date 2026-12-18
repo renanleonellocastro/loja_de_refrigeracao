@@ -86,6 +86,10 @@ export function formatMoney(cents: number): string {
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' });
+const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  dateStyle: 'short',
+  timeZone: 'America/Sao_Paulo',
+});
 const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short',
   timeStyle: 'short',
@@ -95,6 +99,11 @@ const dateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
 /** Formats an ISO instant as a long date in the store time zone, for example "3 de outubro de 2026". */
 export function formatDate(iso: string): string {
   return dateFormatter.format(new Date(iso));
+}
+
+/** Formats an ISO instant as a short date in the store time zone, for example "03/10/2026". */
+export function formatShortDate(iso: string): string {
+  return shortDateFormatter.format(new Date(iso));
 }
 
 /** Formats an ISO instant as date and time in the store time zone, for example "03/10/2026, 14:30". */

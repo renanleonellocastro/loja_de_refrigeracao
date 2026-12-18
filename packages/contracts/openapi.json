@@ -1080,6 +1080,17 @@
                       ]
                     }
                   },
+                  "nextVisit": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/AppointmentInput"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Primeira visita agendada nos 30 dias depois de hoje; nula quando não há nenhuma"
+                  },
                   "lowStock": {
                     "type": "object",
                     "properties": {
@@ -1139,6 +1150,7 @@
                   "reportsAwaitingApproval",
                   "serviceRevenueMonthCents",
                   "agendaToday",
+                  "nextVisit",
                   "lowStock"
                 ]
               },
@@ -4114,6 +4126,17 @@
                       "additionalProperties": false
                     }
                   },
+                  "nextVisit": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Appointment"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Primeira visita agendada nos 30 dias depois de hoje; nula quando não há nenhuma"
+                  },
                   "lowStock": {
                     "type": "object",
                     "properties": {
@@ -4175,6 +4198,7 @@
                   "reportsAwaitingApproval",
                   "serviceRevenueMonthCents",
                   "agendaToday",
+                  "nextVisit",
                   "lowStock"
                 ],
                 "additionalProperties": false
