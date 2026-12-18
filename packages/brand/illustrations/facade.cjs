@@ -7,8 +7,8 @@ const FACADE_LINEAR_GRADIENTS = [
     suffix: 'sky',
     vector: VERTICAL,
     stops: [
-      [0, C.b300],
-      [1, C.b100],
+      [0, C.b900],
+      [1, C.b800],
     ],
   },
   {
@@ -33,8 +33,8 @@ const FACADE_LINEAR_GRADIENTS = [
     suffix: 'sof',
     vector: VERTICAL,
     stops: [
-      [0, C.s200],
-      [1, C.s50],
+      [0, C.s800],
+      [1, C.b950],
     ],
   },
   {
@@ -184,7 +184,7 @@ const SOFFIT_LAMP_POSITION = 0.56;
 const SOFFIT_LAMP_COUNT = 4;
 
 function marqueeVent(x, y) {
-  return `<rect x="${x}" y="${y + 8}" width="46" height="12" rx="3" fill="${C.s300}"/><rect x="${x + 4}" y="${y + 10}" width="38" height="3" rx="1.5" fill="${C.s100}"/>`;
+  return `<rect x="${x}" y="${y + 8}" width="46" height="12" rx="3" fill="${C.s800}"/><rect x="${x + 4}" y="${y + 10}" width="38" height="3" rx="1.5" fill="${C.s500}"/>`;
 }
 
 function marqueeLedge(W, y) {
@@ -193,9 +193,9 @@ function marqueeLedge(W, y) {
     marqueeVent(MARQUEE_VENT_START + index * MARQUEE_VENT_PITCH, y),
   );
   return [
-    `<rect y="${y}" width="${W}" height="${MARQUEE_LEDGE_HEIGHT}" fill="${C.s200}"/>`,
-    `<rect y="${y}" width="${W}" height="4" fill="${C.s50}"/>`,
-    `<rect y="${y + 26}" width="${W}" height="4" fill="${C.s400}"/>`,
+    `<rect y="${y}" width="${W}" height="${MARQUEE_LEDGE_HEIGHT}" fill="${C.s600}"/>`,
+    `<rect y="${y}" width="${W}" height="4" fill="${C.s400}"/>`,
+    `<rect y="${y + 26}" width="${W}" height="4" fill="${C.s800}"/>`,
     ...vents,
   ].join('');
 }
@@ -203,7 +203,7 @@ function marqueeLedge(W, y) {
 function soffitBands(W, soffitTop, span) {
   return SOFFIT_BAND_POSITIONS.map(
     (position) =>
-      `<rect y="${(soffitTop + span * position).toFixed(0)}" width="${W}" height="${(2 + position * 2).toFixed(1)}" fill="${C.s300}" opacity=".8"/>`,
+      `<rect y="${(soffitTop + span * position).toFixed(0)}" width="${W}" height="${(2 + position * 2).toFixed(1)}" fill="${C.s600}" opacity=".6"/>`,
   ).join('');
 }
 
@@ -211,7 +211,7 @@ function soffitLamps(p, W, lampY) {
   const lampPitch = W / SOFFIT_LAMP_COUNT;
   return Array.from({ length: SOFFIT_LAMP_COUNT }, (_, index) => {
     const x = W / 8 + index * lampPitch;
-    return `<ellipse cx="${x}" cy="${lampY + 10}" rx="70" ry="20" fill="url(#${p}lamp)" opacity=".8"/><ellipse cx="${x}" cy="${lampY}" rx="22" ry="6" fill="${C.s300}"/><ellipse cx="${x}" cy="${lampY}" rx="16" ry="4" fill="#fff"/>`;
+    return `<ellipse cx="${x}" cy="${lampY + 10}" rx="70" ry="20" fill="url(#${p}lamp)" opacity=".8"/><ellipse cx="${x}" cy="${lampY}" rx="22" ry="6" fill="${C.s600}"/><ellipse cx="${x}" cy="${lampY}" rx="16" ry="4" fill="#fff"/>`;
   }).join('');
 }
 
@@ -239,7 +239,7 @@ function wall(p, W, top, bottom) {
     `<ellipse cx="${W * 0.08}" cy="${bottom - 40}" rx="${W * 0.16}" ry="60" fill="url(#${p}blot)" opacity=".6"/>`,
     `<ellipse cx="${W * 0.93}" cy="${top + 120}" rx="${W * 0.12}" ry="90" fill="url(#${p}blot)" opacity=".5"/>`,
     `<rect y="${top}" width="${W}" height="26" fill="url(#${p}top)"/>`,
-    `<rect y="${top - 12}" width="${W}" height="12" fill="${C.s100}"/><rect y="${top - 3}" width="${W}" height="3" fill="${C.s300}"/>`,
+    `<rect y="${top - 12}" width="${W}" height="12" fill="${C.s600}"/><rect y="${top - 3}" width="${W}" height="3" fill="${C.s800}"/>`,
   ].join('');
 }
 
@@ -263,19 +263,20 @@ const HERO_LAYOUT = {
   ],
 };
 
+// The phone header already shows the logo, so the phone storefront is a short strip with the panels only.
 const MOBILE_LAYOUT = {
   prefix: 'fm',
   width: 900,
-  height: 1100,
-  wallTop: 100,
-  wallBottom: 905,
-  panels: { side: 236, gap: 26, left: (900 - panelRowWidth(236, 26)) / 2, top: 164 },
+  height: 540,
+  wallTop: 80,
+  wallBottom: 450,
+  panels: { side: 236, gap: 26, left: (900 - panelRowWidth(236, 26)) / 2, top: 144 },
   sun: { cx: 120, rx: 380, ry: 120, extra: '' },
-  floodlight: { top: 46, length: 170 },
-  logo: { width: 760, top: 470 },
+  floodlight: { top: 26, length: 170 },
+  logo: null,
   airLines: [
-    ['M0 820C180 790 320 834 500 806S760 790 900 772', C.f300, 2.5, 0.35],
-    ['M120 852C280 828 420 862 600 836S800 826 900 816', C.f200, 2, 0.3],
+    ['M0 404C180 374 320 418 500 390S760 374 900 356', C.f300, 2.5, 0.35],
+    ['M120 432C280 408 420 442 600 416S800 406 900 396', C.f200, 2, 0.3],
   ],
 };
 
@@ -301,6 +302,7 @@ function productPanels({ prefix: p, panels }) {
 
 // The logo is centered under the row of panels.
 function storefrontLogo({ prefix: p, panels, logo: sign }) {
+  if (!sign) return '';
   const rowCenter = panels.left + panelRowWidth(panels.side, panels.gap) / 2;
   return logo('logo-silver', rowCenter - sign.width / 2, sign.top, sign.width, `${p}L`);
 }

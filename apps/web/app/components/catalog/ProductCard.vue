@@ -7,7 +7,7 @@ defineProps<{ product: ProductSummary; eager?: boolean; headingLevel?: 2 | 3 }>(
 
 <template>
   <article
-    class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-shadow duration-200 hover:shadow-md"
+    class="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[border-color,transform] duration-200 hover:border-primary/40 active:scale-[0.98] motion-reduce:transform-none"
     :data-available="product.available"
   >
     <div
@@ -42,13 +42,13 @@ defineProps<{ product: ProductSummary; eager?: boolean; headingLevel?: 2 | 3 }>(
       >
         <NuxtLink
           :to="`/produtos/${product.slug}`"
-          class="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-focus"
+          class="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-focus"
         >
           {{ product.name }}
         </NuxtLink>
       </component>
       <p
-        class="mt-auto pt-2 text-lg font-extrabold tabular-nums"
+        class="rc-money mt-auto pt-2 text-lg font-extrabold"
         :class="product.available ? 'text-text' : 'text-text-muted'"
       >
         {{ formatMoney(product.priceCents) }}

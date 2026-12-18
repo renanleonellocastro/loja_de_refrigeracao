@@ -132,8 +132,9 @@ useHead({
 </script>
 
 <template>
-  <div v-if="product" class="rc-container py-6 sm:py-10">
+  <div v-if="product" class="rc-container py-6 sm:py-10" :class="{ 'max-md:pb-28': item.available }">
     <BaseBreadcrumbs
+      compact
       :items="[
         { label: 'Início', to: '/' },
         { label: 'Produtos', to: '/produtos' },
@@ -143,7 +144,12 @@ useHead({
     />
 
     <div class="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-12">
-      <CatalogGallery :images="item.images" :name="item.name" :class="{ 'opacity-60': !item.available }" />
+      <CatalogGallery
+        :images="item.images"
+        :name="item.name"
+        :category-name="item.categoryName"
+        :class="{ 'opacity-60': !item.available }"
+      />
 
       <div class="flex flex-col gap-5">
         <div>
@@ -166,7 +172,7 @@ useHead({
           </p>
         </div>
 
-        <p class="text-4xl font-extrabold text-text tabular-nums">{{ formatMoney(item.priceCents) }}</p>
+        <p class="rc-money text-4xl font-extrabold text-text">{{ formatMoney(item.priceCents) }}</p>
 
         <p
           v-if="item.available"
@@ -192,16 +198,13 @@ useHead({
             :max="Math.max(item.stockAvailable - inCart, 1)"
             :disabled="!canAdd"
           />
-          <BaseButton
-            size="lg"
-            class="flex-1 sm:flex-none"
-            :loading="adding"
-            :disabled="!canAdd"
-            @click="addToCart"
-          >
-            <ShoppingCart class="size-5" aria-hidden="true" />
-            Adicionar ao carrinho
-          </BaseButton>
+          <!-- On phones the button stays pinned to the bottom of the screen while the page scrolls. -->
+          <BaseStickyBar :above-nav="false">
+            <BaseButton size="lg" :loading="adding" :disabled="!canAdd" @click="addToCart">
+              <ShoppingCart class="size-5" aria-hidden="true" />
+              Adicionar ao carrinho
+            </BaseButton>
+          </BaseStickyBar>
         </div>
         <p v-if="inCart > 0" class="text-sm text-text-muted">
           Você tem {{ countLabel(inCart, 'unidade', 'unidades') }} no carrinho.

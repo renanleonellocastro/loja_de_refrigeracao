@@ -126,7 +126,7 @@ useSeoMeta({
           hide-label
           type="search"
           inputmode="search"
-          placeholder="Buscar geladeira, ar condicionado, peça…"
+          placeholder="O que você procura?"
           class="flex-1"
         >
           <template #prefix><Search class="size-4.5" aria-hidden="true" /></template>
@@ -149,7 +149,7 @@ useSeoMeta({
       </aside>
 
       <section aria-label="Lista de produtos" class="min-w-0">
-        <div class="mb-4 flex flex-wrap items-center gap-3">
+        <div class="mb-4 flex items-center gap-3">
           <BaseButton
             variant="secondary"
             class="lg:hidden"
@@ -161,7 +161,7 @@ useSeoMeta({
             Filtros<template v-if="activeCount > 0"> ({{ activeCount }})</template>
           </BaseButton>
           <label class="ml-auto flex items-center gap-2 text-sm text-text-muted">
-            Ordenar por
+            <span class="max-sm:sr-only">Ordenar por</span>
             <select
               v-model="sort"
               class="h-11 rounded-md border border-border-strong bg-surface px-3 text-sm font-medium text-text"
@@ -210,7 +210,7 @@ useSeoMeta({
           role="status"
         >
           <span class="sr-only">Carregando produtos…</span>
-          <BaseSkeleton v-for="n in 8" :key="n" class="aspect-[3/4] w-full rounded-xl" />
+          <BaseSkeleton v-for="n in 8" :key="n" class="aspect-[3/4] w-full rounded-lg" />
         </div>
 
         <BaseEmptyState

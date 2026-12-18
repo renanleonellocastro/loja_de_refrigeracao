@@ -150,7 +150,7 @@ Peças para montar telas mais leves: menos caixas, um título por página e a a�
 | `BaseStatTile` | Indicador compacto: valor de 24 px sobre rótulo de 13 px. Zero fica apagado; valor acima de zero ganha a cor do tom |
 | `BaseStickyBar` | Ação principal presa embaixo no celular, acima da barra inferior (total e "Confirmar venda", "Finalizar atendimento", "Continuar"). Do tablet em diante fica no fim do conteúdo |
 | `BaseSegmented` | Uma escolha entre poucas visões do mesmo conteúdo ("Em análise · Para retirada · Todos"). É um grupo de rádio, então as setas trocam a escolha |
-| `ProductsPlaceholder` | Produto sem foto: superfície rebaixada com o ícone da categoria, nos dois temas. O `CatalogProductImage` usa sozinho quando falta a foto |
+| `ProductsPlaceholder` | Produto sem foto: fundo suave com o ícone da categoria num círculo e, quando cabe, o aviso "Sem foto ainda", nos dois temas. Nunca imita uma foto; nada de foto de banco de imagens no lugar da foto real. O `CatalogProductImage` usa sozinho quando falta a foto, e a foto enviada pela equipe entra no lugar na hora |
 
 Mudanças nos componentes que já existiam:
 

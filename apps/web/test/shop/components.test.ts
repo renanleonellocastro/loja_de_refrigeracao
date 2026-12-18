@@ -125,6 +125,21 @@ describe('CatalogFilters', () => {
     expect((inputs[0]!.element as HTMLInputElement).value).toBe('5');
   });
 
+  it('shows five brands, keeps the chosen one and opens the rest on request', async () => {
+    const brands = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((brand) => ({ brand, count: 1 }));
+    const wrapper = await mountSuspended(CatalogFilters, {
+      props: { filters: filtersFromQuery({ marca: 'G' }), facets: { ...FACETS, brands }, idPrefix: 'marcas' },
+    });
+    const brandRadios = () => wrapper.findAll('input[name="marcas-marca"]');
+    // Todas, A to E and the chosen G.
+    expect(brandRadios()).toHaveLength(7);
+    const more = wrapper.findAll('button').find((b) => b.text().startsWith('Ver todas as marcas'))!;
+    expect(more.text()).toBe('Ver todas as marcas (1 a mais)');
+    await more.trigger('click');
+    expect(brandRadios()).toHaveLength(8);
+    expect(wrapper.text()).not.toContain('Ver todas as marcas');
+  });
+
   it('works before the counts arrive', async () => {
     const wrapper = await mountSuspended(CatalogFilters, {
       props: { filters: filtersFromQuery({}), facets: null, idPrefix: 'vazio' },

@@ -13,7 +13,7 @@ const searchUrl = computed(() => mapsSearchUrl(props.store.address));
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+  <div class="overflow-hidden rounded-lg border border-border bg-surface">
     <div class="relative aspect-[4/3] w-full bg-info-soft sm:aspect-[16/10]">
       <iframe
         v-if="embedded"

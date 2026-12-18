@@ -93,33 +93,40 @@ const REASONS = [
       aria-labelledby="inicio-titulo"
       data-testid="hero"
     >
-      <div class="rc-container relative z-10 py-10 sm:py-14 md:flex md:h-full md:flex-col md:justify-center">
+      <!-- From tablets up the text is centered on the wall, above the dark marquee band (16% of the hero height). -->
+      <div
+        class="rc-container relative z-10 py-10 sm:py-14 md:flex md:h-full md:flex-col md:justify-center md:pt-6 md:pb-[clamp(4.9rem,8.5vw,7.5rem)]"
+      >
         <div class="max-w-xl md:max-w-[min(36rem,42vw)]">
           <p class="rc-eyebrow text-frost-200">Mogi Mirim/SP · desde {{ FOUNDED_ON.year }}</p>
           <h1
             id="inicio-titulo"
-            class="rc-relief mt-3 text-[2.5rem] leading-[1.05] font-extrabold sm:text-6xl lg:text-7xl"
+            class="rc-relief mt-3 text-[2.5rem] leading-[1.05] font-extrabold sm:text-6xl md:text-5xl lg:text-7xl"
           >
             Refrigeração Castro
           </h1>
-          <p class="mt-4 text-lg text-castro-100 sm:text-xl">
+          <p class="mt-4 text-lg text-castro-100 sm:text-xl md:text-lg lg:text-xl">
             Conserto, instalação e venda de refrigeração, com atendimento de balcão e técnico que vai até
             você.
           </p>
-          <div class="mt-7 flex flex-wrap gap-3">
+          <!-- Stacked or side by side by breakpoint, never by wrapping: a wrap that flips when the web font
+               loads would shift the illustration below (CLS). -->
+          <div
+            class="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-2 md:flex-col md:items-start md:gap-3 lg:flex-row lg:items-center lg:gap-2"
+          >
             <NuxtLink
               to="/agendar"
-              class="inline-flex h-13 items-center gap-2 rounded-md bg-white px-6 font-semibold text-castro-800 shadow-md transition-transform duration-200 hover:-translate-y-0.5"
+              class="inline-flex h-13 items-center gap-2 rounded-md bg-white px-5 font-semibold lg:px-6 text-castro-800 shadow-md transition-transform duration-200 hover:-translate-y-0.5"
             >
               <CalendarPlus class="size-5" aria-hidden="true" />
               Agendar visita
             </NuxtLink>
             <NuxtLink
               to="/orcamento"
-              class="inline-flex h-13 items-center gap-2 rounded-md bg-castro-900/40 px-6 font-semibold text-white ring-1 ring-white/50 transition-colors hover:bg-white/10"
+              class="inline-flex h-13 items-center gap-1.5 rounded-md px-3 font-semibold text-white underline-offset-4 hover:underline"
             >
-              <ReceiptText class="size-5" aria-hidden="true" />
               Pedir orçamento
+              <ArrowRight class="size-4" aria-hidden="true" />
             </NuxtLink>
           </div>
         </div>
@@ -134,7 +141,7 @@ const REASONS = [
         <img
           src="/illustrations/fachada-mobile.svg"
           width="900"
-          height="1100"
+          height="540"
           alt="Ilustração da fachada azul da loja com o letreiro Refrigeração Castro"
           fetchpriority="high"
           decoding="async"
@@ -156,10 +163,10 @@ const REASONS = [
           <ArrowRight class="size-4" aria-hidden="true" />
         </NuxtLink>
       </div>
-      <ul v-if="services.length > 0" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul v-if="services.length > 0" class="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         <li v-for="service in services" :key="service.id" data-home-service>
           <article
-            class="relative flex h-full items-center gap-4 rounded-lg border border-border bg-surface p-4 shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-primary/40 hover:shadow-md"
+            class="relative flex h-full items-center gap-4 rounded-lg border border-border bg-surface p-3 transition-[border-color,transform] duration-200 hover:border-primary/40 active:scale-[0.98] motion-reduce:transform-none sm:p-4"
           >
             <img
               :src="serviceIllustration(service.name)"
@@ -167,10 +174,10 @@ const REASONS = [
               width="400"
               height="400"
               loading="lazy"
-              class="size-20 shrink-0 rounded-lg bg-info-soft/60"
+              class="size-14 shrink-0 rounded-lg bg-info-soft/60 sm:size-20"
             />
             <div>
-              <h3 class="text-lg font-bold text-text">
+              <h3 class="font-bold text-text sm:text-lg">
                 <NuxtLink
                   :to="`/agendar?servico=${service.id}`"
                   class="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-focus"

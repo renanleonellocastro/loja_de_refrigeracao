@@ -39,7 +39,7 @@ const types = computed(() => (data.value ?? []).filter((type) => type.active));
 
       <div v-if="status === 'pending'" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status">
         <span class="sr-only">Carregando serviços…</span>
-        <BaseSkeleton v-for="n in 6" :key="n" class="h-96 w-full rounded-xl" />
+        <BaseSkeleton v-for="n in 6" :key="n" class="h-56 w-full rounded-lg sm:h-96" />
       </div>
 
       <ErrorState v-else-if="status === 'error'" kind="server" :heading-level="2" @retry="refresh()" />
@@ -50,12 +50,13 @@ const types = computed(() => (data.value ?? []).filter((type) => type.active));
         :text="`Ligue para a loja no ${STORE_INFO.phone} que a gente ajuda.`"
       />
 
-      <ul v-else class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul v-else class="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         <li v-for="(type, index) in types" :key="type.id" :data-service="type.id">
+          <!-- Phones: a compact row (small picture beside the title); tablets up: a tall card. -->
           <article
-            class="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition-shadow hover:shadow-md"
+            class="grid h-full grid-cols-[4rem_1fr] content-start items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-surface p-4 sm:flex sm:flex-col sm:items-stretch sm:gap-0 sm:overflow-hidden sm:p-0"
           >
-            <div class="bg-info-soft/60 px-6 pt-6">
+            <div class="sm:bg-info-soft/60 sm:px-6 sm:pt-6">
               <img
                 :src="serviceIllustration(type.name)"
                 alt=""
@@ -63,17 +64,17 @@ const types = computed(() => (data.value ?? []).filter((type) => type.active));
                 height="400"
                 :loading="index === 0 ? 'eager' : 'lazy'"
                 :fetchpriority="index === 0 ? 'high' : undefined"
-                class="mx-auto aspect-square h-44 w-auto sm:h-48"
+                class="size-16 rounded-lg bg-info-soft/60 sm:mx-auto sm:h-48 sm:w-auto sm:rounded-none sm:bg-transparent"
               />
             </div>
-            <div class="flex flex-1 flex-col gap-2 p-5">
-              <h3 class="text-xl font-bold text-text">{{ type.name }}</h3>
+            <h3 class="text-lg font-bold text-text sm:px-5 sm:pt-5 sm:text-xl">{{ type.name }}</h3>
+            <div class="col-span-2 flex flex-1 flex-col gap-2 sm:px-5 sm:pt-2 sm:pb-5">
               <p class="flex-1 text-text-muted">{{ type.description }}</p>
               <p class="inline-flex items-center gap-1.5 text-sm text-text-muted">
                 <Clock class="size-4" aria-hidden="true" />
                 Duração estimada: {{ durationLabel(type.estimatedMinutes) }}
               </p>
-              <div class="mt-3 flex flex-wrap gap-2">
+              <div class="mt-2 flex flex-wrap gap-2 sm:mt-3 [&>*]:max-sm:grow">
                 <BaseButton :to="`/agendar?servico=${type.id}`" :aria-label="`Agendar visita: ${type.name}`">
                   <CalendarPlus class="size-5" aria-hidden="true" />
                   Agendar visita

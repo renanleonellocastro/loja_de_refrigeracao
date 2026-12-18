@@ -21,6 +21,24 @@ describe('BaseBreadcrumbs', () => {
   });
 });
 
+describe('BaseBreadcrumbs compact', () => {
+  it('keeps only the parent crumb on phones, as a back link', async () => {
+    const wrapper = await mountSuspended(BaseBreadcrumbs, {
+      props: {
+        compact: true,
+        items: [
+          { label: 'Início', to: '/' },
+          { label: 'Peças', to: '/produtos?categoria=7' },
+          { label: 'Compressor' },
+        ],
+      },
+    });
+    const items = wrapper.findAll('li');
+    expect(items.map((item) => item.classes().includes('max-sm:hidden'))).toEqual([true, false, true]);
+    expect(items[1]!.findAll('svg')).toHaveLength(2);
+  });
+});
+
 describe('BasePagination', () => {
   it('moves between pages and disables the ends', async () => {
     const wrapper = await mountSuspended(BasePagination, {
