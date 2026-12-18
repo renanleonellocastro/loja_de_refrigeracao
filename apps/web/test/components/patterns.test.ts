@@ -140,6 +140,11 @@ describe('BaseFilterBar', () => {
     expect(wrapper.find('input').exists()).toBe(false);
     expect(wrapper.get('button').classes()).toContain('flex-1');
     expect(wrapper.get('.md\\:hidden').exists()).toBe(true);
+    const withAction = await mountSuspended(BaseFilterBar, {
+      props: { searchable: false },
+      slots: { action: () => h('a', { href: '/novo' }, 'Novo') },
+    });
+    expect(withAction.get('a').element.parentElement!.className).not.toContain('md:hidden');
   });
 
   it('is only a search field without filters', async () => {

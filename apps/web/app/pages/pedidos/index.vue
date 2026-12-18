@@ -71,18 +71,18 @@ const emptyText: Record<OrderStatus, string> = {
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex items-start gap-2">
-      <BaseFilterBar
-        v-model:search="query"
-        class="min-w-0 flex-1"
-        search-label="Buscar pedidos"
-        placeholder="Número do pedido ou nome do cliente"
-      />
-      <BaseButton to="/pedidos/novo" aria-label="Novo pedido">
-        <PackagePlus class="size-5" aria-hidden="true" />
-        <span class="hidden sm:inline">Novo pedido</span>
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar pedidos"
+      placeholder="Número do pedido ou nome do cliente"
+    >
+      <template #action>
+        <BaseButton to="/pedidos/novo" aria-label="Novo pedido">
+          <PackagePlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Novo pedido</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <BaseTabs v-model="status" :tabs="tabs" label="Pedidos por estado">
       <template v-for="tab in tabs" :key="tab.value" #[tab.value]>

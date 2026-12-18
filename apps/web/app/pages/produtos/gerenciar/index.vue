@@ -100,27 +100,26 @@ function clearSheetFilters(): void {
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex items-start gap-2">
-      <BaseFilterBar
-        v-model:search="query"
-        class="min-w-0 flex-1"
-        search-label="Buscar produtos"
-        placeholder="Nome, marca ou modelo"
-        :active-count="activeFilters"
-        @clear="clearSheetFilters"
-      >
-        <template #filters>
-          <FormSelect v-model="categoryId" class="md:w-56" label="Categoria" :options="categoryOptions" />
-          <FormSelect v-model="condition" class="md:w-44" label="Condição" :options="conditionOptions" />
-          <BaseSwitch v-model="onlyAvailable" label="Só com estoque" />
-          <BaseSwitch v-model="includeArchived" label="Mostrar arquivados" />
-        </template>
-      </BaseFilterBar>
-      <BaseButton to="/produtos/gerenciar/novo" aria-label="Cadastrar produto">
-        <PackagePlus class="size-5" aria-hidden="true" />
-        <span class="hidden sm:inline">Cadastrar produto</span>
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar produtos"
+      placeholder="Nome, marca ou modelo"
+      :active-count="activeFilters"
+      @clear="clearSheetFilters"
+    >
+      <template #filters>
+        <FormSelect v-model="categoryId" class="md:w-56" label="Categoria" :options="categoryOptions" />
+        <FormSelect v-model="condition" class="md:w-52" label="Condição" :options="conditionOptions" />
+        <BaseSwitch v-model="onlyAvailable" label="Só com estoque" />
+        <BaseSwitch v-model="includeArchived" label="Mostrar arquivados" />
+      </template>
+      <template #action>
+        <BaseButton to="/produtos/gerenciar/novo" aria-label="Cadastrar produto">
+          <PackagePlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Cadastrar produto</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <p class="sr-only" role="status">
       {{ loading ? 'Carregando produtos…' : `${total} produtos encontrados` }}

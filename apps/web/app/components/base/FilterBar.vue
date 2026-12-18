@@ -6,7 +6,8 @@ import { CONTROL_INPUT_CLASSES, controlFrameClasses } from '~/utils/ui';
  * Search across the full width plus the list filters. On phones the filters (and the sort) live in a
  * bottom sheet behind a "Filtros" button that shows how many are active; from tablets up they sit in a
  * row under the search. The filters slot is rendered in one place only, so its fields never repeat.
- * A list without text search (searchable false) keeps only the "Filtros" button on phones.
+ * A list without text search (searchable false) keeps only the "Filtros" button on phones. The action
+ * slot holds the main action of the list (such as "Novo pedido"), at the end of the search row.
  */
 withDefaults(
   defineProps<{
@@ -39,7 +40,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', update));
 
 <template>
   <div class="flex flex-col gap-3" data-testid="filter-bar">
-    <div class="flex items-center gap-2" :class="searchable ? '' : 'md:hidden'">
+    <div class="flex items-center gap-2" :class="searchable || $slots.action ? '' : 'md:hidden'">
       <form v-if="searchable" role="search" class="min-w-0 flex-1" @submit.prevent="emit('search', term)">
         <label :for="inputId" :class="controlFrameClasses(false)">
           <span class="sr-only">{{ searchLabel }}</span>
@@ -73,6 +74,7 @@ onBeforeUnmount(() => wide?.removeEventListener('change', update));
           <span class="sr-only">, {{ activeCount }} {{ activeCount === 1 ? 'ativo' : 'ativos' }}</span>
         </template>
       </BaseButton>
+      <slot name="action" />
     </div>
     <div v-if="$slots.filters && !phone" class="hidden flex-wrap items-end gap-3 md:flex">
       <slot name="filters" />

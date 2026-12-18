@@ -89,18 +89,18 @@ const statusLabel = computed(() =>
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex items-start gap-2">
-      <BaseFilterBar
-        v-model:search="query"
-        class="min-w-0 flex-1"
-        search-label="Buscar solicitações"
-        placeholder="Número ou nome do cliente"
-      />
-      <BaseButton to="/agendar" aria-label="Nova solicitação">
-        <CalendarPlus class="size-5" aria-hidden="true" />
-        <span class="hidden sm:inline">Nova solicitação</span>
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar solicitações"
+      placeholder="Número ou nome do cliente"
+    >
+      <template #action>
+        <BaseButton to="/agendar" aria-label="Nova solicitação">
+          <CalendarPlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Nova solicitação</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <BaseTabs v-model="status" :tabs="tabs" label="Solicitações por estado">
       <template v-for="tab in tabs" :key="tab.value" #[tab.value]>

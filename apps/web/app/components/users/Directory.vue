@@ -57,18 +57,18 @@ const optional = (value: string | null, format: (text: string) => string) => (va
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex items-start gap-2">
-      <BaseFilterBar
-        v-model:search="query"
-        class="min-w-0 flex-1"
-        :search-label="`Buscar ${config.title.toLowerCase()}`"
-        placeholder="Nome, email, telefone ou CPF"
-      />
-      <BaseButton v-if="canCreate" :aria-label="`Cadastrar ${config.noun}`" @click="creating = true">
-        <UserPlus class="size-5" aria-hidden="true" />
-        <span class="hidden sm:inline">Cadastrar {{ config.noun }}</span>
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      :search-label="`Buscar ${config.title.toLowerCase()}`"
+      placeholder="Nome, email, telefone ou CPF"
+    >
+      <template v-if="canCreate" #action>
+        <BaseButton :aria-label="`Cadastrar ${config.noun}`" @click="creating = true">
+          <UserPlus class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Cadastrar {{ config.noun }}</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <p class="sr-only" role="status">
       {{ loading ? `Carregando ${config.title.toLowerCase()}…` : `${total} encontrados` }}

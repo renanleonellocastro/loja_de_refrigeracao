@@ -75,24 +75,23 @@ const statusLabel = computed(() =>
 
 <template>
   <div class="mx-auto flex max-w-6xl flex-col gap-5">
-    <div class="flex items-start gap-2">
-      <BaseFilterBar
-        v-model:search="query"
-        class="min-w-0 flex-1"
-        search-label="Buscar orçamentos"
-        placeholder="Número ou nome do cliente"
-        :active-count="activeFilters"
-        @clear="status = 'REQUESTED'"
-      >
-        <template #filters>
-          <FormSelect v-model="status" class="md:w-64" label="Estado" :options="statusOptions" />
-        </template>
-      </BaseFilterBar>
-      <BaseButton to="/orcamento" aria-label="Novo orçamento">
-        <ReceiptText class="size-5" aria-hidden="true" />
-        <span class="hidden sm:inline">Novo orçamento</span>
-      </BaseButton>
-    </div>
+    <BaseFilterBar
+      v-model:search="query"
+      search-label="Buscar orçamentos"
+      placeholder="Número ou nome do cliente"
+      :active-count="activeFilters"
+      @clear="status = 'REQUESTED'"
+    >
+      <template #filters>
+        <FormSelect v-model="status" class="md:w-64" label="Estado" :options="statusOptions" />
+      </template>
+      <template #action>
+        <BaseButton to="/orcamento" aria-label="Novo orçamento">
+          <ReceiptText class="size-5" aria-hidden="true" />
+          <span class="hidden sm:inline">Novo orçamento</span>
+        </BaseButton>
+      </template>
+    </BaseFilterBar>
 
     <p class="sr-only" role="status">{{ loading ? 'Carregando orçamentos…' : '' }}</p>
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
