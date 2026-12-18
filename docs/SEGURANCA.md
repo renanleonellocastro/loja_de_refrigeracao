@@ -58,6 +58,7 @@ Situação item a item do ASVS nível 1 em [SEGURANCA_CHECKLIST.md](SEGURANCA_CH
   * No repositório, Watch, Custom: marcar só Issues e Security alerts. Os pull requests do Dependabot e da correção automática deixam de notificar, e a issue `seguranca` continua avisando quando há alerta sem correção.
   * Em Settings, Notifications, Dependabot alerts: resumo semanal por email (ou só na web), porque os alertas com correção fecham sozinhos.
 * O TypeScript fica na versão 6: o TypeScript 7 é o compilador nativo e não traz a API JavaScript que o `openapi-typescript` (`packages/contracts`) e a verificação de tamanho das funções (`tools/quality`) usam. O `.github/dependabot.yml` ignora essa versão maior.
+* O Playwright fica na 1.64: a 1.65 derrubava páginas no Firefox do CI e a 1.66 muda a renderização dos navegadores (capturas visuais) e quebra o teste de zoom da galeria no Firefox. Subir de versão é uma mudança própria, com capturas novas geradas pelo `visual-baselines.yml`; até lá o `.github/dependabot.yml` ignora essas versões.
 * O `apps/e2e` declara o `playwright-core` na mesma versão do `@playwright/test`. Sem isso, o pnpm resolve a dependência par do `@axe-core/playwright` para a versão mais nova que houver no lockfile (o `@nuxt/test-utils` traz outra como opcional) e o `tsc` acusa dois tipos `Page` diferentes.
 * Os arquivos `.http` com tokens e o script com hash de senha do protótipo saem do repositório no M0. Os tokens antigos já expiraram, mas o `JWT_KEY` usado na época deve ser considerado comprometido e não reaproveitado.
 
