@@ -37,7 +37,7 @@ test.describe('RNF-04 notificação não bloqueia o próximo passo', () => {
 
     // The toast lasts 5 s; a click that had to wait for it would run past this timeout.
     await proceed.click({ timeout: 1_000 });
-    await expect(page.getByTestId('step-title')).toHaveText('Qual é o aparelho?');
+    await expect(page.getByTestId('step-title')).toHaveText('Qual é o aparelho e o que ele tem?');
     await expect(welcome).toBeVisible();
   });
 });

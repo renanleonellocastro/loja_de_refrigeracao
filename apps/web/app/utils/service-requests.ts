@@ -1,7 +1,8 @@
 import type { ApiSchemas } from '@rc/contracts';
+import { addressFieldPaths } from './address';
 import { formatDateTime } from './masks';
 import { statusMeta, type ServiceRequestStatus } from './status';
-import type { TimelineEvent } from './types';
+import type { FormStep, TimelineEvent } from './types';
 
 export type ServiceType = ApiSchemas['ServiceType'];
 export type ServiceRequest = ApiSchemas['ServiceRequest'];
@@ -24,6 +25,25 @@ export const PERIOD_LABELS: Record<VisitPeriod, string> = {
   MORNING: 'Manhã, das 8h às 12h',
   AFTERNOON: 'Tarde, das 13h às 18h',
 };
+
+/** First step when the store fills a form on behalf of a customer (visit or quote). */
+export const CUSTOMER_STEP: FormStep = { key: 'cliente', label: 'Cliente', fields: ['customerId'] };
+
+/**
+ * Steps of /agendar: tapping a service moves on, the appliance and the problem share one step and the address
+ * on file goes straight to the review, where "Trocar endereço" opens the fields.
+ */
+export const VISIT_REQUEST_STEPS: readonly FormStep[] = [
+  { key: 'servico', label: 'Serviço', fields: ['serviceTypeId'] },
+  { key: 'detalhes', label: 'Detalhes', fields: ['productKind', 'brand', 'model', 'problem'] },
+  { key: 'datas', label: 'Datas', fields: ['windows'] },
+  { key: 'revisao', label: 'Revisão', fields: ['addressMode', ...addressFieldPaths()] },
+];
+
+/** The steps of a form, with the customer step first when the store fills it. */
+export function stepsFor(steps: readonly FormStep[], onBehalf: boolean): readonly FormStep[] {
+  return onBehalf ? [CUSTOMER_STEP, ...steps] : steps;
+}
 
 /** Requests still waiting for a decision of the store. */
 export function isOpenRequest(status: ServiceRequestStatus): boolean {

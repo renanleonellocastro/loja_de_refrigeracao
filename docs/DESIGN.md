@@ -131,7 +131,7 @@ A página não é indexada (`robots: noindex`).
 | Grupo | Componentes |
 |---|---|
 | Ações | Botão (primário, secundário, fantasma, perigo; tamanhos; carregando), botão de ícone, menu de ações |
-| Formulários | Campo de texto, área de texto, senha com mostrar e força, select com busca, data e período, upload de fotos com prévia e câmera no celular, máscaras de CPF, CNPJ, telefone, CEP e dinheiro, mensagens de erro em linha, formulários longos em etapas no celular (`useFormSteps` e `FormStepNav`: passo atual, botão por etapa, foco no título da etapa e volta para a etapa do primeiro erro) |
+| Formulários | Campo de texto, área de texto, senha com mostrar e força, select com busca, data e período, upload de fotos com prévia e câmera no celular, máscaras de CPF, CNPJ, telefone, CEP e dinheiro, mensagens de erro em linha, formulários longos em etapas no celular (`useFormSteps` e `FormStepNav`: passo atual, botão por etapa, foco no título da etapa e volta para a etapa do primeiro erro); assistentes em etapas em qualquer tela com `always` (Agendar visita e Pedir orçamento: tocar no serviço já avança, "Continuar" fica preso embaixo no celular) |
 | Exibição | Card, card de produto, badge de estado, avatar, linha do tempo, galeria com zoom e gesto de deslizar, tabela responsiva (vira linhas agrupadas no celular), descrição em pares |
 | Feedback | Toast com desfazer, alerta, diálogo de confirmação, esqueleto, estado vazio, barra de progresso |
 | Navegação | Cabeçalho público, barra lateral, trilho, barra inferior, abas, controle segmentado, migalhas, paginação, busca global da equipe |
@@ -206,7 +206,7 @@ Entre elementos de um bloco, use os passos 8, 12, 16, 24 e 32 px.
 Início · Produtos (catálogo) · Produto · Serviços · Orçamento e agendamento (chamada para entrar) · Sobre · Contato e localização · Política de privacidade · Entrar · Criar conta · Esqueci minha senha · Definir senha (convite e recuperação)
 
 ### Cliente
-Carrinho · Fechar pedido · Meus pedidos · Pedido · Solicitar agendamento · Meus agendamentos · Agendamento (com conversa) · Solicitar orçamento · Meus orçamentos · Orçamento · Perfil · Privacidade · Notificações
+Carrinho (com o fechamento do pedido na mesma tela) · Meus pedidos · Pedido · Solicitar agendamento · Meus agendamentos · Agendamento (com conversa) · Solicitar orçamento · Meus orçamentos · Orçamento · Perfil · Privacidade · Notificações
 
 ### Colaborador
 Hoje (agenda do dia) · Agenda · Serviço (com finalizar) · Venda no balcão · Clientes · Notificações · Perfil

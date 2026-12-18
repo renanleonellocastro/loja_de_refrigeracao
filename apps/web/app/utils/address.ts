@@ -21,6 +21,11 @@ export function emptyAddress(): AddressForm {
   return { cep: '', street: '', number: '', complement: '', district: '', city: '', state: '' };
 }
 
+/** Paths of every address field, as form errors name them: `address`, `address.cep`, `address.street`… */
+export function addressFieldPaths(prefix = 'address'): string[] {
+  return [prefix, ...Object.keys(emptyAddress()).map((field) => `${prefix}.${field}`)];
+}
+
 export function addressFromApi(address: ApiAddress | null | undefined): AddressForm {
   if (!address) return emptyAddress();
   return { ...address, complement: address.complement ?? '' };
