@@ -14,7 +14,7 @@ watch(
 );
 
 const ITEM =
-  'group flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold text-text-muted transition-colors aria-[current=page]:text-link';
+  'group flex flex-1 flex-col items-center justify-center gap-1 text-nav font-semibold text-text-muted transition-colors aria-[current=page]:text-link';
 const PILL =
   'flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 group-aria-[current=page]:bg-info-soft group-aria-[current=page]:text-on-info-soft';
 </script>
@@ -25,7 +25,8 @@ const PILL =
     class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-raised/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(9_29_53/0.06)] backdrop-blur-md md:hidden"
     data-testid="bottom-nav"
   >
-    <ul class="flex px-1 pt-1">
+    <!-- The list plus the 1 px top border make exactly --rc-bottom-nav-h, which BaseStickyBar sits on. -->
+    <ul class="flex h-[calc(var(--rc-bottom-nav-h)-1px)] px-1 pt-1">
       <li v-for="item in navigation.bottom" :key="item.to" class="flex flex-1">
         <NuxtLink :to="item.to" :class="ITEM">
           <span :class="PILL"

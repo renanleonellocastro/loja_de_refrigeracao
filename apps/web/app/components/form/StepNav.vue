@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import type { FormSteps } from '~/composables/useFormSteps';
 
-/** Steps of a form on the phone: progress, a button per step and the heading of the step on screen. */
-const props = defineProps<{ steps: FormSteps }>();
+/**
+ * Steps of a form shown one at a time: progress, a button per step and the heading of the step on screen.
+ * The heading says the step label, or `title` when the step asks a question ("Qual serviço você precisa?").
+ */
+const props = withDefaults(defineProps<{ steps: FormSteps; title?: string; headingLevel?: 2 | 3 }>(), {
+  title: undefined,
+  headingLevel: 3,
+});
 
 const current = computed(() => props.steps.current.value);
 const total = computed(() => props.steps.steps.length);
@@ -35,9 +41,14 @@ function isLocked(index: number): boolean {
         </li>
       </ol>
     </nav>
-    <h3 data-step-heading tabindex="-1" class="text-lg font-bold text-text outline-none">
+    <component
+      :is="`h${headingLevel}`"
+      data-step-heading
+      tabindex="-1"
+      class="text-lg font-bold text-text outline-none"
+    >
       <span class="block text-sm font-semibold text-text-muted">Passo {{ current + 1 }} de {{ total }}</span>
-      {{ steps.steps[current]!.label }}
-    </h3>
+      <span class="block" data-testid="step-title">{{ title ?? steps.steps[current]!.label }}</span>
+    </component>
   </div>
 </template>

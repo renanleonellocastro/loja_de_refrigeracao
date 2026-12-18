@@ -57,6 +57,15 @@ describe('useApi', () => {
     expect(useAuthStore().signedIn).toBe(true);
     expect(navigateMock).not.toHaveBeenCalled();
   });
+
+  it('keeps the session when renewing fails with a server error', async () => {
+    mockApi().on('GET /api/v1/me', problem(401, 'Token vencido.')).on(REFRESH, problem(503, 'Fora do ar.'));
+    useAuthStore().apply(session());
+    await expect(unwrap(useApi().GET('/api/v1/me'))).rejects.toMatchObject({ status: 401 });
+    expect(useAuthStore().signedIn).toBe(true);
+    expect(useAuthStore().unreachable).toBe(true);
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
 });
 
 describe('useUnreadCount', () => {

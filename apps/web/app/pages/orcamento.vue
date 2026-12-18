@@ -1,17 +1,25 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
-import { CircleCheck, Send } from 'lucide-vue-next';
-import { MAX_QUOTE_PHOTOS, type Quote } from '~/utils/quotes';
-import { serviceIllustration } from '~/utils/service-requests';
+import { MAX_QUOTE_PHOTOS, QUOTE_REQUEST_STEPS, type Quote } from '~/utils/quotes';
+import { stepsFor } from '~/utils/service-requests';
 import { usePhotoUpload } from '~/composables/usePhotoUpload';
 
 /**
- * UC Solicitar Orçamento: service type, description and optional photos. The quote goes with an
+ * UC Solicitar Orçamento: the same wizard as /agendar (service, description with optional photos, review).
+ * The quote goes with an
  * Idempotency-Key, so a retry after a dropped connection cannot create two; the photos follow in a multipart
  * upload. Managers and the super user pick the customer and ask on their behalf.
  */
 definePageMeta({ layout: 'area', permission: 'quotes.create', title: 'Pedir orçamento' });
 useHead({ title: 'Pedir orçamento | Refrigeração Castro' });
+
+/** The question each step asks, as its heading. */
+const STEP_TITLES: Record<string, string> = {
+  cliente: 'Para qual cliente é o orçamento?',
+  servico: 'Qual serviço você quer orçar?',
+  detalhes: 'O que você precisa?',
+  revisao: 'Confira e peça',
+};
 
 const MIN_DESCRIPTION_LENGTH = 10;
 const PHOTO_WARNING =
@@ -46,6 +54,12 @@ const form = useForm<Values>(
   },
   { inline: true, validate },
 );
+const steps = useFormSteps(stepsFor(QUOTE_REQUEST_STEPS, staff.value), {
+  errors: form.errors,
+  validate: () => validate(form.values),
+  always: true,
+});
+const step = computed(() => steps.steps[steps.current.value]!.key);
 
 watch(customer, (picked) => (form.values.customerId = picked?.id ?? 0));
 
@@ -95,9 +109,15 @@ async function createQuote(values: Values): Promise<void> {
   created.value = result.data;
 }
 
+/** A refused field brings the person back to its step; photos follow a quote the API created. */
 async function send(): Promise<void> {
-  const ok = await form.submit(createQuote);
-  if (ok && photos.value.length > 0) await uploadPhotos(created.value!.id);
+  if (!(await form.submit(createQuote))) return steps.revealFirstError();
+  if (photos.value.length > 0) await uploadPhotos(created.value!.id);
+}
+
+/** Every step but the last moves on; the last one sends. */
+function onSubmit(): Promise<void> {
+  return steps.hasNext.value ? steps.next() : send();
 }
 
 function startOver(): void {
@@ -106,127 +126,102 @@ function startOver(): void {
   photoWarning.value = '';
   customer.value = null;
   form.reset({ customerId: 0, serviceTypeId: '', description: '' });
+  steps.current.value = 0;
+  steps.reached.value = 0;
 }
 
 const detailLink = computed(() =>
   staff.value ? `/orcamentos/${created.value!.id}` : `/minha-conta/orcamentos/${created.value!.id}`,
 );
 
+const review = computed<DescriptionItem[]>(() => [
+  ...(staff.value ? [{ term: 'Cliente', detail: customer.value!.name }] : []),
+  {
+    term: 'Serviço',
+    detail: types.value!.find((type) => String(type.id) === form.values.serviceTypeId)!.name,
+  },
+  { term: 'Descrição', detail: form.values.description },
+  {
+    term: 'Fotos',
+    detail: photos.value.length ? `${photos.value.length} de ${MAX_QUOTE_PHOTOS}` : 'Nenhuma',
+  },
+]);
+
 onMounted(loadTypes);
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl">
-    <div v-if="created" class="flex flex-col items-center gap-4 py-6 text-center" data-testid="quote-success">
-      <span
-        class="flex size-16 items-center justify-center rounded-full bg-success-soft text-on-success-soft"
-      >
-        <CircleCheck class="size-9" aria-hidden="true" />
-      </span>
-      <h2 class="text-2xl font-extrabold text-text">Pronto! Pedido de orçamento enviado.</h2>
-      <p class="max-w-md text-text-muted">
-        A loja responde em até 1 dia útil, por email e aqui no site. O número do orçamento é
-        <strong class="text-text tabular-nums" data-testid="quote-number">{{ created.id }}</strong>.
-      </p>
-      <BaseProgressBar
-        v-if="uploadProgress !== null"
-        class="w-full max-w-sm"
-        label="Enviando fotos"
-        :value="uploadProgress"
-        show-value
-      />
-      <BaseAlert v-if="photoWarning" tone="warning" class="text-left">{{ photoWarning }}</BaseAlert>
-      <div class="flex flex-wrap justify-center gap-2">
-        <BaseButton :to="detailLink" :disabled="uploadProgress !== null">Ver orçamento</BaseButton>
-        <BaseButton variant="secondary" @click="startOver">Pedir outro orçamento</BaseButton>
-      </div>
-    </div>
+  <div class="mx-auto max-w-3xl pb-24 md:pb-0">
+    <ServiceSentPanel
+      v-if="created"
+      title="Pronto! Pedido de orçamento enviado."
+      text="A loja responde em até 1 dia útil, por email e aqui no site. O número do orçamento é"
+      :number="created.id"
+      number-test-id="quote-number"
+      :progress="uploadProgress"
+      :warning="photoWarning"
+      :link="detailLink"
+      link-label="Ver orçamento"
+      again-label="Pedir outro orçamento"
+      data-testid="quote-success"
+      @again="startOver"
+    />
 
-    <form v-else class="flex flex-col gap-5" novalidate @submit.prevent="send">
-      <p class="text-text-muted">
-        Conte o que você precisa e a loja manda o valor, a validade e o que está incluído. Sem compromisso.
-      </p>
+    <form v-else class="flex flex-col gap-6" novalidate @submit.prevent="onSubmit">
+      <FormStepNav :steps="steps" :title="STEP_TITLES[step]" :heading-level="2" />
 
-      <BaseCard v-if="staff" title="Cliente" :heading-level="2">
-        <div class="flex flex-col gap-2">
-          <CounterCustomerPicker v-model="customer" />
-          <p v-if="form.error('customerId')" class="text-sm font-medium text-danger" role="alert">
-            {{ form.error('customerId') }}
-          </p>
-        </div>
-      </BaseCard>
-
-      <BaseCard title="Tipo de serviço" :heading-level="2">
-        <ErrorState v-if="typesFailed" kind="server" :heading-level="3" @retry="loadTypes" />
-        <div v-else-if="!types" class="grid gap-3 sm:grid-cols-2" role="status">
-          <span class="sr-only">Carregando serviços…</span>
-          <BaseSkeleton v-for="n in 4" :key="n" class="h-24 w-full rounded-lg" />
-        </div>
-        <fieldset v-else>
-          <legend class="sr-only">Tipo de serviço</legend>
-          <div class="grid gap-3 sm:grid-cols-2">
-            <label
-              v-for="type in types"
-              :key="type.id"
-              class="flex cursor-pointer items-center gap-3 rounded-lg border-2 p-3 transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus"
-              :class="
-                form.values.serviceTypeId === String(type.id)
-                  ? 'border-primary bg-info-soft'
-                  : 'border-border bg-surface hover:border-primary/60'
-              "
-            >
-              <input
-                v-model="form.values.serviceTypeId"
-                type="radio"
-                name="serviceTypeId"
-                :value="String(type.id)"
-                class="sr-only"
-                :aria-invalid="form.error('serviceTypeId') ? 'true' : undefined"
-              />
-              <img
-                :src="serviceIllustration(type.name)"
-                alt=""
-                width="64"
-                height="64"
-                class="size-14 shrink-0 sm:size-16"
-              />
-              <span class="min-w-0">
-                <span class="block font-semibold text-text">{{ type.name }}</span>
-                <span class="block text-sm text-text-muted">{{ type.description }}</span>
-              </span>
-            </label>
-          </div>
-        </fieldset>
-        <p v-if="form.error('serviceTypeId')" class="mt-3 text-sm font-medium text-danger" role="alert">
-          {{ form.error('serviceTypeId') }}
+      <div v-if="step === 'cliente'" class="flex flex-col gap-2">
+        <CounterCustomerPicker v-model="customer" />
+        <p v-if="form.error('customerId')" class="text-sm font-medium text-danger" role="alert">
+          {{ form.error('customerId') }}
         </p>
-      </BaseCard>
+      </div>
 
-      <BaseCard title="O que você precisa?" :heading-level="2">
-        <div class="flex flex-col gap-5">
-          <BaseTextArea
-            v-model="form.values.description"
-            label="Descrição"
-            placeholder="Qual é o aparelho, o que está acontecendo, o que você quer fazer…"
-            :maxlength="2000"
-            :rows="5"
-            :error="form.error('description')"
-            required
-          />
-          <BasePhotoUpload
-            v-model="photos"
-            label="Fotos (opcional)"
-            hint="Foto do aparelho, da etiqueta e do local ajudam a calcular o valor."
-            :max="MAX_QUOTE_PHOTOS"
-          />
-        </div>
-      </BaseCard>
+      <div v-else-if="step === 'servico'" class="flex flex-col gap-4">
+        <p class="text-text-muted">
+          A loja manda o valor, a validade e o que está incluído. Sem compromisso.
+        </p>
+        <ServiceTypePicker
+          v-model="form.values.serviceTypeId"
+          :types="types"
+          :failed="typesFailed"
+          :error="form.error('serviceTypeId')"
+          legend="Tipo de serviço"
+          @pick="steps.next"
+          @retry="loadTypes"
+        />
+      </div>
 
-      <BaseAlert v-if="form.message.value" tone="danger">{{ form.message.value }}</BaseAlert>
-      <BaseButton type="submit" class="self-end" :loading="form.pending.value">
-        <Send class="size-5" aria-hidden="true" />
-        Pedir orçamento
-      </BaseButton>
+      <div v-else-if="step === 'detalhes'" class="flex flex-col gap-5">
+        <BaseTextArea
+          v-model="form.values.description"
+          label="Descrição"
+          placeholder="Qual é o aparelho, o que está acontecendo, o que você quer fazer…"
+          :maxlength="2000"
+          :rows="5"
+          :error="form.error('description')"
+          required
+        />
+        <BasePhotoUpload
+          v-model="photos"
+          label="Fotos (opcional)"
+          hint="Foto do aparelho, da etiqueta e do local ajudam a calcular o valor."
+          :max="MAX_QUOTE_PHOTOS"
+        />
+      </div>
+
+      <div v-else class="flex flex-col gap-4">
+        <BaseDescriptionList :items="review" />
+        <BaseAlert v-if="form.message.value" tone="danger">{{ form.message.value }}</BaseAlert>
+      </div>
+
+      <ServiceWizardActions
+        :can-go-back="steps.current.value > 0"
+        :last="!steps.hasNext.value"
+        :pending="form.pending.value"
+        send-label="Pedir orçamento"
+        @back="steps.back"
+      />
     </form>
   </div>
 </template>

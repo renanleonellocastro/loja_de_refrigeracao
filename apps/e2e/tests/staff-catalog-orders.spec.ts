@@ -131,7 +131,7 @@ test.describe('RF-12, RF-13, RF-17, RF-19, RF-20 e RF-22 produtos, pedidos e bal
     await open(page, slug);
     await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
     await expect(page.getByText(`${productName} no carrinho.`)).toBeVisible();
-    await open(page, '/carrinho/finalizar');
+    await open(page, '/carrinho');
     await page.getByRole('button', { name: 'Confirmar pedido' }).click();
     await expect(page.getByRole('heading', { name: 'Pronto! Recebemos seu pedido.' })).toBeVisible();
     const number = (await page.getByTestId('order-number').textContent())!.trim();

@@ -56,12 +56,9 @@ test.describe('RF-25, RF-26 e RF-32 solicitações de visita', { tag: ['@RF-25',
     await expectAccessibleSettled(page);
     await next(page);
 
-    await expect(title).toHaveText('Qual é o aparelho?');
+    await expect(title).toHaveText('Qual é o aparelho e o que ele tem?');
     await page.getByLabel('Aparelho').fill('Geladeira duplex');
     await page.getByLabel('Marca').fill('Brastemp');
-    await next(page);
-
-    await expect(title).toHaveText('O que está acontecendo?');
     await page.getByLabel('Problema').fill(problem);
     await page.locator('input[type="file"][multiple]').setInputFiles({
       name: 'defeito.png',
@@ -79,9 +76,11 @@ test.describe('RF-25, RF-26 e RF-32 solicitações de visita', { tag: ['@RF-25',
     await expectAccessibleSettled(page);
     await next(page);
 
-    await expect(title).toHaveText('Onde vai ser a visita?');
-    const other = page.getByRole('radio', { name: 'Outro endereço' });
-    if (await other.isVisible()) await other.check();
+    // The review shows the address on file with "Trocar endereço", or the fields when there is none.
+    await expect(title).toHaveText('Confira e envie');
+    const change = page.getByRole('button', { name: 'Trocar endereço' });
+    await expect(change.or(page.getByText('Seu cadastro não tem endereço.'))).toBeVisible();
+    if (await change.isVisible()) await change.click();
     await page.getByLabel('CEP').fill('13800061');
     await expect(page.getByText(/Achamos!|Não achamos esse CEP/)).toBeVisible();
     await page.getByLabel('Rua').fill('Rua Doutor Ulhôa Cintra');
@@ -89,10 +88,6 @@ test.describe('RF-25, RF-26 e RF-32 solicitações de visita', { tag: ['@RF-25',
     await page.getByLabel('Bairro').fill('Centro');
     await page.getByLabel('Cidade').fill('Mogi Mirim');
     await page.getByLabel('UF').selectOption('SP');
-    await expectAccessibleSettled(page);
-    await next(page);
-
-    await expect(title).toHaveText('Confira e envie');
     await expectAccessibleSettled(page);
     const created = page.waitForRequest(
       (request) => request.method() === 'POST' && request.url().endsWith('/api/v1/service-requests'),

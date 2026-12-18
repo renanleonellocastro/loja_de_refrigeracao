@@ -1,0 +1,48 @@
+<!--
+  Shown by Nuxt on pages rendered in the browser (the signed in area and the cart) until the page is ready,
+  instead of a blank screen while the session is restored. It draws the frame of the area layout: sidebar or
+  rail from tablet up, top bar, a few content blocks and the phone bottom bar. Static HTML with classes only:
+  the CSP blocks style attributes and it must not need JavaScript. It fades in after 300 ms, so quick loads
+  never flash it.
+-->
+<div class="fixed inset-0 z-50 flex animate-rc-fade bg-bg [animation-delay:300ms]" role="status">
+  <span class="sr-only">Carregando…</span>
+  <div
+    class="hidden h-dvh w-26 shrink-0 flex-col items-center gap-3 bg-sidebar pt-6 md:flex lg:w-68 lg:items-stretch lg:px-6 lg:pt-8"
+    aria-hidden="true"
+  >
+    <span class="mb-5 size-11 rounded-md bg-on-sidebar/15 lg:w-40"></span>
+    <span class="h-12 w-16 rounded-md bg-on-sidebar/10 lg:h-10 lg:w-full"></span>
+    <span class="h-12 w-16 rounded-md bg-on-sidebar/10 lg:h-10 lg:w-full"></span>
+    <span class="h-12 w-16 rounded-md bg-on-sidebar/10 lg:h-10 lg:w-full"></span>
+    <span class="h-12 w-16 rounded-md bg-on-sidebar/10 lg:h-10 lg:w-full"></span>
+    <span class="h-12 w-16 rounded-md bg-on-sidebar/10 lg:h-10 lg:w-full"></span>
+  </div>
+  <div class="flex min-w-0 flex-1 flex-col" aria-hidden="true">
+    <div class="flex h-16 items-center gap-3 border-b border-border bg-surface px-4 md:px-8">
+      <span class="size-9 rounded-md bg-surface-sunken md:hidden"></span>
+      <span class="h-5 w-36 rounded bg-surface-sunken md:w-56"></span>
+      <span class="ml-auto size-9 rounded-full bg-surface-sunken"></span>
+    </div>
+    <div class="mx-auto flex w-full max-w-7xl animate-pulse flex-col gap-4 px-4 pt-6 md:px-8 md:pt-8">
+      <span class="h-4 w-48 rounded bg-surface-sunken"></span>
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <span class="h-20 rounded-lg bg-surface-sunken"></span>
+        <span class="h-20 rounded-lg bg-surface-sunken"></span>
+        <span class="h-20 rounded-lg bg-surface-sunken"></span>
+        <span class="h-20 rounded-lg bg-surface-sunken"></span>
+      </div>
+      <span class="h-56 rounded-lg bg-surface-sunken"></span>
+    </div>
+  </div>
+  <div
+    class="fixed inset-x-0 bottom-0 flex h-(--rc-bottom-nav-h) items-center justify-around border-t border-border bg-surface-raised md:hidden"
+    aria-hidden="true"
+  >
+    <span class="h-8 w-14 rounded-full bg-surface-sunken"></span>
+    <span class="h-8 w-14 rounded-full bg-surface-sunken"></span>
+    <span class="h-8 w-14 rounded-full bg-surface-sunken"></span>
+    <span class="h-8 w-14 rounded-full bg-surface-sunken"></span>
+    <span class="h-8 w-14 rounded-full bg-surface-sunken"></span>
+  </div>
+</div>
