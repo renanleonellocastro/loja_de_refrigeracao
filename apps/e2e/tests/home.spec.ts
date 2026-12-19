@@ -42,6 +42,13 @@ test.describe('RF-37 páginas institucionais', { tag: '@RF-37' }, () => {
     await open(page, '/sobre');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sobre a loja');
     await expect(page.getByText('três irmãos Castro')).toBeVisible();
+    const founders = page.getByRole('img', { name: /Eduardo, Carlos e Marcos Castro/ });
+    await founders.scrollIntoViewIfNeeded();
+    // The optimized photo really loads (AVIF or WebP from the image service), not only the tag.
+    await expect
+      .poll(() => founders.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(page.getByText('os três irmãos que fundaram a loja em 1980')).toBeVisible();
     expect(await hasHorizontalScroll(page)).toBe(false);
     await expectAccessible(page);
 

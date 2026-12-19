@@ -2,7 +2,10 @@
 import { CalendarPlus, ReceiptText } from 'lucide-vue-next';
 import { cityLine, FOUNDED_ON, streetLine, yearsInBusiness } from '~/utils/store';
 
-/** About the store (RF-37): the history of docs/LOJA.md with the real storefront photo. */
+/**
+ * About the store (RF-37): the history of docs/LOJA.md with the photo of the three founders and the real
+ * storefront photo.
+ */
 usePageSeo({
   title: 'Sobre a loja | Refrigeração Castro',
   description: `A Refrigeração Castro foi fundada em Mogi Mirim pelos três irmãos Castro em ${FOUNDED_ON.year}. Hoje a loja é de Eduardo Castro.`,
@@ -11,15 +14,13 @@ usePageSeo({
 
 const store = useStoreInfo();
 
-// A plain <picture> instead of <NuxtPicture>, which renders an inline onerror handler that the CSP blocks.
-const image = useImage();
+/** The approved montage of the three founders, left to right: Eduardo, Carlos and Marcos. */
+const FOUNDERS_PHOTO = '/brand/irmaos-castro.jpg';
+const FOUNDERS_WIDTHS = [640, 960, 1344];
+const FOUNDERS_SIZES = '(max-width: 1023px) 100vw, 680px';
 const FACADE_PHOTO = '/brand/fachada-foto.jpg';
 const FACADE_WIDTHS = [640, 1280, 1920];
-const FACADE_SIZES = '(max-width: 1023px) 100vw, 640px';
-
-function facadeSrcset(format: string): string {
-  return FACADE_WIDTHS.map((width) => `${image(FACADE_PHOTO, { format, width })} ${width}w`).join(', ');
-}
+const FACADE_SIZES = '(max-width: 1023px) 100vw, 592px';
 
 const FACTS = [
   { value: String(yearsInBusiness()), label: 'anos no mercado' },
@@ -41,42 +42,49 @@ const FACTS = [
       </div>
     </section>
 
-    <section class="rc-container grid gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:items-center">
-      <div class="flex flex-col gap-4 text-lg leading-relaxed text-text">
-        <h2 class="text-3xl font-extrabold">Feita pelos irmãos Castro</h2>
-        <p>
-          A Refrigeração Castro foi fundada em Mogi Mirim pelos três irmãos Castro em {{ FOUNDED_ON.year }}.
-          Com o tempo, cada irmão seguiu com a sua própria refrigeração, de forma independente.
-        </p>
-        <p>
-          Esta é a loja de <strong>Eduardo Castro</strong>, na {{ streetLine(store.address) }}, no
-          {{ store.address.district }}. Ela não tem vínculo com as outras refrigerações da família: é aqui que
-          você encontra o nosso balcão, a nossa oficina e a nossa equipe.
-        </p>
-        <p>
-          Consertamos geladeiras, freezers, lavadoras e bebedouros, instalamos e cuidamos de ar condicionado e
-          atendemos refrigeração comercial. Também vendemos eletrodomésticos novos e usados revisados.
-        </p>
+    <section class="rc-container flex flex-col gap-12 py-12 sm:py-16 lg:gap-20">
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12">
+        <div class="flex flex-col gap-4 text-lg leading-relaxed text-text">
+          <p class="rc-eyebrow text-link">Desde 29 de maio de {{ FOUNDED_ON.year }}</p>
+          <h2 class="-mt-2 text-3xl font-extrabold">Feita pelos irmãos Castro</h2>
+          <p>
+            A Refrigeração Castro foi fundada em Mogi Mirim pelos três irmãos Castro em {{ FOUNDED_ON.year }}.
+            Com o tempo, cada irmão seguiu com a sua própria refrigeração, de forma independente.
+          </p>
+        </div>
+        <StorePhoto
+          :src="FOUNDERS_PHOTO"
+          alt="Da esquerda para a direita, os irmãos Eduardo, Carlos e Marcos Castro, abraçados e sorrindo em frente a uma porta azul"
+          :caption="`Eduardo, Carlos e Marcos Castro, os três irmãos que fundaram a loja em ${FOUNDED_ON.year}.`"
+          :width="1344"
+          :height="756"
+          :widths="FOUNDERS_WIDTHS"
+          :sizes="FOUNDERS_SIZES"
+        />
       </div>
-      <figure class="overflow-hidden rounded-lg border border-border bg-surface">
-        <picture>
-          <source type="image/avif" :srcset="facadeSrcset('avif')" :sizes="FACADE_SIZES" />
-          <source type="image/webp" :srcset="facadeSrcset('webp')" :sizes="FACADE_SIZES" />
-          <img
-            :src="image(FACADE_PHOTO, { format: 'jpeg', width: 1280 })"
-            :srcset="facadeSrcset('jpeg')"
-            :sizes="FACADE_SIZES"
-            width="1920"
-            height="944"
-            loading="lazy"
-            alt="Fachada azul da Refrigeração Castro com o letreiro prateado"
-            class="block h-auto w-full"
-          />
-        </picture>
-        <figcaption class="px-4 py-3 text-sm text-text-muted">
-          A nossa fachada: {{ streetLine(store.address) }}, {{ cityLine(store.address) }}.
-        </figcaption>
-      </figure>
+
+      <div class="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+        <div class="flex flex-col gap-4 text-lg leading-relaxed text-text lg:order-last">
+          <p>
+            Esta é a loja de <strong>Eduardo Castro</strong>, na {{ streetLine(store.address) }}, no
+            {{ store.address.district }}. Ela não tem vínculo com as outras refrigerações da família: é aqui
+            que você encontra o nosso balcão, a nossa oficina e a nossa equipe.
+          </p>
+          <p>
+            Consertamos geladeiras, freezers, lavadoras e bebedouros, instalamos e cuidamos de ar condicionado
+            e atendemos refrigeração comercial. Também vendemos eletrodomésticos novos e usados revisados.
+          </p>
+        </div>
+        <StorePhoto
+          :src="FACADE_PHOTO"
+          alt="Fachada azul da Refrigeração Castro com o letreiro prateado"
+          :caption="`A nossa fachada: ${streetLine(store.address)}, ${cityLine(store.address)}.`"
+          :width="1920"
+          :height="944"
+          :widths="FACADE_WIDTHS"
+          :sizes="FACADE_SIZES"
+        />
+      </div>
     </section>
 
     <section class="bg-surface-sunken py-12 sm:py-16" aria-labelledby="numeros-titulo">

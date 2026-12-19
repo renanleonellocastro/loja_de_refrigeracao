@@ -76,7 +76,7 @@ describe('home page', () => {
 });
 
 describe('about and contact pages', () => {
-  it('tells the store history with the storefront photo', async () => {
+  it('tells the store history with the founders and the storefront photos', async () => {
     mockApi().on('GET /api/v1/store', { body: storeData() });
     const page = await mountSuspended(AboutPage, { route: '/sobre' });
     await settle();
@@ -86,6 +86,14 @@ describe('about and contact pages', () => {
     expect(page.text()).toContain('em 1980');
     expect(page.get('dd').text()).toBe(String(yearsInBusiness()));
     expect(page.find('img[alt^="Fachada azul"]').exists()).toBe(true);
+    const founders = page.get('img[alt*="Eduardo, Carlos e Marcos Castro"]');
+    expect(founders.attributes('alt')).toMatch(/^Da esquerda para a direita/);
+    expect(founders.attributes()).toMatchObject({ width: '1344', height: '756', loading: 'lazy' });
+    expect(founders.attributes('srcset')).toContain('irmaos-castro.jpg');
+    expect(page.find('source[type="image/avif"]').attributes('srcset')).toContain('1344w');
+    expect(page.text()).toContain(
+      'Eduardo, Carlos e Marcos Castro, os três irmãos que fundaram a loja em 1980.',
+    );
   });
 
   it('lists address, phone, email, WhatsApp and hours', async () => {
