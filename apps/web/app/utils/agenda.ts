@@ -128,8 +128,24 @@ export const TECHNICIAN_COLORS = [
   '#A21CAF',
 ] as const;
 
+/** Color of a technician outside the team list (a removed technician): picked by the id alone. */
 export function technicianColor(employeeId: number): string {
   return TECHNICIAN_COLORS[employeeId % TECHNICIAN_COLORS.length]!;
+}
+
+/** Color of each technician of a team: one per technician, chosen in order of id, so it is the same everywhere. */
+export type TechnicianColors = (employeeId: number) => string;
+
+/**
+ * Hands the palette out in order of id, so no two technicians share a color while the team fits the palette,
+ * and the same team always gets the same colors. Ids outside the team fall back to technicianColor.
+ */
+export function technicianColors(employeeIds: readonly number[]): TechnicianColors {
+  const ranked = [...new Set(employeeIds)].sort((a, b) => a - b);
+  const colors = new Map(
+    ranked.map((id, index) => [id, TECHNICIAN_COLORS[index % TECHNICIAN_COLORS.length]!]),
+  );
+  return (employeeId) => colors.get(employeeId) ?? technicianColor(employeeId);
 }
 
 export function appliance(request: Appointment['request']): string {
@@ -175,8 +191,12 @@ function eventTechnician(appointment: Appointment): string {
   return appointment.needsReassignment ? REASSIGN_LABEL : appointment.employee.name.split(' ')[0]!;
 }
 
-export function toCalendarEvent(appointment: Appointment, withTechnician: boolean): CalendarEvent {
-  const color = technicianColor(appointment.employee.id);
+export function toCalendarEvent(
+  appointment: Appointment,
+  withTechnician: boolean,
+  colorOf: TechnicianColors = technicianColor,
+): CalendarEvent {
+  const color = colorOf(appointment.employee.id);
   const subject = `${appointment.request.serviceType}: ${appointment.request.customer.name}`;
   return {
     id: String(appointment.id),

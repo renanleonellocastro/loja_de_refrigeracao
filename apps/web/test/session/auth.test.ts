@@ -83,6 +83,32 @@ describe('auth store', () => {
     expect(api.called(REFRESH)).toHaveLength(2);
   });
 
+  it('retries a refresh refused with 429 after a backoff and keeps the session', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const auth = useAuthStore();
+    auth.apply(session());
+    const busy = problem(429, 'Muitas tentativas.');
+    const api = mockApi().on(REFRESH, busy, busy, { body: session() });
+    const renewed = auth.refresh();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await renewed).toBe(true);
+    expect(api.called(REFRESH)).toHaveLength(3);
+    expect(auth.unreachable).toBe(false);
+  });
+
+  it('keeps the session as unknown when the API still answers 429 after every retry', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const auth = useAuthStore();
+    auth.apply(session());
+    const api = mockApi().on(REFRESH, problem(429, 'Muitas tentativas.'));
+    const renewed = auth.refresh();
+    await vi.advanceTimersByTimeAsync(7000);
+    expect(await renewed).toBe(false);
+    expect(api.called(REFRESH)).toHaveLength(4);
+    expect(auth.signedIn).toBe(true);
+    expect(auth.unreachable).toBe(true);
+  });
+
   it('serializes refreshes across tabs with the Web Locks API', async () => {
     const request = vi.fn((_name: string, task: () => Promise<boolean>) => task());
     vi.stubGlobal('navigator', { locks: { request } });

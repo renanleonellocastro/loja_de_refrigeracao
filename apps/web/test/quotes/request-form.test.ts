@@ -7,6 +7,7 @@ import { MANAGER_USER, PROFILE, click, fill, mockApi, problem, session, submit }
 import { quote } from '../support/quotes';
 import { serviceType } from '../support/services';
 import { mockUploads, paged, pickFiles, settle, stubImages, text, wait } from '../support/staff';
+import { formDraftKey } from '~/utils/form-draft';
 
 const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
 mockNuxtImport('navigateTo', () => navigateMock);
@@ -19,6 +20,7 @@ const TYPES = [
 ];
 
 afterEach(async () => {
+  localStorage.clear();
   useAuthStore().clear();
   useToast().clear();
   await settle();
@@ -177,5 +179,28 @@ describe('quote request form for the store', () => {
     expect((api.called(CREATE)[0]!.body as Record<string, unknown>).customerId).toBe(4);
     expect(uploads).toHaveLength(0);
     expect(page.find('a[href="/orcamentos/31"]').exists()).toBe(true);
+  });
+});
+
+describe('quote request draft', () => {
+  const DRAFT = { serviceTypeId: '2', description: 'Instalar um ar split na sala.' };
+
+  it('brings back what the customer typed before the reload', async () => {
+    useAuthStore().apply(session());
+    localStorage.setItem(formDraftKey('orcamento', 4), JSON.stringify(DRAFT));
+    mockApi().on('GET /api/v1/service-types', { body: TYPES });
+    await mountSuspended(QuoteFormPage, { route: '/orcamento', attachTo: document.body });
+    await settle();
+    expect(document.querySelector('[data-testid="draft-restored"]')).not.toBeNull();
+    expect(document.querySelector<HTMLInputElement>('input[value="2"]')!.checked).toBe(true);
+  });
+
+  it('keeps the service of the link the customer followed over the one in the draft', async () => {
+    useAuthStore().apply(session());
+    localStorage.setItem(formDraftKey('orcamento', 4), JSON.stringify(DRAFT));
+    mockApi().on('GET /api/v1/service-types', { body: TYPES });
+    await mountSuspended(QuoteFormPage, { route: '/orcamento?servico=1', attachTo: document.body });
+    await settle();
+    expect(document.querySelector<HTMLInputElement>('input[value="1"]')!.checked).toBe(true);
   });
 });

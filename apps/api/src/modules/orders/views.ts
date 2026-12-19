@@ -1,6 +1,7 @@
 import type * as users from '../users/service.js';
 import type * as repo from './repository.js';
-import { ORDER_STATUSES, ORDER_STATUS_LABELS, orderNumber, type OrderStatus } from './status.js';
+import { orderNumber } from '@rc/contracts';
+import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatus } from './status.js';
 
 const REMOVED_ACCOUNT_NAME = 'Conta removida';
 

@@ -2,9 +2,13 @@
 import type { ApiSchemas } from '@rc/contracts';
 import { ChevronDown, History } from 'lucide-vue-next';
 import { formatDateTime } from '~/utils/masks';
+import { auditChanges, auditReference } from '~/utils/audit-details';
 import { auditActionLabel, auditResourceLabel, prettyJson } from '~/utils/staff';
 
-/** UC Consultar Auditoria (RF-12, RNF-07): who changed what and when, with the record before and after. */
+/**
+ * UC Consultar Auditoria (RF-12, RNF-07): who changed what and when. Each entry opens to the fields that
+ * changed, in plain words, and keeps the raw record before and after under "Ver detalhes técnicos".
+ */
 definePageMeta({ layout: 'area', permission: 'audit.read', title: 'Auditoria' });
 useHead({ title: 'Auditoria | Refrigeração Castro' });
 
@@ -64,6 +68,13 @@ function clearFilters(): void {
   Object.assign(filters, { from: '', to: '', resourceType: '', actorId: '' });
 }
 
+/** "Alteração em Pedidos RC-000001": the action, the kind of record and which one. */
+function titleOf(log: AuditLog): string {
+  const title = `${auditActionLabel(log.action)} em ${auditResourceLabel(log.resourceType)}`;
+  const reference = auditReference(log);
+  return reference ? `${title} ${reference}` : title;
+}
+
 function authorOf(log: AuditLog): string {
   if (log.actorId === null) return 'Sistema';
   return team.value.get(log.actorId) ?? `Pessoa nº ${log.actorId}`;
@@ -121,50 +132,53 @@ onMounted(() => {
       </template>
     </BaseEmptyState>
 
-    <ul
-      v-else
-      role="list"
-      class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
-      aria-label="Registros da auditoria"
-    >
-      <li v-for="log in logs" :key="log.id">
-        <details class="group">
-          <summary
-            class="flex min-h-(--rc-row-min) cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-sunken [&::-webkit-details-marker]:hidden"
-          >
-            <span class="min-w-0 flex-1">
-              <span class="font-semibold text-text">
-                {{ auditActionLabel(log.action) }} em {{ auditResourceLabel(log.resourceType) }}
-                <span v-if="log.resourceId" class="text-text-muted">nº {{ log.resourceId }}</span>
-              </span>
-              <span class="block text-sm text-text-muted">
-                {{ authorOf(log) }} ·
-                <time :datetime="log.createdAt">{{ formatDateTime(log.createdAt) }}</time>
-              </span>
-            </span>
-            <span class="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-link">
-              <span class="sr-only sm:not-sr-only">Ver antes e depois</span>
-              <ChevronDown class="size-4.5 transition-transform group-open:rotate-180" aria-hidden="true" />
-            </span>
-          </summary>
-          <div class="grid gap-3 border-t border-border bg-surface-sunken/40 p-4 md:grid-cols-2">
-            <div>
-              <p class="mb-1 text-sm font-semibold text-text-muted">Antes</p>
-              <pre
-                class="max-h-80 overflow-auto rounded-md bg-surface-sunken p-3 text-xs leading-relaxed text-text"
-                >{{ prettyJson(log.before) }}</pre>
-            </div>
-            <div>
-              <p class="mb-1 text-sm font-semibold text-text-muted">Depois</p>
-              <pre
-                class="max-h-80 overflow-auto rounded-md bg-surface-sunken p-3 text-xs leading-relaxed text-text"
-                >{{ prettyJson(log.after) }}</pre>
-            </div>
-            <p class="text-xs text-text-muted md:col-span-2">IP {{ log.ip ?? 'não registrado' }}</p>
+    <BaseListGroup v-else list-label="Registros da auditoria">
+      <BaseListRow v-for="log in logs" :key="log.id" :title="titleOf(log)" wrap>
+        <template #meta>
+          {{ authorOf(log) }} ·
+          <time :datetime="log.createdAt">{{ formatDateTime(log.createdAt) }}</time>
+        </template>
+        <template #trailing>
+          <span class="inline-flex items-center gap-1 text-sm font-semibold text-link">
+            <span class="sr-only sm:not-sr-only">Ver antes e depois</span>
+            <ChevronDown class="size-4.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </span>
+        </template>
+        <template #expanded>
+          <div class="flex flex-col gap-3 border-t border-border bg-surface-sunken/40 p-4">
+            <AuditChanges :changes="auditChanges(log)" />
+            <details>
+              <summary class="w-fit cursor-pointer text-sm font-semibold text-link">
+                Ver detalhes técnicos
+              </summary>
+              <div class="mt-3 grid gap-3 md:grid-cols-2">
+                <div>
+                  <p class="mb-1 text-sm font-semibold text-text-muted">Antes</p>
+                  <pre
+                    tabindex="0"
+                    role="region"
+                    aria-label="Registro técnico antes"
+                    class="max-h-80 overflow-auto rounded-md bg-surface-sunken p-3 text-xs leading-relaxed text-text"
+                    >{{ prettyJson(log.before) }}</pre>
+                </div>
+                <div>
+                  <p class="mb-1 text-sm font-semibold text-text-muted">Depois</p>
+                  <pre
+                    tabindex="0"
+                    role="region"
+                    aria-label="Registro técnico depois"
+                    class="max-h-80 overflow-auto rounded-md bg-surface-sunken p-3 text-xs leading-relaxed text-text"
+                    >{{ prettyJson(log.after) }}</pre>
+                </div>
+                <p class="text-xs text-text-muted md:col-span-2">
+                  Ação {{ log.action }} · IP {{ log.ip ?? 'não registrado' }}
+                </p>
+              </div>
+            </details>
           </div>
-        </details>
-      </li>
-    </ul>
+        </template>
+      </BaseListRow>
+    </BaseListGroup>
 
     <BasePagination v-if="!failed" v-model:page="page" :total="pages" label="Páginas da auditoria" />
   </div>

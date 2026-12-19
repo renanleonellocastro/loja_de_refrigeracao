@@ -16,6 +16,7 @@ import {
   saveDraft,
   storeDay,
   technicianColor,
+  technicianColors,
   technicianName,
   toCalendarEvent,
   toStoreWall,
@@ -50,6 +51,11 @@ describe('agenda time helpers', () => {
 
   it('describes visits for the calendar and the map', () => {
     expect(technicianColor(3)).toBe(technicianColor(11));
+    const colorOf = technicianColors([11, 3, 3]);
+    expect(colorOf(3)).not.toBe(colorOf(11));
+    expect(colorOf(3)).toBe(technicianColors([3, 11])(3));
+    expect(colorOf(42)).toBe(technicianColor(42));
+    expect(toCalendarEvent(appointment(), true, colorOf).color).toBe(colorOf(appointment().employee.id));
     expect(appliance(appointment().request)).toBe('Geladeira duplex · Brastemp');
     expect(mapsUrl(appointment().request.address)).toContain(
       'destination=Rua%20Doutor%20Ulh%C3%B4a%20Cintra',

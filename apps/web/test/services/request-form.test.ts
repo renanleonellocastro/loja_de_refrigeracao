@@ -6,6 +6,8 @@ import { useAuthStore } from '~/stores/auth';
 import { MANAGER_USER, PROFILE, click, fill, mockApi, problem, session, submit } from '../support/api';
 import { serviceRequest, serviceType } from '../support/services';
 import { mockUploads, paged, pickFiles, settle, stubImages, text, wait } from '../support/staff';
+import { formDraftKey } from '~/utils/form-draft';
+import { availableDays } from '~/utils/service-requests';
 
 const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
 mockNuxtImport('navigateTo', () => navigateMock);
@@ -57,6 +59,7 @@ async function addWindow(): Promise<void> {
 }
 
 afterEach(async () => {
+  localStorage.clear();
   useAuthStore().clear();
   useToast().clear();
   await settle();
@@ -304,3 +307,51 @@ describe('visit request form for the store', () => {
     expect(api.called('GET /api/v1/me')).toHaveLength(0);
   });
 });
+
+describe('visit request draft', () => {
+  const tomorrow = availableDays()[0]!;
+  const DRAFT = {
+    serviceTypeId: '2',
+    productKind: 'Geladeira duplex',
+    brand: '',
+    model: '',
+    problem: 'Não gela embaixo desde ontem.',
+    windows: [
+      { day: tomorrow, period: 'MORNING' },
+      { day: '2020-01-01', period: 'MORNING' },
+    ],
+    addressMode: 'other',
+  };
+
+  it('brings back what the customer typed before the reload, without past days', async () => {
+    useAuthStore().apply(session());
+    localStorage.setItem(formDraftKey('agendar', 4), JSON.stringify(DRAFT));
+    mockApi().on('GET /api/v1/service-types', { body: TYPES }).on('GET /api/v1/me', { body: PROFILE });
+    await mountSuspended(RequestFormPage, { route: '/agendar', attachTo: document.body });
+    await settle();
+    expect(document.querySelector('[data-testid="draft-restored"]')!.textContent).toContain(
+      'Continuamos de onde você parou',
+    );
+    expect(document.querySelector<HTMLInputElement>('input[value="2"]')!.checked).toBe(true);
+    await next();
+    expect(document.querySelector<HTMLInputElement>('#' + labelFor('Aparelho'))!.value).toBe(
+      'Geladeira duplex',
+    );
+    await next();
+    expect(document.querySelectorAll('[aria-label="Datas escolhidas"] li')).toHaveLength(1);
+  });
+
+  it('keeps the service of the link the customer followed over the one in the draft', async () => {
+    useAuthStore().apply(session());
+    localStorage.setItem(formDraftKey('agendar', 4), JSON.stringify({ ...DRAFT, addressMode: 'x' }));
+    mockApi().on('GET /api/v1/service-types', { body: TYPES }).on('GET /api/v1/me', { body: PROFILE });
+    await mountSuspended(RequestFormPage, { route: '/agendar?servico=1', attachTo: document.body });
+    await settle();
+    expect(document.querySelector<HTMLInputElement>('input[value="1"]')!.checked).toBe(true);
+  });
+});
+
+function labelFor(label: string): string {
+  return [...document.querySelectorAll('label')].find((item) => item.textContent?.trim().startsWith(label))!
+    .htmlFor;
+}

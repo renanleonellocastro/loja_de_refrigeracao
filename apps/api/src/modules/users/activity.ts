@@ -1,6 +1,5 @@
-import { can, type Role } from '@rc/contracts';
+import { can, orderNumber, type Role } from '@rc/contracts';
 import type { AppContext } from '../../context.js';
-import { orderNumber } from '../orders/service.js';
 import { RECENT_ACTIVITY_LIMIT } from './schemas.js';
 import * as users from './service.js';
 

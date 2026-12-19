@@ -29,7 +29,7 @@ Em **Entrar**, toque em **Criar conta**. Informe nome, email, telefone e uma sen
 
 ### Pedir uma visita técnica
 
-Em **Agendar visita** (ou no botão da página inicial) são quatro passos: toque no serviço e o formulário já avança; diga qual é o aparelho e descreva o problema, com fotos se puder; marque as datas e períodos (manhã ou tarde) que ficam bons; confira tudo e envie. A visita vai para o endereço do seu cadastro, que aparece na revisão; para mandar o técnico a outro lugar, toque em **Trocar endereço**. A loja pode responder pela conversa da solicitação, aprova e marca o técnico; tudo aparece em **Agendamentos**, de onde também dá para cancelar até a véspera.
+Em **Agendar visita** (ou no botão da página inicial) são quatro passos: toque no serviço e o formulário já avança; diga qual é o aparelho e descreva o problema, com fotos se puder; marque as datas e períodos (manhã ou tarde) que ficam bons, entre os dias em que a loja abre pelo horário de **Configurações**; confira tudo e envie. O que você preencher fica guardado neste aparelho: se a página recarregar, o formulário volta de onde parou (só as fotos precisam ser escolhidas de novo) e o rascunho some quando você envia. O pedido de orçamento guarda o rascunho do mesmo jeito. A visita vai para o endereço do seu cadastro, que aparece na revisão; para mandar o técnico a outro lugar, toque em **Trocar endereço**. A loja pode responder pela conversa da solicitação, aprova e marca o técnico; tudo aparece em **Agendamentos**, de onde também dá para cancelar até a véspera.
 
 <img src="assets/manual/cliente-agendar.webp" alt="Formulário de agendamento no celular" width="300">
 
@@ -148,7 +148,7 @@ Em **Colaboradores** e **Gerentes**, cadastre as pessoas com CPF; elas recebem u
 
 ### Auditoria
 
-Em **Auditoria**, consulte quem fez cada ação administrativa (cadastros, edições, exclusões, mudanças de preço e estoque), quando e o que mudou.
+Em **Auditoria**, consulte quem fez cada ação administrativa (cadastros, edições, exclusões, mudanças de preço e estoque), quando e o que mudou. Os pedidos aparecem com o mesmo número que o cliente vê (RC-000001). Ao abrir um registro, cada dado alterado aparece com o nome e o valor de antes e de depois, como preço em reais e datas por extenso; o registro completo, como o sistema guarda, fica em **Ver detalhes técnicos**.
 
 ![Trilha de auditoria](assets/manual/admin-auditoria.webp)
 

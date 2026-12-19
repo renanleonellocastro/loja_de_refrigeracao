@@ -36,17 +36,29 @@ function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
 
 const MIN_REFRESH_DELAY_SECONDS = 5;
 const FIRST_SERVER_ERROR_STATUS = 500;
+const TOO_MANY_REQUESTS = 429;
+/** Waits before asking again after a 429 on refresh: one, two, then four seconds. */
+const RATE_LIMIT_BACKOFF_MS = [1000, 2000, 4000] as const;
 const MILLISECONDS_PER_SECOND = 1000;
 
 interface AuthState {
   user: Ref<SessionUser | null>;
   accessToken: Ref<string | null>;
-  /** The last session refresh got no answer (no signal or a server error), so the session is unknown, not over. */
+  /** The last session refresh got no usable answer (no signal, server error, 429), so the session is unknown. */
   unreachable: Ref<boolean>;
 }
 
 export interface RestoreOptions {
   onlyWithHint?: boolean;
+}
+
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+/** Answers that say nothing about the session: a server error or "too many requests, try later". */
+function isInconclusive(status: number): boolean {
+  return status >= FIRST_SERVER_ERROR_STATUS || status === TOO_MANY_REQUESTS;
 }
 
 function createAuthState(): AuthState {
@@ -147,7 +159,7 @@ class SessionKeeper {
 
   private async renew(): Promise<boolean> {
     try {
-      const { data, response } = await this.api.POST('/api/v1/auth/sessions/refresh');
+      const { data, response } = await this.postRefresh();
       return this.settleRenewal(data, response.status);
     } catch {
       // No connection: keep what we have; the next call tries again.
@@ -157,11 +169,25 @@ class SessionKeeper {
   }
 
   /**
-   * A renewed session starts again; a refused one ends here. A server error says nothing about the session,
-   * so it is kept, as without signal, instead of signing the person out.
+   * A 429 means the API is busy, not that the session ended (the refresh token was not used), so the request
+   * is retried with backoff; the last answer is the one that counts.
+   */
+  private async postRefresh() {
+    let result = await this.api.POST('/api/v1/auth/sessions/refresh');
+    for (const delay of RATE_LIMIT_BACKOFF_MS) {
+      if (result.response.status !== TOO_MANY_REQUESTS) return result;
+      await wait(delay);
+      result = await this.api.POST('/api/v1/auth/sessions/refresh');
+    }
+    return result;
+  }
+
+  /**
+   * A renewed session starts again; a refused one ends here. A server error or a 429 that outlasted the
+   * retries says nothing about the session, so it is kept, as without signal, instead of signing out.
    */
   private settleRenewal(session: Session | undefined, status: number): boolean {
-    this.state.unreachable.value = status >= FIRST_SERVER_ERROR_STATUS;
+    this.state.unreachable.value = isInconclusive(status);
     if (this.state.unreachable.value) return false;
     if (!session) {
       this.clear();

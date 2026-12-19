@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clock, Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-vue-next';
+import { Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-vue-next';
 import type { ConfirmOptions } from '~/composables/useConfirm';
 import type { ToastOptions } from '~/composables/useToast';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
@@ -182,36 +182,26 @@ onMounted(load);
     />
     <template v-else>
       <p class="text-sm text-text-muted" aria-live="polite">{{ summary }}</p>
-      <ul
-        class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
-        aria-label="Tipos de serviço"
-      >
-        <li
+      <BaseListGroup list-label="Tipos de serviço">
+        <BaseListRow
           v-for="type in types"
           :key="type.id"
-          class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-3"
+          :title="type.name"
+          :meta="`Duração estimada: ${durationLabel(type.estimatedMinutes)}`"
+          wrap
           :data-active="type.active"
         >
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="font-semibold text-text" :class="type.active ? '' : 'text-text-muted'">
-                {{ type.name }}
-              </p>
-              <span
-                v-if="!type.active"
-                class="rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-text-muted ring-1 ring-border-strong/20"
-                >Inativo</span
-              >
-            </div>
-            <p v-if="type.description" class="mt-1 line-clamp-2 text-sm text-text-muted">
+          <template #body>
+            <p v-if="type.description" class="line-clamp-2 text-sm text-text-muted">
               {{ type.description }}
             </p>
-            <p class="mt-1 flex items-center gap-1.5 text-sm text-text-muted">
-              <Clock class="size-4" aria-hidden="true" />
-              <span>Duração estimada: {{ durationLabel(type.estimatedMinutes) }}</span>
-            </p>
-          </div>
-          <div class="-ml-2 flex items-center sm:-mr-2 sm:ml-0">
+            <span
+              v-if="!type.active"
+              class="w-fit rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-semibold text-text-muted ring-1 ring-border-strong/20"
+              >Inativo</span
+            >
+          </template>
+          <template #trailing>
             <BaseIconButton :label="`Editar ${type.name}`" size="sm" @click="startEdit(type)">
               <Pencil class="size-5" aria-hidden="true" />
             </BaseIconButton>
@@ -232,9 +222,9 @@ onMounted(load);
             >
               <Trash2 class="size-5" aria-hidden="true" />
             </BaseIconButton>
-          </div>
-        </li>
-      </ul>
+          </template>
+        </BaseListRow>
+      </BaseListGroup>
     </template>
 
     <BaseDialog v-model:open="dialogOpen" :title="editing?.id ? `Editar ${editing.name}` : 'Novo serviço'">
