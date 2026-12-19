@@ -1,4 +1,5 @@
-<!-- Public site: blue storefront header, content and the store footer, with the floating WhatsApp button. -->
+<!-- Public site: blue storefront header, content and the store footer, with the floating WhatsApp button.
+     The button hydrates with the page: lazy hydration on idle made Firefox render a placeholder and break hydration. -->
 <script setup lang="ts">
 const store = useStoreInfo();
 </script>
@@ -11,6 +12,6 @@ const store = useStoreInfo();
       <slot />
     </main>
     <LazyLayoutSiteFooter hydrate-on-visible />
-    <LazyWhatsAppButton v-if="store.whatsapp" hydrate-on-idle :phone="store.whatsapp" />
+    <WhatsAppButton v-if="store.whatsapp" :phone="store.whatsapp" />
   </div>
 </template>
