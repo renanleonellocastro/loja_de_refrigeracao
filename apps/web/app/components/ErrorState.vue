@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { STORE_INFO } from '~/utils/store';
+import type { Actor } from '@rc/contracts';
 import type { Component } from 'vue';
 import { IllustrationLock, IllustrationThermometer } from '#components';
 
@@ -8,6 +9,9 @@ const props = withDefaults(
   { statusCode: undefined, headingLevel: 1 },
 );
 const emit = defineEmits<{ retry: [] }>();
+
+const TEAM: readonly Actor[] = ['EMPLOYEE', 'MANAGER', 'ADMIN'];
+const isTeam = (actor: Actor) => TEAM.includes(actor);
 
 interface ErrorCopy {
   eyebrow: string;
@@ -49,7 +53,17 @@ const COPY: Record<ErrorKind, ErrorCopy> = {
   },
 };
 
-const copy = computed(() => COPY[props.kind]);
+/** Staff who open a screen of another role read who can open it, not that the area is for the staff. */
+const STAFF_FORBIDDEN: ErrorCopy = {
+  ...COPY.forbidden,
+  title: 'Esta tela não faz parte do seu acesso',
+  text: 'Seu papel na equipe não abre esta área. Se precisar dela, fale com o super usuário da loja.',
+};
+
+const actor = useCurrentActor();
+const copy = computed(() =>
+  props.kind === 'forbidden' && isTeam(actor.value) ? STAFF_FORBIDDEN : COPY[props.kind],
+);
 const eyebrow = computed(() =>
   props.kind === 'server' && props.statusCode ? `Erro ${props.statusCode}` : copy.value.eyebrow,
 );

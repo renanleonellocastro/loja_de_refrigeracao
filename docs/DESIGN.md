@@ -110,7 +110,7 @@ Regras que valem para toda a interface:
 | Vazio | Explique por que está vazio e convide para a próxima ação. | "Nenhum pedido por aqui ainda. Que tal dar uma olhada nos produtos?" · "Nenhum agendamento. Quando você pedir uma visita, ela aparece aqui." |
 | Confirmação de exclusão | O título é a pergunta com o objeto; o texto diz a consequência; o botão repete o verbo. | Título "Excluir este produto?", texto "Ele some do catálogo na hora. Pedidos antigos continuam com o histórico.", botões "Cancelar" e "Excluir produto" |
 | Carregando | Diga o que está carregando; prefira esqueletos a telas em branco. | "Carregando pedidos…" · "Preparando as fotos…" · "Enviando fotos 64%" |
-| Sem permissão | Sem tom de acusação, aponte quem pode ajudar. | "Esta porta é só para a equipe. Se acha que deveria ter acesso, fale com o gerente da loja." |
+| Sem permissão | Sem tom de acusação, aponte quem pode ajudar; para quem já é da equipe, diga que a tela não faz parte do papel dela. | Visitante ou cliente: "Esta porta é só para a equipe. Se acha que deveria ter acesso, fale com o gerente da loja." Equipe: "Esta tela não faz parte do seu acesso. Se precisar dela, fale com o super usuário da loja." |
 | Sem conexão | Diga o que verificar e que dá para tentar de novo. | "Parece que a internet caiu. Confira a rede sem fio ou os dados móveis." |
 | Página não encontrada | Leve, com caminho de volta. | "Procuramos em todas as prateleiras e não achamos esta página." |
 

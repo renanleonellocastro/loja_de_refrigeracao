@@ -144,3 +144,13 @@ export function mediaSrcset(base: string, srcset: string): string {
 export function countLabel(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
+
+/** Why deleting a category asks where its products go: "Ela tem 1 produto. Escolha para onde ele vai…". */
+export function categoryMoveNotice(productCount: number): string {
+  const owned =
+    productCount > 0
+      ? `Ela tem ${countLabel(productCount, 'produto', 'produtos')}`
+      : 'Ela tem produtos arquivados';
+  const destination = productCount === 1 ? 'para onde ele vai' : 'para onde eles vão';
+  return `${owned}. Escolha ${destination} antes de excluir.`;
+}

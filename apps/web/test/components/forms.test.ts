@@ -67,6 +67,19 @@ describe('BaseTextField', () => {
     expect(wrapper.props('modelValue')).toBe('ana@castro.com');
   });
 
+  it('hands number fields back as text so the model type holds', async () => {
+    const wrapper = await mountSuspended(BaseTextField, {
+      props: {
+        label: 'Estoque mínimo',
+        modelValue: '0',
+        type: 'number',
+        'onUpdate:modelValue': (value: string) => wrapper.setProps({ modelValue: value }),
+      },
+    });
+    await wrapper.get('input').setValue('7');
+    expect(wrapper.props('modelValue')).toBe('7');
+  });
+
   it('shows error state, prefix and suffix from props and slots', async () => {
     const wrapper = await mountSuspended(BaseTextField, {
       props: { label: 'Peso', prefix: '≈', suffix: 'kg', error: 'Obrigatório', disabled: true },

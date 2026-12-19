@@ -2,7 +2,7 @@
 import type { Component } from 'vue';
 import { ArrowDown, ArrowUp, FolderPlus, MoreVertical, Pencil, Trash2 } from 'lucide-vue-next';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
-import { countLabel } from '~/utils/catalog';
+import { categoryMoveNotice, countLabel } from '~/utils/catalog';
 import { moveItem } from '~/utils/products';
 
 /**
@@ -53,12 +53,7 @@ const removeOpen = computed({
     removing.value = null;
   },
 });
-const removeDescription = computed(() => {
-  const count = removing.value?.productCount ?? 0;
-  const owned =
-    count > 0 ? `Ela tem ${countLabel(count, 'produto', 'produtos')}` : 'Ela tem produtos arquivados';
-  return `${owned}. Escolha para onde eles vão antes de excluir.`;
-});
+const removeDescription = computed(() => categoryMoveNotice(removing.value?.productCount ?? 0));
 const moveOptions = computed<SelectOption[]>(() =>
   categories.value
     .filter((category) => category.id !== removing.value?.id)

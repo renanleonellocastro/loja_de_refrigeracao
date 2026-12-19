@@ -118,7 +118,7 @@ describe('visit request form for customers', () => {
     expect(page.find('[data-testid="visit-address"]').text()).toContain('Rua Doutor Ulhôa Cintra, 91');
     expect(text()).toContain('Conserto de geladeira');
     expect(text()).toContain('Geladeira duplex · Brastemp');
-    expect(text()).toContain('1 de 6');
+    expect(text()).toContain('Fotos1 foto');
     submit('Enviar solicitação');
     await settle();
     await wait(5);

@@ -152,9 +152,9 @@ export interface CalendarEvent {
   title: string;
   start: string;
   end: string;
-  backgroundColor: string;
-  borderColor: string;
-  textColor: string;
+  /** FullCalendar 7 paints the event with color and its text with contrastColor (backgroundColor is gone). */
+  color: string;
+  contrastColor: string;
   editable: boolean;
 }
 
@@ -183,9 +183,8 @@ export function toCalendarEvent(appointment: Appointment, withTechnician: boolea
     title: withTechnician ? `${eventTechnician(appointment)} · ${subject}` : subject,
     start: toStoreWall(appointment.startsAt),
     end: toStoreWall(appointment.endsAt),
-    backgroundColor: color,
-    borderColor: color,
-    textColor: '#FFFFFF',
+    color,
+    contrastColor: '#FFFFFF',
     editable: isMovable(appointment),
   };
 }

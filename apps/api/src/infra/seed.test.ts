@@ -41,6 +41,9 @@ describe('development seed', () => {
       expect(await seedDevelopment(database.db, storage)).toBe(false);
       expect(await total(storeSettings)).toBe(1);
       expect(await total(users)).toBe(SAMPLE_USERS.length);
+      // Staff find the sample accounts by name, email or phone like any account created in the app.
+      const [customer] = await database.db.select().from(users).where(eq(users.email, 'cliente@castro.dev'));
+      expect(customer!.searchText).toBe('ana cliente cliente@castro.dev 19999990004');
       expect(await total(categories)).toBe(CATEGORIES.length);
       expect(await total(serviceTypes)).toBe(SERVICE_TYPES.length);
       expect(await total(products)).toBe(SAMPLE_PRODUCTS.length);

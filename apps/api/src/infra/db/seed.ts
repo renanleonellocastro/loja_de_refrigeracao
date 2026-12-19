@@ -5,6 +5,7 @@ import type { Role } from '@rc/contracts';
 import { hashPassword } from '../../modules/auth/passwords.js';
 import { productSearchText } from '../../modules/catalog/service.js';
 import { storeImageNow, type StoredImage } from '../../modules/media/service.js';
+import { userSearchText } from '../../modules/users/repository.js';
 import { slugify } from '../../shared/text.js';
 import type { Storage } from '../storage/storage.js';
 import type { Database, Transaction } from './client.js';
@@ -367,10 +368,19 @@ async function seedProducts(db: Database, storage: Storage | undefined): Promise
   return true;
 }
 
+/** Sample accounts ready to sign in and to find in the staff searches. */
+function sampleUserRows(passwordHash: string) {
+  const emailVerifiedAt = new Date();
+  return SAMPLE_USERS.map((user) => ({
+    ...user,
+    passwordHash,
+    emailVerifiedAt,
+    searchText: userSearchText(user),
+  }));
+}
+
 async function insertBaseData(tx: Transaction, passwordHash: string): Promise<void> {
-  await tx
-    .insert(users)
-    .values(SAMPLE_USERS.map((user) => ({ ...user, passwordHash, emailVerifiedAt: new Date() })));
+  await tx.insert(users).values(sampleUserRows(passwordHash));
   await tx.insert(categories).values(CATEGORIES.map((name, position) => ({ name, position })));
   await tx.insert(serviceTypes).values(SERVICE_TYPES.map((type, position) => ({ ...type, position })));
 }

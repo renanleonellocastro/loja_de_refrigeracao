@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PackagePlus } from 'lucide-vue-next';
-import { CONDITION_LABELS } from '~/utils/catalog';
+import { CONDITION_LABELS, countLabel } from '~/utils/catalog';
 import { formatMoney } from '~/utils/masks';
 
 /** UCs Listar e Buscar Produtos da equipe (RF-12): search, filters, archived products and low stock. */
@@ -122,7 +122,7 @@ function clearSheetFilters(): void {
     </BaseFilterBar>
 
     <p class="sr-only" role="status">
-      {{ loading ? 'Carregando produtos…' : `${total} produtos encontrados` }}
+      {{ loading ? 'Carregando produtos…' : countLabel(total, 'produto encontrado', 'produtos encontrados') }}
     </p>
 
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />
