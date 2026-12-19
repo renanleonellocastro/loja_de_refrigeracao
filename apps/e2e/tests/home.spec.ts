@@ -44,9 +44,10 @@ test.describe('RF-37 páginas institucionais', { tag: '@RF-37' }, () => {
     await expect(page.getByText('três irmãos Castro')).toBeVisible();
     const founders = page.getByRole('img', { name: /Eduardo, Carlos e Marcos Castro/ });
     await founders.scrollIntoViewIfNeeded();
-    // The optimized photo really loads (AVIF or WebP from the image service), not only the tag.
+    // The optimized photo really loads (AVIF or WebP from the image service), not only the tag. The first
+    // request encodes the AVIF on the fly, which can take several seconds on a busy CI runner.
     await expect
-      .poll(() => founders.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .poll(() => founders.evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 30_000 })
       .toBeGreaterThan(0);
     await expect(page.getByText('os três irmãos que fundaram a loja em 1980')).toBeVisible();
     expect(await hasHorizontalScroll(page)).toBe(false);
