@@ -112,6 +112,6 @@ test.describe('RF-24 tipos de reparo e manutenção', { tag: '@RF-24' }, () => {
     await signIn(page, 'gerente@castro.dev', /\/painel/);
     await expect(page.getByRole('link', { name: 'Tipos de serviço' })).toHaveCount(0);
     await open(page, '/tipos-de-servico');
-    await expect(page.getByText('Esta porta é só para a equipe')).toBeVisible();
+    await expect(page.getByText('Esta tela não faz parte do seu acesso')).toBeVisible();
   });
 });
