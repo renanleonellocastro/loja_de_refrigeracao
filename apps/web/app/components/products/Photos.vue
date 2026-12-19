@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, GripVertical, Star, Trash2, Upload } from 'l
 import type { ConfirmOptions } from '~/composables/useConfirm';
 import { holdWhile, runOrToast } from '~/composables/useScreenAction';
 import { usePhotoUpload } from '~/composables/usePhotoUpload';
+import { countLabel } from '~/utils/catalog';
 import { MAX_PHOTOS_PER_UPLOAD, MAX_PRODUCT_PHOTOS, moveItem } from '~/utils/products';
 
 /**
@@ -186,7 +187,7 @@ async function remove(image: ProductImageItem, index: number): Promise<void> {
           prompt="Adicione fotos do produto."
           :max="uploadMax"
           type="image/webp"
-          :hint="`JPEG, PNG ou WebP. Cabem mais ${remaining}.`"
+          :hint="`JPEG, PNG ou WebP, até ${uploadMax} por envio. O produto ainda tem lugar para ${countLabel(remaining, 'foto', 'fotos')}.`"
         />
         <BaseProgressBar v-if="progress !== null" label="Enviando fotos" :value="progress" show-value />
         <div class="flex justify-end">

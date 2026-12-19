@@ -29,7 +29,8 @@ withDefaults(
   },
 );
 
-const model = defineModel<string>({ default: '' });
+// Native number inputs hand v-model a number; the field always speaks text so its modelValue type holds.
+const model = defineModel<string>({ default: '', set: (value: string | number) => String(value) });
 const input = useTemplateRef<HTMLInputElement>('input');
 
 defineExpose({ focus: () => input.value?.focus() });

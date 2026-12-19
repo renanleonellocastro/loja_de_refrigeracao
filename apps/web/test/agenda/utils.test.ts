@@ -60,7 +60,11 @@ describe('agenda time helpers', () => {
       id: '9',
       title: 'Tiago · Conserto de geladeira: Carla Cliente',
       editable: true,
+      // FullCalendar 7 paints events only through color and contrastColor.
+      color: technicianColor(appointment().employee.id),
+      contrastColor: '#FFFFFF',
     });
+    expect(event).not.toHaveProperty('backgroundColor');
     expect(event.start).toBe('2026-10-07T08:00:00');
     expect(toCalendarEvent(appointment(), false).title).toBe('Conserto de geladeira: Carla Cliente');
     const orphan = appointment({ needsReassignment: true, employee: { id: 3, name: 'Conta removida' } });

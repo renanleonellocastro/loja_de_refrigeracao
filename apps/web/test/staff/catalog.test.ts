@@ -642,7 +642,7 @@ describe('product edit page', () => {
     const page = await mountAt('/produtos/gerenciar/14?aba=fotos');
     await settle();
     expect(text()).toContain('Nenhuma foto ainda');
-    expect(text()).toContain('Cabem mais 20');
+    expect(text()).toContain('até 10 por envio. O produto ainda tem lugar para 20 fotos.');
     page.unmount();
     const full = await mountAt('/produtos/gerenciar/14?aba=fotos');
     await settle();

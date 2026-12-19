@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
 import { MAX_QUOTE_PHOTOS, QUOTE_REQUEST_STEPS, type Quote } from '~/utils/quotes';
+import { countLabel } from '~/utils/catalog';
 import { stepsFor } from '~/utils/service-requests';
 import { usePhotoUpload } from '~/composables/usePhotoUpload';
 
@@ -143,7 +144,7 @@ const review = computed<DescriptionItem[]>(() => [
   { term: 'Descrição', detail: form.values.description },
   {
     term: 'Fotos',
-    detail: photos.value.length ? `${photos.value.length} de ${MAX_QUOTE_PHOTOS}` : 'Nenhuma',
+    detail: photos.value.length ? countLabel(photos.value.length, 'foto', 'fotos') : 'Nenhuma',
   },
 ]);
 

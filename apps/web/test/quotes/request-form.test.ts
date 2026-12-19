@@ -85,7 +85,7 @@ describe('quote request form for customers', () => {
 
     expect(stepTitle()).toBe('Confira e peça');
     expect(text()).toContain('Instalação de ar condicionado');
-    expect(text()).toContain('1 de 6');
+    expect(text()).toContain('Fotos1 foto');
     expect(text()).not.toContain('Cliente');
     await send();
     await wait(5);
@@ -128,7 +128,7 @@ describe('quote request form for customers', () => {
     pickFiles(['a.jpg']);
     await settle();
     await next();
-    expect(text()).toContain('1 de 6');
+    expect(text()).toContain('Fotos1 foto');
     await send();
     expect(text()).toContain('Não conseguimos falar com a loja agora');
     await send();

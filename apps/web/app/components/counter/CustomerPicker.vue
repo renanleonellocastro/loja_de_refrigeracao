@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
 import { Search, UserPlus, UserRound } from 'lucide-vue-next';
+import { countLabel } from '~/utils/catalog';
 import { formatPhone } from '~/utils/masks';
 
 /**
@@ -69,7 +70,7 @@ function pick(user: { id: number; name: string; email: string; phone: string | n
         <template #prefix><Search class="size-5" aria-hidden="true" /></template>
       </BaseTextField>
       <p class="sr-only" role="status">
-        {{ searched ? `${results.length} clientes encontrados` : '' }}
+        {{ searched ? countLabel(results.length, 'cliente encontrado', 'clientes encontrados') : '' }}
       </p>
       <p v-if="failed" class="text-sm font-medium text-danger">
         Não conseguimos buscar agora. Confira sua conexão e digite de novo.

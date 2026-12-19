@@ -9,7 +9,7 @@ import WhatsAppButton from '~/components/WhatsAppButton.vue';
 import IllustrationEmptyBox from '~/components/illustration/EmptyBox.vue';
 import IllustrationLock from '~/components/illustration/Lock.vue';
 import IllustrationThermometer from '~/components/illustration/Thermometer.vue';
-import { useCurrentActor } from '~/composables/useCurrentActor';
+import { useActorPreview, useCurrentActor } from '~/composables/useCurrentActor';
 import { useOnline } from '~/composables/useOnline';
 import { useCartStore } from '~/stores/cart';
 import { defineComponent, h } from 'vue';
@@ -110,6 +110,17 @@ describe('ErrorState', () => {
       const image = wrapper.find('img');
       expect(image.exists()).toBe(kind === 'not-found' || kind === 'offline');
     }
+  });
+
+  it('tells staff who opens a screen of another role who can open it', async () => {
+    const guest = await mountSuspended(ErrorState, { props: { kind: 'forbidden' } });
+    expect(guest.text()).toContain('Esta porta é só para a equipe');
+    useActorPreview().value = 'MANAGER';
+    const manager = await mountSuspended(ErrorState, { props: { kind: 'forbidden' } });
+    useActorPreview().value = null;
+    expect(manager.text()).toContain('Esta tela não faz parte do seu acesso');
+    expect(manager.text()).toContain('fale com o super usuário da loja');
+    expect(manager.text()).not.toContain('só para a equipe');
   });
 
   it('shows the status code of server errors and emits retry', async () => {

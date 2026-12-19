@@ -163,13 +163,30 @@ function insertRequestRow(creation: Creation, serviceTypeId: number, address: Ad
   });
 }
 
+/** The appliance beside the service, or null when it only repeats the service (visits of an accepted quote). */
+function distinctAppliance(serviceName: string, productKind: string): string | null {
+  return productKind.trim().toLowerCase() === serviceName.trim().toLowerCase() ? null : productKind;
+}
+
+/** "Recebemos o pedido de conserto de lavadora para Lavadora Brastemp." */
+function customerReceipt(serviceName: string, productKind: string): string {
+  const appliance = distinctAppliance(serviceName, productKind);
+  return `Recebemos o pedido de ${serviceName.toLowerCase()}${appliance ? ` para ${appliance}` : ''}.`;
+}
+
+/** "Ana pediu conserto de lavadora (Lavadora Brastemp)." */
+function managementSummary(customerName: string, serviceName: string, productKind: string): string {
+  const appliance = distinctAppliance(serviceName, productKind);
+  return `${customerName} pediu ${serviceName.toLowerCase()}${appliance ? ` (${appliance})` : ''}.`;
+}
+
 function confirmToCustomer(creation: Creation, { request, customer, serviceType }: CreatedRequest) {
   return notifications.notifyUser(creation.ctx, creation.tx, customer, {
     type: 'serviceRequest',
     subject: `Recebemos sua solicitação nº ${request.id}`,
     heading: 'Solicitação recebida',
     paragraphs: [
-      `Recebemos o pedido de ${serviceType.name.toLowerCase()} para ${creation.input.productKind}.`,
+      customerReceipt(serviceType.name, creation.input.productKind),
       'A gente responde em até 1 dia útil para confirmar a data da visita.',
     ],
     path: customerRequestPath(request.id),
@@ -182,10 +199,7 @@ function announceToManagement(creation: Creation, { request, customer, serviceTy
   return notifyManagement(creation.ctx, creation.tx, creation.actor.userId, {
     subject: `Nova solicitação nº ${request.id}: ${serviceType.name}`,
     heading: 'Nova solicitação de serviço',
-    paragraphs: [
-      `${customer.name} pediu ${serviceType.name.toLowerCase()} (${input.productKind}).`,
-      input.problem,
-    ],
+    paragraphs: [managementSummary(customer.name, serviceType.name, input.productKind), input.problem],
     requestId: request.id,
   });
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeFilterCount,
+  categoryMoveNotice,
   countLabel,
   facetParams,
   filtersFromQuery,
@@ -111,6 +112,11 @@ describe('catalog filters in the address', () => {
     expect(mediaSrcset('http://api', '/a.webp')).toBe('http://api/a.webp');
     expect(countLabel(1, 'item', 'itens')).toBe('1 item');
     expect(countLabel(2, 'item', 'itens')).toBe('2 itens');
+    expect(categoryMoveNotice(1)).toBe('Ela tem 1 produto. Escolha para onde ele vai antes de excluir.');
+    expect(categoryMoveNotice(3)).toBe('Ela tem 3 produtos. Escolha para onde eles vão antes de excluir.');
+    expect(categoryMoveNotice(0)).toBe(
+      'Ela tem produtos arquivados. Escolha para onde eles vão antes de excluir.',
+    );
   });
 });
 

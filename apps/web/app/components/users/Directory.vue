@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
 import { UserPlus } from 'lucide-vue-next';
+import { countLabel } from '~/utils/catalog';
 import { formatCpf, formatDate, formatPhone } from '~/utils/masks';
 
 /**
@@ -71,7 +72,9 @@ const optional = (value: string | null, format: (text: string) => string) => (va
     </BaseFilterBar>
 
     <p class="sr-only" role="status">
-      {{ loading ? `Carregando ${config.title.toLowerCase()}…` : `${total} encontrados` }}
+      {{
+        loading ? `Carregando ${config.title.toLowerCase()}…` : countLabel(total, 'encontrado', 'encontrados')
+      }}
     </p>
 
     <ErrorState v-if="failed" kind="server" :heading-level="2" @retry="load" />

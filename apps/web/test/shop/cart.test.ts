@@ -184,7 +184,9 @@ describe('cart plugin', () => {
     const api = mockApi()
       .on(MERGE, new TypeError('offline'), new TypeError('offline'), { body: cart([{ quantity: 3 }]) })
       .on(CART, { body: cart([{ quantity: 3 }]) });
-    hooks['app:mounted']!();
+    hooks['app:suspense:resolve']!();
+    // Later navigations resolve Suspense again; the session is followed only once.
+    hooks['app:suspense:resolve']!();
     const store = useCartStore();
     expect(store.count).toBe(2);
     expect(store.loaded).toBe(true);

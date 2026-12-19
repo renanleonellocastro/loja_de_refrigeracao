@@ -15,6 +15,7 @@ import {
   type VisitWindow,
 } from '~/utils/service-requests';
 import { usePhotoUpload } from '~/composables/usePhotoUpload';
+import { countLabel } from '~/utils/catalog';
 
 /**
  * UC Solicitar Agendamento de Reparo/Manutenção (RF-31): a wizard of four steps (service, appliance and problem,
@@ -214,7 +215,7 @@ function applianceDetail(values: Values): string {
 }
 
 function photosDetail(count: number): string {
-  return count ? `${count} de ${MAX_REQUEST_PHOTOS}` : 'Nenhuma';
+  return count ? countLabel(count, 'foto', 'fotos') : 'Nenhuma';
 }
 
 function customerItems(): DescriptionItem[] {

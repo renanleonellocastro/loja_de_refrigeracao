@@ -423,6 +423,14 @@ describe('quote routes', () => {
       expect(t.lastEmailTo(owner.user.email)?.subject).toBe(
         `Recebemos sua solicitação nº ${serviceRequestId}`,
       );
+      // With no appliance given, the visit carries the service name, which the messages do not repeat.
+      const receipt = t.lastEmailTo(owner.user.email)!.text;
+      expect(receipt).toContain(`Recebemos o pedido de ${type!.name.toLowerCase()}.`);
+      expect(receipt).not.toContain(` para ${type!.name}`);
+      const announcement = t.mailer.sent.find((m) =>
+        m.subject.startsWith(`Nova solicitação nº ${serviceRequestId}`),
+      );
+      expect(announcement?.text).toContain(`pediu ${type!.name.toLowerCase()}.`);
 
       const again = await post(`/${id}/acceptance`, owner.headers, { windows: WINDOWS });
       expect(again.json()).toMatchObject({ status: 409, title: 'Ação indisponível' });

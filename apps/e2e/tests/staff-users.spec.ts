@@ -88,6 +88,6 @@ test.describe('RF-04, RF-05, RF-08 e RF-41 cadastros da equipe', REQUIREMENTS, (
     await expect(page.getByLabel('Buscar clientes')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Gerentes' })).toHaveCount(0);
     await open(page, '/gerentes');
-    await expect(page.getByText('Esta porta é só para a equipe')).toBeVisible();
+    await expect(page.getByText('Esta tela não faz parte do seu acesso')).toBeVisible();
   });
 });
