@@ -101,6 +101,8 @@ describe('dashboard', () => {
     await visit(bruno.id, '2026-10-02T13:00:00.000Z');
     await visit(ana.id, '2026-10-09T13:00:00.000Z');
     await visit(bruno.id, '2026-10-06T13:00:00.000Z');
+    // Earlier than the next visit, but its report already waits for approval: it is not still to be done.
+    await visit(ana.id, '2026-10-06T11:00:00.000Z', 'AWAITING_COMPLETION_APPROVAL');
 
     const approved = async (day: number, approvedAt: string, amountCents: number) => {
       const row = await visit(ana.id, `2026-09-${day}T13:00:00.000Z`, 'COMPLETED');
@@ -163,7 +165,33 @@ describe('dashboard', () => {
     });
   });
 
-  it('has no next visit when nothing is scheduled after today', async () => {
+  it('has no next visit when nothing is scheduled in the 30 days after today', async () => {
+    const customer = await t.createUser('CLIENT');
+    const technician = await t.createUser('EMPLOYEE');
+    const [type] = await t.db
+      .insert(serviceTypes)
+      .values({ name: 'Instalação de ar', estimatedMinutes: 60 })
+      .returning();
+    const [request] = await t.db
+      .insert(serviceRequests)
+      .values({
+        customerId: customer.id,
+        serviceTypeId: type!.id,
+        productKind: 'Split',
+        problem: 'Instalar.',
+        address: ADDRESS,
+        status: 'SCHEDULED',
+        createdById: customer.id,
+      })
+      .returning();
+    // Today ends at 2026-10-06 03:00 UTC, so the window closes at 2026-11-05 03:00 UTC.
+    await t.db.insert(appointments).values({
+      serviceRequestId: request!.id,
+      employeeId: technician.id,
+      startsAt: at('2026-11-05T12:00:00.000Z'),
+      endsAt: at('2026-11-05T13:00:00.000Z'),
+      createdById: customer.id,
+    });
     const { headers } = await t.as('MANAGER');
     const response = await t.app.inject({ method: 'GET', url: '/api/v1/dashboard', headers });
     expect(response.json().management.nextVisit).toBeNull();

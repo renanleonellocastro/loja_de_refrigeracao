@@ -27,6 +27,12 @@ export async function listAgenda(ctx: AppContext, viewer: AccessClaims, query: A
   return rows.map((row) => toAppointmentView(row));
 }
 
+/** The first visit still to be done that starts in the range, for management only, or null when there is none. */
+export async function firstScheduledVisit(ctx: AppContext, query: AgendaQuery) {
+  const row = await repo.findFirstScheduledInRange(ctx.db, query.from, query.to);
+  return row ? toAppointmentView(row) : null;
+}
+
 /** Unfinished visits of removed technicians, oldest first, so management passes them to someone else. */
 export async function listAwaitingReassignment(ctx: AppContext) {
   const rows = await repo.listAwaitingReassignment(ctx.db);
