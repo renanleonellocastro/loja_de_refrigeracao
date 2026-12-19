@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { can } from '@rc/contracts';
 import type { CalendarView } from '~/components/agenda/Calendar.vue';
-import {
-  dayRange,
-  etagOf,
-  nextVisit,
-  storeDay,
-  technicianColor,
-  toCalendarEvent,
-  upcomingRange,
-  type Person,
-} from '~/utils/agenda';
+import { dayRange, etagOf, nextVisit, storeDay, toCalendarEvent, upcomingRange } from '~/utils/agenda';
 
 /**
  * UC Consultar Agenda (RF-35): month, week, day and list on desktop, week on tablets and a day list with swipe
@@ -44,7 +35,7 @@ const loading = ref(true);
 const failed = ref(false);
 const range = ref<Period | null>(null);
 const day = ref(storeDay());
-const technicians = ref<Person[]>([]);
+const { technicians, colorOf } = useTechnicianColors();
 const technician = ref(typeof route.query.tecnico === 'string' ? route.query.tecnico : ALL);
 /** Phones: the next visit after an empty day. */
 const upcoming = ref<Appointment | null>(null);
@@ -55,7 +46,9 @@ const technicianOptions = computed(() => [
   { value: ALL, label: 'Todos os técnicos' },
   ...technicians.value.map((person) => ({ value: String(person.id), label: person.name })),
 ]);
-const events = computed(() => appointments.value.map((item) => toCalendarEvent(item, manage.value)));
+const events = computed(() =>
+  appointments.value.map((item) => toCalendarEvent(item, manage.value, colorOf.value)),
+);
 
 function employeeFilter(): number | undefined {
   return manage.value && technician.value !== ALL ? Number(technician.value) : undefined;
@@ -87,19 +80,6 @@ async function load(): Promise<void> {
   if (result) appointments.value = result;
   else failed.value = true;
   if (isPhone.value && result?.length === 0) await loadUpcoming(id);
-}
-
-async function loadTechnicians(): Promise<void> {
-  if (!manage.value) return;
-  try {
-    const result = await unwrap(
-      api.GET('/api/v1/employees/availability', { params: { query: dayRange(day.value) } }),
-    );
-    technicians.value = result.map((item) => item.employee);
-  } catch {
-    // Without the list the filter only offers every technician; the agenda itself still loads.
-    technicians.value = [];
-  }
 }
 
 function onRange(next: Period): void {
@@ -190,7 +170,6 @@ function scheduled(appointment: Appointment): void {
 }
 
 onMounted(() => {
-  void loadTechnicians();
   if (schedulingId.value) void loadPending(schedulingId.value);
   if (isPhone.value) void load();
 });
@@ -218,7 +197,7 @@ onMounted(() => {
     >
       <li v-for="person in technicians" :key="person.id" class="flex items-center gap-2 text-text">
         <span
-          v-dynamic-style="{ 'background-color': technicianColor(person.id) }"
+          v-dynamic-style="{ 'background-color': colorOf(person.id) }"
           class="size-3 rounded-full"
           aria-hidden="true"
         />
@@ -250,6 +229,7 @@ onMounted(() => {
       :appointments="appointments"
       :loading="loading"
       :show-technician="manage"
+      :color-of="colorOf"
       :next="upcoming"
       @change="onDay"
     />

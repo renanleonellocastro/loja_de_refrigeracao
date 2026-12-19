@@ -11,6 +11,7 @@ import {
   formatWindow,
   MAX_REQUEST_PHOTOS,
   stepsFor,
+  stillAvailableWindows,
   VISIT_REQUEST_STEPS,
   type VisitWindow,
 } from '~/utils/service-requests';
@@ -93,6 +94,15 @@ const steps = useFormSteps(stepsFor(VISIT_REQUEST_STEPS, staff.value), {
   always: true,
 });
 const step = computed(() => steps.steps[steps.current.value]!.key);
+const draft = useFormDraft('agendar', form, { enabled: () => !staff.value, sanitize: freshDraft });
+
+/** A restored draft keeps only days still on offer, and the service of the link the person followed. */
+function freshDraft(values: Values): Values {
+  const linked = typeof route.query.servico === 'string' ? route.query.servico : '';
+  const addressMode = values.addressMode === 'other' ? 'other' : 'profile';
+  const windows = stillAvailableWindows(values.windows);
+  return { ...values, serviceTypeId: linked || values.serviceTypeId, addressMode, windows };
+}
 
 watch(customer, (picked) => (form.values.customerId = picked?.id ?? 0));
 
@@ -188,6 +198,7 @@ async function createRequest(values: Values): Promise<void> {
 /** A refused field brings the person back to its step; photos follow a request the API created. */
 async function send(): Promise<void> {
   if (!(await form.submit(createRequest))) return steps.revealFirstError();
+  draft.clear();
   if (photos.value.length > 0) await uploadPhotos(created.value!.id);
 }
 
@@ -256,6 +267,9 @@ onMounted(() => Promise.all([loadTypes(), loadProfile()]));
 
     <form v-else class="flex flex-col gap-6" novalidate @submit.prevent="onSubmit">
       <FormStepNav :steps="steps" :title="STEP_TITLES[step]" :heading-level="2" />
+      <BaseAlert v-if="draft.restored.value" data-testid="draft-restored">
+        Continuamos de onde você parou. Se tinha escolhido fotos, escolha de novo.
+      </BaseAlert>
 
       <div v-if="step === 'cliente'" class="flex flex-col gap-2">
         <CounterCustomerPicker v-model="customer" />

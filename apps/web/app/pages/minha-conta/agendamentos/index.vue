@@ -63,6 +63,7 @@ onMounted(load);
           :key="request.id"
           :title="request.serviceType"
           :meta="requestMeta(request)"
+          wrap
           :to="`/minha-conta/agendamentos/${request.id}`"
         >
           <template #trailing>

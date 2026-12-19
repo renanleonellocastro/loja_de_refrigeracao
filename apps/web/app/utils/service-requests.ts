@@ -108,6 +108,32 @@ export function availableDays(now: Date = new Date()): string[] {
   });
 }
 
+function isVisitWindow(value: unknown, days: readonly string[]): value is VisitWindow {
+  const window = value as Partial<VisitWindow> | null;
+  return days.includes(String(window?.day)) && String(window?.period) in PERIOD_LABELS;
+}
+
+/** The windows of a restored draft that can still be asked for: well formed and not in the past. */
+export function stillAvailableWindows(windows: readonly unknown[], now: Date = new Date()): VisitWindow[] {
+  const days = availableDays(now);
+  return windows.filter((window) => isVisitWindow(window, days));
+}
+
+/** Weekly hours keyed by weekday, 0 being Sunday, as the store settings keep them (null is a closed day). */
+export type WeeklyHours = Record<string, { opens: string; closes: string } | null>;
+
+function weekdayOf(day: string): string {
+  return String(new Date(`${day}T12:00:00Z`).getUTCDay());
+}
+
+/**
+ * The days of availableDays the store opens, by the weekly hours of Configurações. The system keeps no list of
+ * holidays, so none are left out; the store confirms the visit day anyway.
+ */
+export function openDays(hours: WeeklyHours, now: Date = new Date()): string[] {
+  return availableDays(now).filter((day) => Boolean(hours[weekdayOf(day)]));
+}
+
 const dayFormatter = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
   day: '2-digit',

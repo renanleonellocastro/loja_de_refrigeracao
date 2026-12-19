@@ -10,7 +10,6 @@ import {
   isMovable,
   mapsUrl,
   storeDay,
-  technicianColor,
   technicianName,
 } from '~/utils/agenda';
 import type { ConfirmOptions } from '~/composables/useConfirm';
@@ -36,6 +35,7 @@ const route = useRoute();
 const toast = useToast();
 const actor = useCurrentActor();
 const { confirm } = useConfirm();
+const { colorOf } = useTechnicianColors();
 
 const appointment = ref<Appointment | null>(null);
 const etag = ref('');
@@ -172,7 +172,7 @@ onMounted(load);
           <p class="flex items-center gap-2 text-sm text-text-muted">
             <span class="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
               <span
-                v-dynamic-style="{ 'background-color': technicianColor(appointment.employee.id) }"
+                v-dynamic-style="{ 'background-color': colorOf(appointment.employee.id) }"
                 class="size-3 rounded-full"
               />
             </span>

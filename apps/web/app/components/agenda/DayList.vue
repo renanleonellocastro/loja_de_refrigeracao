@@ -5,8 +5,8 @@ import {
   formatLongDay,
   formatTimeRange,
   storeDay,
-  technicianColor,
   technicianName,
+  type TechnicianColors,
 } from '~/utils/agenda';
 
 /** Phone agenda: the visits of one day in order; swipe sideways or use the arrows to change the day. */
@@ -15,6 +15,8 @@ const props = defineProps<{
   appointments: Appointment[];
   loading: boolean;
   showTechnician: boolean;
+  /** Color of each technician of the team (useTechnicianColors). */
+  colorOf: TechnicianColors;
   /** The next visit after an empty day, so the empty screen still says what comes next. */
   next?: Appointment | null;
 }>();
@@ -99,7 +101,7 @@ function touchEnd(event: TouchEvent): void {
           class="flex min-h-16 items-stretch gap-3 overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:bg-surface-sunken"
         >
           <span
-            v-dynamic-style="{ 'background-color': technicianColor(item.employee.id) }"
+            v-dynamic-style="{ 'background-color': colorOf(item.employee.id) }"
             class="w-1.5 shrink-0"
             aria-hidden="true"
           />

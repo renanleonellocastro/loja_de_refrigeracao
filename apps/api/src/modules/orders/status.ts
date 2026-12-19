@@ -31,11 +31,3 @@ export function nextOrderStatus(
 ): OrderStatus | null {
   return ORDER_TRANSITIONS[action][actor][current] ?? null;
 }
-
-const ORDER_NUMBER_PREFIX = 'RC-';
-const ORDER_NUMBER_DIGITS = 6;
-
-/** RC-000123 */
-export function orderNumber(id: number): string {
-  return `${ORDER_NUMBER_PREFIX}${String(id).padStart(ORDER_NUMBER_DIGITS, '0')}`;
-}

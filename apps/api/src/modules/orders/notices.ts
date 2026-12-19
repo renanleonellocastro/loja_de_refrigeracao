@@ -1,3 +1,4 @@
+import { orderNumber } from '@rc/contracts';
 import type { AppContext } from '../../context.js';
 import type { Executor } from '../../infra/db/client.js';
 import { formatMoney } from '../../shared/format.js';
@@ -5,7 +6,7 @@ import * as notifications from '../notifications/service.js';
 import type * as users from '../users/service.js';
 import type { OrderChannel, OrderLine, PlacedOrder } from './placement.js';
 import type * as repo from './repository.js';
-import { orderNumber, type OrderAction, type OrderActor } from './status.js';
+import type { OrderAction, OrderActor } from './status.js';
 
 const ORDER_NOTICE_TYPE = 'order';
 

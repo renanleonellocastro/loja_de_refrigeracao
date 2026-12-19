@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ORDER_STATUSES,
-  ORDER_STATUS_LABELS,
-  nextOrderStatus,
-  orderNumber,
-  type OrderAction,
-} from './status.js';
+import { ORDER_STATUSES, ORDER_STATUS_LABELS, nextOrderStatus, type OrderAction } from './status.js';
 
 const ALLOWED: Record<string, string> = {
   'PENDING_REVIEW markReady staff': 'READY_FOR_PICKUP',
@@ -24,9 +18,7 @@ describe('order state machine', () => {
     expect(nextOrderStatus(status, action, actor)).toBe(ALLOWED[`${status} ${action} ${actor}`] ?? null);
   });
 
-  it('labels statuses and formats order numbers', () => {
+  it('labels every status', () => {
     expect(Object.keys(ORDER_STATUS_LABELS)).toEqual([...ORDER_STATUSES]);
-    expect(orderNumber(123)).toBe('RC-000123');
-    expect(orderNumber(1234567)).toBe('RC-1234567');
   });
 });

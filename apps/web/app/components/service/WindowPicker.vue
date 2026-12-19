@@ -1,32 +1,41 @@
 <script setup lang="ts">
 import { CalendarPlus, X } from 'lucide-vue-next';
 import {
-  availableDays,
   formatDay,
   formatWindow,
   MAX_WINDOWS,
+  openDays,
   PERIOD_LABELS,
   sortWindows,
   type VisitPeriod,
   type VisitWindow,
 } from '~/utils/service-requests';
 
-/** Days and periods that suit the customer: from tomorrow up to 60 days ahead, up to 10 choices. */
+/**
+ * Days and periods that suit the customer: the days the store opens (hours of Configurações) from tomorrow up
+ * to 60 days ahead, up to 10 choices.
+ */
 defineProps<{ error?: string }>();
 const model = defineModel<VisitWindow[]>({ required: true });
 
-const days = availableDays();
-const dayOptions = days.map((day) => ({ value: day, label: formatDay(day) }));
+const store = useStoreInfo();
+const days = computed(() => openDays(store.value.openingHours));
+const dayOptions = computed(() => days.value.map((day) => ({ value: day, label: formatDay(day) })));
 const periodOptions = (Object.keys(PERIOD_LABELS) as VisitPeriod[]).map((value) => ({
   value,
   label: PERIOD_LABELS[value],
 }));
 
-const day = ref(days[0]!);
+const day = ref(days.value[0] ?? '');
 const period = ref<string>('MORNING');
 const notice = ref('');
 
 const full = computed(() => model.value.length >= MAX_WINDOWS);
+
+// The real hours arrive after the fallback ones; a day the store turns out to close on is not offered.
+watch(days, (open) => {
+  if (!open.includes(day.value)) day.value = open[0] ?? '';
+});
 
 function add(): void {
   const window = { day: day.value, period: period.value as VisitPeriod };
@@ -49,7 +58,7 @@ function remove(window: VisitWindow): void {
     <div class="grid gap-4 sm:grid-cols-[1fr_14rem_auto] sm:items-end">
       <FormSelect v-model="day" label="Dia" :options="dayOptions" />
       <FormSelect v-model="period" label="Período" :options="periodOptions" />
-      <BaseButton variant="secondary" :disabled="full" @click="add">
+      <BaseButton variant="secondary" :disabled="full || !day" @click="add">
         <CalendarPlus class="size-5" aria-hidden="true" />
         Adicionar data
       </BaseButton>

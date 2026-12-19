@@ -61,6 +61,13 @@ const steps = useFormSteps(stepsFor(QUOTE_REQUEST_STEPS, staff.value), {
   always: true,
 });
 const step = computed(() => steps.steps[steps.current.value]!.key);
+const draft = useFormDraft('orcamento', form, { enabled: () => !staff.value, sanitize: freshDraft });
+
+/** A restored draft keeps the service of the link the person followed, when there is one. */
+function freshDraft(values: Values): Values {
+  const linked = typeof route.query.servico === 'string' ? route.query.servico : '';
+  return { ...values, serviceTypeId: linked || values.serviceTypeId };
+}
 
 watch(customer, (picked) => (form.values.customerId = picked?.id ?? 0));
 
@@ -113,6 +120,7 @@ async function createQuote(values: Values): Promise<void> {
 /** A refused field brings the person back to its step; photos follow a quote the API created. */
 async function send(): Promise<void> {
   if (!(await form.submit(createQuote))) return steps.revealFirstError();
+  draft.clear();
   if (photos.value.length > 0) await uploadPhotos(created.value!.id);
 }
 
@@ -170,6 +178,9 @@ onMounted(loadTypes);
 
     <form v-else class="flex flex-col gap-6" novalidate @submit.prevent="onSubmit">
       <FormStepNav :steps="steps" :title="STEP_TITLES[step]" :heading-level="2" />
+      <BaseAlert v-if="draft.restored.value" data-testid="draft-restored">
+        Continuamos de onde você parou. Se tinha escolhido fotos, escolha de novo.
+      </BaseAlert>
 
       <div v-if="step === 'cliente'" class="flex flex-col gap-2">
         <CounterCustomerPicker v-model="customer" />

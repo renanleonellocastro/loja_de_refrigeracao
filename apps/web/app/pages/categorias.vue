@@ -213,34 +213,30 @@ onMounted(load);
       title="Nenhuma categoria ainda"
       text="Crie as categorias para organizar o catálogo, como Compressores ou Gás refrigerante."
     />
-    <ol
-      v-else
-      class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
-      aria-label="Categorias em ordem"
-    >
-      <li
+    <BaseListGroup v-else ordered list-label="Categorias em ordem">
+      <BaseListRow
         v-for="(category, index) in categories"
         :key="category.id"
-        class="flex min-h-(--rc-row-min) items-center gap-3 py-2 pr-2 pl-4"
+        :title="category.name"
+        :meta="countLabel(category.productCount, 'produto', 'produtos')"
+        wrap
       >
-        <span class="w-6 text-center text-sm font-semibold text-text-muted tabular-nums">{{
-          index + 1
-        }}</span>
-        <div class="min-w-0 flex-1">
-          <p class="font-medium break-words text-text">{{ category.name }}</p>
-          <p class="text-sm text-text-muted">
-            {{ countLabel(category.productCount, 'produto', 'produtos') }}
-          </p>
-        </div>
-        <BaseMenu :items="actionsOf(category, index)" :heading="category.name">
-          <template #trigger>
-            <BaseIconButton :label="`Ações de ${category.name}`" size="sm">
-              <MoreVertical class="size-5" aria-hidden="true" />
-            </BaseIconButton>
-          </template>
-        </BaseMenu>
-      </li>
-    </ol>
+        <template #leading>
+          <span class="w-6 text-center text-sm font-semibold text-text-muted tabular-nums">{{
+            index + 1
+          }}</span>
+        </template>
+        <template #trailing>
+          <BaseMenu :items="actionsOf(category, index)" :heading="category.name">
+            <template #trigger>
+              <BaseIconButton :label="`Ações de ${category.name}`" size="sm">
+                <MoreVertical class="size-5" aria-hidden="true" />
+              </BaseIconButton>
+            </template>
+          </BaseMenu>
+        </template>
+      </BaseListRow>
+    </BaseListGroup>
 
     <BaseDialog
       v-model:open="dialogOpen"
