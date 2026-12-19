@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Executor } from '../../infra/db/client.js';
 import { appointments, serviceReports, serviceRequests, serviceTypes, users } from '../../infra/db/schema.js';
@@ -54,6 +54,21 @@ export async function listAppointmentsInRange(db: Executor, from: Date, to: Date
   return selectAppointments(db)
     .where(and(...conditions))
     .orderBy(asc(appointments.startsAt), asc(appointments.id));
+}
+
+/** The earliest visit still to be done (request scheduled) that starts in [from, to), or undefined. */
+export async function findFirstScheduledInRange(db: Executor, from: Date, to: Date) {
+  const [row] = await selectAppointments(db)
+    .where(
+      and(
+        gte(appointments.startsAt, from),
+        lt(appointments.startsAt, to),
+        eq(serviceRequests.status, 'SCHEDULED'),
+      ),
+    )
+    .orderBy(asc(appointments.startsAt), asc(appointments.id))
+    .limit(1);
+  return row;
 }
 
 /**

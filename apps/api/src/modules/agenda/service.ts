@@ -2,6 +2,7 @@
 export {
   availability,
   countAwaitingReassignment,
+  firstScheduledVisit,
   getAppointment,
   listAgenda,
   listAwaitingReassignment,
