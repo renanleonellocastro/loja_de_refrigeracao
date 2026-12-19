@@ -52,7 +52,7 @@ function statusFilter(): string | undefined {
 
 function requestsQuery(current: number, search: string) {
   return {
-    status: statusFilter() as ServiceRequest['status'] | undefined,
+    status: statusFilter(),
     q: search || undefined,
     page: current,
     pageSize: REQUESTS_PAGE_SIZE,

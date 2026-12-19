@@ -49,12 +49,6 @@ const upcomingOf = (period: ReturnType<typeof storePeriods>) => ({
   to: new Date(period.dayEnd.getTime() + UPCOMING_DAYS * DAY),
 });
 
-/** The first visit after today that is still to be done, so an empty day points at what comes next. */
-function firstScheduled(visits: Visit[]): Visit | null {
-  const open = visits.filter((visit) => visit.request.status === 'SCHEDULED');
-  return open.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0] ?? null;
-}
-
 /** Orders, requests, quotes and reports still waiting for the store. */
 async function pendingWork(ctx: AppContext) {
   const [orders, requests, quotes, reports] = await Promise.all([
@@ -71,13 +65,16 @@ async function pendingWork(ctx: AppContext) {
   };
 }
 
-/** Today's visits by technician and, for an empty day, the next visit to point at. */
+/**
+ * Today's visits by technician and the first visit still to be done after today, so an empty day points at
+ * what comes next. The database picks that one visit instead of loading the whole month ahead.
+ */
 async function agendaView(ctx: AppContext, viewer: AccessClaims, period: ReturnType<typeof storePeriods>) {
-  const [visits, upcoming] = await Promise.all([
+  const [visits, nextVisit] = await Promise.all([
     agenda.listAgenda(ctx, viewer, todayOf(period)),
-    agenda.listAgenda(ctx, viewer, upcomingOf(period)),
+    agenda.firstScheduledVisit(ctx, upcomingOf(period)),
   ]);
-  return { agendaToday: byTechnician(visits), nextVisit: firstScheduled(upcoming) };
+  return { agendaToday: byTechnician(visits), nextVisit };
 }
 
 async function managementView(ctx: AppContext, viewer: AccessClaims, now: Date) {
