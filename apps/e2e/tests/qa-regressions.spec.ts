@@ -12,6 +12,7 @@ import {
 } from '../support/flows.js';
 import { waitForEmail } from '../support/mailpit.js';
 import { signIn } from '../support/session.js';
+import { visitDayFromToday } from '../support/visit-days.js';
 import { deviceOf, open, search } from '../support/viewport.js';
 
 // Regressions found walking every role by hand after the UI redesign (fix/qa-pass).
@@ -37,12 +38,6 @@ function consoleProblems(page: Page): string[] {
     if (message.type() === 'error' || message.type() === 'warning') problems.push(message.text());
   });
   return problems;
-}
-
-/** YYYY-MM-DD in São Paulo, `days` from today. */
-function dayFromToday(days: number): string {
-  const date = new Date(Date.now() + days * 86_400_000);
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date);
 }
 
 test.describe('regressões da revisão por papel', () => {
@@ -77,7 +72,7 @@ test.describe('regressões da revisão por papel', () => {
 
   test('o gerente que abre uma tela do super usuário lê quem pode abri-la', async ({ page }) => {
     await signIn(page, MANAGER);
-    await open(page, '/configuracoes');
+    await open(page, '/auditoria');
     await expect(page.getByRole('heading', { name: 'Esta tela não faz parte do seu acesso' })).toBeVisible();
     await expect(page.getByText('só para a equipe')).toHaveCount(0);
     await expectAccessibleSettled(page);
@@ -111,7 +106,7 @@ test.describe('regressões da revisão por papel', () => {
     const customer = await signInApi(request, CUSTOMER);
     const quoteId = await requestQuote(request, customer, 'Geladeira faz barulho.');
     await answerQuote(request, manager, quoteId);
-    const windows = [{ day: dayFromToday(2), period: 'AFTERNOON' }];
+    const windows = [{ day: visitDayFromToday(2), period: 'AFTERNOON' }];
     const accepted = await call<{ serviceRequestId: number }>(
       request.post(`${API}/api/v1/quotes/${quoteId}/acceptance`, {
         headers: as(customer),

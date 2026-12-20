@@ -22,6 +22,7 @@ import { notificationRoutes } from './modules/notifications/routes.js';
 import { quoteRoutes } from './modules/quotes/routes.js';
 import { serviceRoutes } from './modules/services/routes.js';
 import { storeRoutes } from './modules/store/routes.js';
+import { holidayRoutes } from './modules/holidays/routes.js';
 import { createMemoryCepCache } from './modules/users/cep-cache.js';
 import { userRoutes } from './modules/users/routes.js';
 import { authRoutes } from './modules/auth/routes.js';
@@ -58,6 +59,7 @@ const API_MODULES: readonly ModuleRoutes[] = [
   quoteRoutes,
   notificationRoutes,
   storeRoutes,
+  holidayRoutes,
   dashboardRoutes,
 ];
 

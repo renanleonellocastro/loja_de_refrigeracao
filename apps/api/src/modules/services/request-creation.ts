@@ -3,6 +3,7 @@ import type { Executor } from '../../infra/db/client.js';
 import type { AddressSnapshot } from '../../infra/db/schema.js';
 import { forbidden, notFound, unprocessable } from '../../shared/errors.js';
 import { recordAudit } from '../audit/service.js';
+import * as holidays from '../holidays/service.js';
 import type { AccessClaims } from '../auth/service.js';
 import * as notifications from '../notifications/service.js';
 import * as users from '../users/service.js';
@@ -100,19 +101,33 @@ function resolveCustomerId(actor: AccessClaims, requestedCustomerId: number | un
   return ownAccountId(actor, requestedCustomerId);
 }
 
-function windowProblem(window: Window, range: { first: string; last: string }, seen: Set<string>) {
-  if (window.day < range.first) return 'Escolha datas a partir de amanhã.';
-  if (window.day > range.last) return `Escolha datas nos próximos ${MAX_WINDOW_DAYS_AHEAD} dias.`;
+/** Which days a visit can be asked for: from `first` to `last`, except the days the store is closed. */
+interface WindowRules {
+  readonly first: string;
+  readonly last: string;
+  readonly closed: ReadonlySet<string>;
+}
+
+async function windowRules(db: Executor, now: Date): Promise<WindowRules> {
+  const first = saoPauloDate(now, 1);
+  const last = saoPauloDate(now, MAX_WINDOW_DAYS_AHEAD);
+  return { first, last, closed: new Set(await holidays.closedDatesBetween(db, first, last)) };
+}
+
+function windowProblem(window: Window, rules: WindowRules, seen: Set<string>) {
+  if (window.day < rules.first) return 'Escolha datas a partir de amanhã.';
+  if (window.day > rules.last) return `Escolha datas nos próximos ${MAX_WINDOW_DAYS_AHEAD} dias.`;
+  if (rules.closed.has(window.day)) return 'A loja fecha neste dia (feriado). Escolha outra data.';
   if (seen.has(`${window.day} ${window.period}`)) return 'Esta data e período já foram escolhidos.';
   return null;
 }
 
-/** Visit windows go from tomorrow up to the horizon, each day and period chosen once. */
-function validateWindows(windows: readonly Window[], now: Date) {
-  const range = { first: saoPauloDate(now, 1), last: saoPauloDate(now, MAX_WINDOW_DAYS_AHEAD) };
+/** Visit windows go from tomorrow up to the horizon, skip the holidays, each day and period chosen once. */
+async function validateWindows(db: Executor, windows: readonly Window[], now: Date) {
+  const rules = await windowRules(db, now);
   const seen = new Set<string>();
   windows.forEach((window, index) => {
-    const problem = windowProblem(window, range, seen);
+    const problem = windowProblem(window, rules, seen);
     if (problem) throw invalidWindow(index, problem);
     seen.add(`${window.day} ${window.period}`);
   });
@@ -243,7 +258,7 @@ export async function createRequest(
   executor?: Executor,
 ) {
   const customerId = resolveCustomerId(actor, input.customerId);
-  validateWindows(input.windows, ctx.clock.now());
+  await validateWindows(executor ?? ctx.db, input.windows, ctx.clock.now());
   const register = (tx: Executor) => registerRequest({ ctx, tx, actor, input, customerId, quoteId, ip });
   return executor ? register(executor) : ctx.db.transaction(register);
 }

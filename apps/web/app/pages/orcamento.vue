@@ -61,7 +61,11 @@ const steps = useFormSteps(stepsFor(QUOTE_REQUEST_STEPS, staff.value), {
   always: true,
 });
 const step = computed(() => steps.steps[steps.current.value]!.key);
-const draft = useFormDraft('orcamento', form, { enabled: () => !staff.value, sanitize: freshDraft });
+const draft = useFormDraft('orcamento', form, {
+  enabled: () => !staff.value,
+  sanitize: freshDraft,
+  photos: { files: photos, max: MAX_QUOTE_PHOTOS },
+});
 
 /** A restored draft keeps the service of the link the person followed, when there is one. */
 function freshDraft(values: Values): Values {
@@ -129,6 +133,13 @@ function onSubmit(): Promise<void> {
   return steps.hasNext.value ? steps.next() : send();
 }
 
+/** "Descartar rascunho": the form starts over from the first step, without the draft and its photos. */
+function discardDraft(): void {
+  draft.discard();
+  steps.current.value = 0;
+  steps.reached.value = 0;
+}
+
 function startOver(): void {
   created.value = null;
   photos.value = [];
@@ -178,9 +189,7 @@ onMounted(loadTypes);
 
     <form v-else class="flex flex-col gap-6" novalidate @submit.prevent="onSubmit">
       <FormStepNav :steps="steps" :title="STEP_TITLES[step]" :heading-level="2" />
-      <BaseAlert v-if="draft.restored.value" data-testid="draft-restored">
-        Continuamos de onde você parou. Se tinha escolhido fotos, escolha de novo.
-      </BaseAlert>
+      <ServiceDraftNotice v-if="draft.restored.value" @discard="discardDraft" />
 
       <div v-if="step === 'cliente'" class="flex flex-col gap-2">
         <CounterCustomerPicker v-model="customer" />

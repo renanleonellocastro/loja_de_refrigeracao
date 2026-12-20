@@ -1,6 +1,7 @@
 import { devices, expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { expectAccessibleSettled } from '../support/a11y.js';
 import { uniqueEmail } from '../support/identity.js';
+import { visitDayFromToday } from '../support/visit-days.js';
 import { deviceOf, open } from '../support/viewport.js';
 
 // Runs against the real API started by `pnpm --filter @rc/api e2e:stack` (development seed).
@@ -70,7 +71,7 @@ async function approvedRequest(request: APIRequestContext, problem: string): Pro
       serviceTypeId: types.find((type) => type.name === 'Conserto de geladeira')!.id,
       productKind: 'Geladeira duplex',
       problem,
-      windows: [{ day: dayFromToday(LEAD_DAYS), period: 'AFTERNOON' }],
+      windows: [{ day: visitDayFromToday(LEAD_DAYS), period: 'AFTERNOON' }],
       address: {
         cep: '13800061',
         street: 'Rua Doutor Ulhôa Cintra',

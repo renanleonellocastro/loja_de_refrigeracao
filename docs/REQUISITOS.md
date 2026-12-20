@@ -80,7 +80,7 @@ Cada requisito aponta para o caso de uso de origem. Os identificadores são usad
 ### Serviços
 
 * **RF-24** Gerenciar tipos de reparo e manutenção (Super usuário cadastra, altera e exclui; todos consultam). (UCs de tipos)
-* **RF-25** Solicitar agendamento: tipo de produto, marca, modelo, descrição do problema, datas e períodos disponíveis para visita, fotos. Email para gerentes e super usuários. (UC Solicitar Agendamento)
+* **RF-25** Solicitar agendamento: tipo de produto, marca, modelo, descrição do problema, datas e períodos disponíveis para visita, fotos. Email para gerentes e super usuários. O formulário guarda um rascunho neste aparelho, com as fotos escolhidas, que volta depois de recarregar e some ao enviar ou descartar (o de orçamento também). (UC Solicitar Agendamento)
 * **RF-26** Solicitações pendentes: a equipe visualiza, conversa com o cliente (perguntas e respostas registradas), aprova ou recusa. (UC Solicitar Agendamento, passos 7 a 12)
 * **RF-27** Cadastrar o serviço aprovado na agenda de um colaborador disponível, com detecção de conflito de horário; email de confirmação ao cliente. (UC Cadastrar Serviço na Agenda)
 * **RF-28** Consultar agenda em visualização de mês, semana, dia e lista; colaborador vê a própria, gerente e super usuário veem a de todos com filtro por colaborador. (UC Consultar Agenda)
@@ -103,6 +103,7 @@ Cada requisito aponta para o caso de uso de origem. Os identificadores são usad
 * **RF-39** Configurações da loja pelo Super usuário: nome, endereço, telefones, WhatsApp, horários, emails que recebem notificações.
 * **RF-40** Central de notificações dentro do sistema, com contador de não lidas.
 * **RF-41** Trilha de auditoria das ações administrativas (quem, o quê, quando, valores antes e depois), consultável pelo Super usuário.
+* **RF-42** Lista de feriados em Configurações: dia e nome opcional, mantida por gerentes e super usuário, com auditoria. As datas de visita (no calendário e na API) ficam fora desses dias. O sistema já nasce com os feriados nacionais fixos dos próximos dois anos, editáveis; os municipais e os móveis são cadastrados pela loja.
 
 ## 5. Matriz de permissões
 
@@ -139,6 +140,7 @@ Legenda: ✔ permitido, P próprio (somente os seus registros), N em nome de um 
 | Aceitar ou recusar orçamento | ✖ | P | ✖ | ✖ | ✖ |
 | Painel da equipe | ✖ | ✖ | ✔ (visão reduzida) | ✔ | ✔ |
 | Configurações da loja, auditoria | ✖ | ✖ | ✖ | ✖ | ✔ |
+| Manter a lista de feriados | ✖ | ✖ | ✖ | ✔ | ✔ |
 
 A matriz é implementada como dado (`packages/contracts/src/permissions.ts`) e testada de forma exaustiva: para cada rota da API e cada papel existe um teste que confirma o código HTTP esperado (ver [TESTES.md](TESTES.md)).
 

@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext } from '@playwright/test';
 import { API, as, call, type Account } from './api.js';
+import { dayFromToday, visitDayFromToday } from './visit-days.js';
 
 // Store steps driven through the API, so each per RF spec reaches its own step quickly and checks it in the UI.
 
@@ -30,12 +31,6 @@ const VISIT_ADDRESS = {
   state: 'SP',
 };
 export const FRIDGE_REPAIR = 'Conserto de geladeira';
-
-/** YYYY-MM-DD in São Paulo, `days` from today. */
-function dayFromToday(days: number): string {
-  const date = new Date(Date.now() + days * 86_400_000);
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(date);
-}
 
 /**
  * Start of the visit for a request. Request ids never repeat in the E2E database, so devices, retries and repeated
@@ -92,7 +87,7 @@ export async function requestService(
     serviceTypeId: await serviceTypeId(request, FRIDGE_REPAIR),
     productKind: 'Geladeira duplex',
     problem,
-    windows: [{ day: dayFromToday(LEAD_DAYS), period: 'AFTERNOON' }],
+    windows: [{ day: visitDayFromToday(LEAD_DAYS), period: 'AFTERNOON' }],
     address: VISIT_ADDRESS,
   };
   const created = await request.post(`${API}/api/v1/service-requests`, { headers: as(customer, true), data });

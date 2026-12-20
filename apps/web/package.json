@@ -33,6 +33,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "^2.6.0",
+    "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",

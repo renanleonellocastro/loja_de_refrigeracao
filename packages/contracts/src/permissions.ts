@@ -56,6 +56,8 @@ export const PERMISSIONS = {
   'dashboard.read': STAFF,
   'notifications.read': SIGNED_IN_OWN,
   'store.manage': ADMIN_ONLY,
+  /** The days the store is closed (holidays) in Configurações; the visit dates leave them out. */
+  'holidays.manage': MANAGEMENT,
   'audit.read': ADMIN_ONLY,
 } as const satisfies Record<string, Grants>;
 
