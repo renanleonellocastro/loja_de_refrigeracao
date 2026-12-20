@@ -81,7 +81,9 @@ jobs:
       environment: staging
       host: ${{ vars.STAGING_HOST || 'homologacao' }}
       tag: ${{ needs.plan.outputs.tag }}
-    secrets: inherit
+    secrets:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
 
   production:
     name: Produção
@@ -96,4 +98,6 @@ jobs:
       host: ${{ vars.PRODUCTION_HOST || 'loja' }}
       tag: ${{ needs.plan.outputs.tag }}
       public_url: ${{ vars.PRODUCTION_URL || 'https://refrigeracaocastro.com.br' }}
-    secrets: inherit
+    secrets:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}

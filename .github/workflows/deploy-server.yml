@@ -21,6 +21,11 @@ on:
         description: Public address checked after the deploy (empty for staging, which is only on the tailnet)
         type: string
         default: ''
+    secrets:
+      TS_OAUTH_CLIENT_ID:
+        required: false
+      TS_OAUTH_SECRET:
+        required: false
 
 permissions:
   contents: read
