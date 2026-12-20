@@ -1,6 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { appointments, auditLogs, quotes, serviceRequests, serviceTypes } from '../../infra/db/schema.js';
+import {
+  appointments,
+  auditLogs,
+  holidays,
+  quotes,
+  serviceRequests,
+  serviceTypes,
+} from '../../infra/db/schema.js';
 import { jpeg } from '../../../test/images.js';
 import { multipart } from '../../../test/multipart.js';
 import { useTestApp } from '../../../test/harness.js';
@@ -204,6 +211,18 @@ describe('service routes', () => {
       expect(repeated.json().errors[0].path).toBe('windows.1.day');
       const none = await createRequest(headers, { windows: [] });
       expect(none.statusCode).toBe(422);
+    });
+
+    it('refuses the days of the holiday list', async () => {
+      const { headers } = await customerWithAddress();
+      await t.db.insert(holidays).values({ date: '2026-10-12', name: 'Nossa Senhora Aparecida' });
+      const holiday = await createRequest(headers, {
+        windows: [WINDOWS[0], { day: '2026-10-12', period: 'MORNING' }],
+      });
+      expect(holiday.json().errors).toEqual([
+        { path: 'windows.1.day', message: 'A loja fecha neste dia (feriado). Escolha outra data.' },
+      ]);
+      expect((await createRequest(headers)).statusCode).toBe(201);
     });
 
     it('refuses inactive service types', async () => {

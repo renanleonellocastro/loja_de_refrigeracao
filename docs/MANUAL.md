@@ -29,7 +29,7 @@ Em **Entrar**, toque em **Criar conta**. Informe nome, email, telefone e uma sen
 
 ### Pedir uma visita técnica
 
-Em **Agendar visita** (ou no botão da página inicial) são quatro passos: toque no serviço e o formulário já avança; diga qual é o aparelho e descreva o problema, com fotos se puder; marque as datas e períodos (manhã ou tarde) que ficam bons, entre os dias em que a loja abre pelo horário de **Configurações**; confira tudo e envie. O que você preencher fica guardado neste aparelho: se a página recarregar, o formulário volta de onde parou (só as fotos precisam ser escolhidas de novo) e o rascunho some quando você envia. O pedido de orçamento guarda o rascunho do mesmo jeito. A visita vai para o endereço do seu cadastro, que aparece na revisão; para mandar o técnico a outro lugar, toque em **Trocar endereço**. A loja pode responder pela conversa da solicitação, aprova e marca o técnico; tudo aparece em **Agendamentos**, de onde também dá para cancelar até a véspera.
+Em **Agendar visita** (ou no botão da página inicial) são quatro passos: toque no serviço e o formulário já avança; diga qual é o aparelho e descreva o problema, com fotos se puder; marque as datas e períodos (manhã ou tarde) que ficam bons, entre os dias em que a loja abre pelo horário de **Configurações**, fora dos feriados da lista da loja; confira tudo e envie. O que você preencher fica guardado neste aparelho, inclusive as fotos escolhidas: se a página recarregar, o formulário volta de onde parou, com as fotos. O rascunho some quando você envia ou quando toca em **Descartar rascunho** no aviso do alto do formulário, que recomeça tudo do zero. O pedido de orçamento guarda o rascunho e as fotos do mesmo jeito. A visita vai para o endereço do seu cadastro, que aparece na revisão; para mandar o técnico a outro lugar, toque em **Trocar endereço**. A loja pode responder pela conversa da solicitação, aprova e marca o técnico; tudo aparece em **Agendamentos**, de onde também dá para cancelar até a véspera.
 
 <img src="assets/manual/cliente-agendar.webp" alt="Formulário de agendamento no celular" width="300">
 
@@ -95,6 +95,7 @@ Quando um cliente pedir por telefone ou WhatsApp, toque em **Novo pedido**: esco
 2. Na solicitação aprovada, marque o técnico e o horário. A **Agenda** mostra todos os técnicos com cores diferentes e impede horários sobrepostos; dá para remarcar arrastando ou pela visita. O formulário de agendamento e o de remarcação salvam sozinhos neste aparelho enquanto você preenche: se a janela fechar ou a página recarregar, o que foi digitado volta ao abrir de novo. **Cancelar** descarta o rascunho.
    Quando um técnico é excluído, as visitas que ele ainda tinha ficam na agenda como **Sem técnico** e a gerência recebe um aviso. Elas aparecem num alerta no alto da **Agenda**; abra cada uma, toque em **Remarcar** e escolha outro técnico.
 3. Em **Aprovações**, revise as finalizações dos técnicos e aprove com o valor cobrado ou devolva para ajuste.
+4. Em **Configurações**, o cartão **Feriados e dias fechados** lista os dias de hoje em diante em que a loja não abre. Toque em **Novo feriado**, escolha o dia e, se quiser, um nome (como Natal); pelo menu de cada feriado dá para alterar ou excluir. Nesses dias o calendário da visita não oferece data e o sistema recusa pedidos de visita, inclusive os feitos pela API. O sistema já vem com os feriados nacionais fixos dos próximos dois anos; os feriados da cidade, os móveis (Carnaval, Sexta-feira Santa, Corpus Christi) e as folgas da loja precisam ser incluídos à mão.
 
 ![Solicitações de visita](assets/manual/gerente-solicitacoes.webp)
 
@@ -138,7 +139,7 @@ Em **Colaboradores** e **Gerentes**, cadastre as pessoas com CPF; elas recebem u
 
 ### Configurações, categorias e tipos de serviço
 
-* **Configurações:** dados da loja (endereço, telefones, WhatsApp, horários) usados no site, e o estoque mínimo padrão.
+* **Configurações:** dados da loja (endereço, telefones, WhatsApp, horários) usados no site, e o estoque mínimo padrão. A lista de feriados, no fim da tela, é mantida também pelos gerentes (veja a seção do gerente).
 * **Categorias:** crie, renomeie, reordene e exclua categorias; ao excluir uma categoria com produtos, escolha para onde eles vão.
 * **Tipos de serviço:** os serviços oferecidos no site, no agendamento e no orçamento. Cadastre e altere nome, descrição e duração estimada (de 15 a 1440 minutos); desative um serviço para tirá-lo do site sem perder o histórico e ative de novo quando quiser. Ao excluir um serviço que já foi usado em solicitações ou orçamentos, ele fica apenas desativado.
 

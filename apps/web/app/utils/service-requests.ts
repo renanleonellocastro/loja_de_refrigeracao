@@ -127,11 +127,15 @@ function weekdayOf(day: string): string {
 }
 
 /**
- * The days of availableDays the store opens, by the weekly hours of Configurações. The system keeps no list of
- * holidays, so none are left out; the store confirms the visit day anyway.
+ * The days of availableDays the store opens: by the weekly hours of Configurações and outside its holiday list
+ * (`closed`, as YYYY-MM-DD). The API refuses the holidays as well.
  */
-export function openDays(hours: WeeklyHours, now: Date = new Date()): string[] {
-  return availableDays(now).filter((day) => Boolean(hours[weekdayOf(day)]));
+export function openDays(
+  hours: WeeklyHours,
+  closed: readonly string[] = [],
+  now: Date = new Date(),
+): string[] {
+  return availableDays(now).filter((day) => Boolean(hours[weekdayOf(day)]) && !closed.includes(day));
 }
 
 const dayFormatter = new Intl.DateTimeFormat('pt-BR', {

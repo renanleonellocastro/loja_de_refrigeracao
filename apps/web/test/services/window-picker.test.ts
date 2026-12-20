@@ -3,6 +3,7 @@ import { flushPromises } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearNuxtData } from '#imports';
 import WindowPicker from '~/components/service/WindowPicker.vue';
+import { availableDays } from '~/utils/service-requests';
 import { mockApi } from '../support/api';
 import { storeData } from '../support/home';
 
@@ -17,6 +18,7 @@ function weekdaysOffered(): number[] {
 
 afterEach(() => {
   clearNuxtData('store');
+  clearNuxtData('holidays');
   vi.unstubAllGlobals();
   document.body.innerHTML = '';
 });
@@ -27,6 +29,20 @@ describe('visit window picker', () => {
     await mountSuspended(WindowPicker, { props: { modelValue: [] }, attachTo: document.body });
     await flushPromises();
     expect(weekdaysOffered()).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it('leaves out the days of the holiday list', async () => {
+    const tomorrow = availableDays()[0]!;
+    mockApi()
+      .on('GET /api/v1/store', { body: storeData({ openingHours: ALL_WEEK }) })
+      .on('GET /api/v1/holidays', { body: [{ id: 1, date: tomorrow, name: 'Feriado' }] });
+    await mountSuspended(WindowPicker, { props: { modelValue: [] }, attachTo: document.body });
+    await flushPromises();
+    const offered = [...document.querySelectorAll<HTMLOptionElement>('select')[0]!.options].map(
+      (o) => o.value,
+    );
+    expect(offered).not.toContain(tomorrow);
+    expect(offered).toContain(availableDays()[1]);
   });
 
   it('closes weekends when the store hours cannot be loaded', async () => {

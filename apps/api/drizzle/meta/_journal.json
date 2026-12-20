@@ -50,6 +50,20 @@
       "when": 1794051542821,
       "tag": "0006_foreign_key_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797726390835,
+      "tag": "0007_holidays",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797726391323,
+      "tag": "0008_holidays_national_seed",
+      "breakpoints": true
     }
   ]
 }

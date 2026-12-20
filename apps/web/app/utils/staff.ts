@@ -120,6 +120,7 @@ export const AUDIT_RESOURCES: Record<string, string> = {
   quote: 'Orçamentos',
   serviceType: 'Tipos de serviço',
   store: 'Configurações da loja',
+  holiday: 'Feriados',
 };
 
 const AUDIT_VERBS: Record<string, string> = {

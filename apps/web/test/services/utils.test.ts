@@ -41,15 +41,16 @@ describe('service request helpers', () => {
     expect(formatVisit(APPOINTMENT)).toBe('07/10/2026, 08:00 até 10:00');
   });
 
-  it('offers only the days the store opens', () => {
+  it('offers only the days the store opens, outside the holidays', () => {
     const weekday = { opens: '09:00', closes: '18:00' };
     const hours = { 1: weekday, 2: weekday, 3: weekday, 4: weekday, 5: weekday, 6: null };
     // Sunday 4 October 2026: the next open day is Monday the 5th, and no weekend day is offered.
-    const days = openDays(hours, new Date(2026, 9, 4, 15));
+    const days = openDays(hours, ['2026-10-12'], new Date(2026, 9, 4, 15));
     expect(days[0]).toBe('2026-10-05');
     expect(days).not.toContain('2026-10-10');
     expect(days).not.toContain('2026-10-11');
-    expect(days).toHaveLength(44);
+    expect(days).not.toContain('2026-10-12');
+    expect(days).toHaveLength(43);
     expect(openDays({})).toEqual([]);
   });
 

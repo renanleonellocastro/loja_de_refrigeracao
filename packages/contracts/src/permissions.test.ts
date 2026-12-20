@@ -29,6 +29,10 @@ describe('permission matrix', () => {
     expect(can('MANAGER', 'appointments.complete')).toBe(false);
   });
 
+  it('lets the managers keep the holiday list', () => {
+    expect(ACTORS.filter((actor) => can(actor, 'holidays.manage'))).toEqual(['ADMIN', 'MANAGER']);
+  });
+
   it('lets customers see only their own records', () => {
     expect(scopeFor('CLIENT', 'orders.read')).toBe('own');
     expect(scopeFor('MANAGER', 'orders.read')).toBe('all');

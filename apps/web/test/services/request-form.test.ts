@@ -341,6 +341,20 @@ describe('visit request draft', () => {
     expect(document.querySelectorAll('[aria-label="Datas escolhidas"] li')).toHaveLength(1);
   });
 
+  it('starts over from the first step when the customer discards the draft', async () => {
+    useAuthStore().apply(session());
+    localStorage.setItem(formDraftKey('agendar', 4), JSON.stringify(DRAFT));
+    mockApi().on('GET /api/v1/service-types', { body: TYPES }).on('GET /api/v1/me', { body: PROFILE });
+    await mountSuspended(RequestFormPage, { route: '/agendar', attachTo: document.body });
+    await settle();
+    await next();
+    click('Descartar rascunho');
+    await settle();
+    expect(document.querySelector('[data-testid="draft-restored"]')).toBeNull();
+    expect(stepTitle()).toBe('Qual serviço você precisa?');
+    expect(document.querySelector<HTMLInputElement>('input[value="2"]')!.checked).toBe(false);
+  });
+
   it('keeps the service of the link the customer followed over the one in the draft', async () => {
     useAuthStore().apply(session());
     localStorage.setItem(formDraftKey('agendar', 4), JSON.stringify({ ...DRAFT, addressMode: 'x' }));

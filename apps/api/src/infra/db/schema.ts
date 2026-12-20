@@ -578,3 +578,12 @@ export const storeSettings = pgTable(
   },
   (t) => [check('store_settings_singleton', sql`${t.id} = 1`)],
 );
+
+/** Days the store is closed besides the weekly hours (national, state and local holidays), kept by the managers. */
+export const holidays = pgTable('holidays', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  date: date({ mode: 'string' }).notNull().unique('holidays_date_unique'),
+  name: text(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
