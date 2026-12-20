@@ -1,0 +1,37 @@
+# Reverse proxy of the production stack behind a tunnel (infra/compose.tunnel.yaml, ADR 0012).
+# No certificate here: the public HTTPS ends at Cloudflare (production, cloudflared) or at Tailscale Serve
+# (staging). Caddy serves plain HTTP on :80 of the private network, reachable on the host only at
+# 127.0.0.1:${CASTRO_HTTP_PORT}.
+{
+	auto_https off
+	servers {
+		# cloudflared reaches Caddy from the Docker network. Only Cloudflare sets Cf-Connecting-Ip (it overwrites
+		# whatever the browser sent), so the API sees the real visitor address for its rate limits.
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	@api path /api/* /health /ready
+	handle @api {
+		reverse_proxy api:3001 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

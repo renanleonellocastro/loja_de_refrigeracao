@@ -1,0 +1,99 @@
+name: Deploy
+
+# Tag driven deploy (docs/OPERACAO.md section 2.3). When "Imagens Docker" has published a v* tag, the version goes to
+# staging and then, after a manual approval in the "production" environment, to production. Also on demand with any
+# published tag; an older tag is a rollback. Off until the repository variable DEPLOY_ENABLED is "true": before that
+# each run only writes in its summary what is missing, and deploys nothing.
+on:
+  workflow_run:
+    workflows: ['Imagens Docker']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published version, e.g. v1.2.0 (an older one rolls back)
+        required: true
+      skip_staging:
+        description: Skip staging and go straight to the production approval (emergency rollback only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Versão e pré-requisitos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Image builds of pull requests and manual dry runs publish nothing, so only a successful tag push counts.
+    if: >-
+      github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' && startsWith(github.event.workflow_run.head_branch, 'v'))
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      enabled: ${{ steps.enabled.outputs.enabled }}
+    steps:
+      - id: tag
+        env:
+          TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version tag (vX.Y.Z)"
+            exit 1
+          fi
+          echo "tag=$TAG" >>"$GITHUB_OUTPUT"
+      - id: enabled
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          DEPLOY_ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: |
+          if [ "$DEPLOY_ENABLED" = true ]; then
+            echo enabled=true >>"$GITHUB_OUTPUT"
+            echo "Deploying $TAG: staging, then production after approval." >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo enabled=false >>"$GITHUB_OUTPUT"
+          echo "::notice::Deploy is off: $TAG was not deployed. See docs/OPERACAO.md section 2.4."
+          cat >>"$GITHUB_STEP_SUMMARY" <<SUMMARY
+          ### Deploy is off: nothing was deployed
+
+          $TAG is published on GHCR, but the servers and their access do not exist yet. To turn the deploy on
+          (docs/OPERACAO.md section 2.4):
+
+          1. Secrets \`TS_OAUTH_CLIENT_ID\` and \`TS_OAUTH_SECRET\` (Tailscale OAuth client with the tag \`tag:ci\`).
+          2. Variables \`STAGING_HOST\` (default \`homologacao\`), \`PRODUCTION_HOST\` (default \`loja\`) and
+             \`PRODUCTION_URL\` (default \`https://refrigeracaocastro.com.br\`), only when they differ.
+          3. Both servers prepared with \`infra/server/bootstrap.sh\`.
+          4. Variable \`DEPLOY_ENABLED\` = \`true\`, then run this workflow again with the tag (Run workflow).
+          SUMMARY
+
+  staging:
+    name: Homologação
+    needs: plan
+    if: needs.plan.outputs.enabled == 'true' && !inputs.skip_staging
+    uses: ./.github/workflows/deploy-server.yml
+    with:
+      environment: staging
+      host: ${{ vars.STAGING_HOST || 'homologacao' }}
+      tag: ${{ needs.plan.outputs.tag }}
+    secrets: inherit
+
+  production:
+    name: Produção
+    needs: [plan, staging]
+    # Runs after a successful staging, or without it only when skip_staging was chosen by hand.
+    if: >-
+      always() && needs.plan.result == 'success' && needs.plan.outputs.enabled == 'true' &&
+      (needs.staging.result == 'success' || (needs.staging.result == 'skipped' && inputs.skip_staging))
+    uses: ./.github/workflows/deploy-server.yml
+    with:
+      environment: production
+      host: ${{ vars.PRODUCTION_HOST || 'loja' }}
+      tag: ${{ needs.plan.outputs.tag }}
+      public_url: ${{ vars.PRODUCTION_URL || 'https://refrigeracaocastro.com.br' }}
+    secrets: inherit
