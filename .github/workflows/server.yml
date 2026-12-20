@@ -1,0 +1,29 @@
+name: Preparação do servidor
+
+# infra/server/bootstrap.sh twice in a throwaway privileged Ubuntu 24.04 container, on amd64 and on arm64 (the Oracle
+# Ampere VMs): Docker, deploy user, env file with generated secrets, firewall, cron, logrotate and idempotence
+# (make bootstrap-test, docs/OPERACAO.md section 2). On pull requests that touch the server scripts and on demand.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/server.yml
+      - infra/server/**
+      - infra/compose.tunnel.yaml
+      - infra/env.production.sample
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    name: bootstrap.sh no Ubuntu 24.04 (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make bootstrap-test

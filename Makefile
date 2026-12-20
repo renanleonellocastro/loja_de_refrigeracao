@@ -15,14 +15,14 @@ TRACEABILITY = tools/traceability/node_modules/.bin/tsx tools/traceability/src/c
 TRACEABILITY_REPORT = apps/e2e/test-results/traceability.json
 
 .DEFAULT_GOAL := help
-.PHONY: help check packages contracts lint depcruise typecheck test test-db test-db-down web \
+.PHONY: help check packages contracts lint shellcheck bootstrap-test depcruise typecheck test test-db test-db-down web \
 	function-length function-length-list load traceability traceability-check traceability-report zap zap-down \
 	backup restore-test backup-test
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-26s %s\n", $$1, $$2}'
 
-check: packages contracts lint depcruise typecheck function-length traceability-check test web ## Everything the CI quality job checks
+check: packages contracts lint shellcheck depcruise typecheck function-length traceability-check test web ## Everything the CI quality job checks
 	@echo "make check: OK"
 
 packages: ## Build the shared packages the apps import
@@ -34,6 +34,13 @@ contracts: ## OpenAPI and generated client match the API
 
 lint: ## ESLint and Prettier
 	$(PNPM) lint
+
+shellcheck: ## Lint every shell script (infra/)
+	shellcheck -x $$(git ls-files '*.sh')
+
+# Not part of `check`: it installs packages in a privileged Ubuntu container for a few minutes.
+bootstrap-test: ## Run infra/server/bootstrap.sh twice in a throwaway Ubuntu container (docs/OPERACAO.md)
+	infra/server/bootstrap-test.sh
 
 depcruise: ## Module boundaries of the API
 	$(PNPM) depcruise

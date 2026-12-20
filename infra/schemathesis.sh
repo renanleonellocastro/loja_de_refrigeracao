@@ -16,6 +16,8 @@ SPEC="$BASE/api/v1/openapi.json"
 EMAIL="${FUZZ_EMAIL:-gerente@castro.dev}"
 PASSWORD="${FUZZ_PASSWORD:-Castro-Dev-2026}"
 read -r -a ST <<< "${SCHEMATHESIS:-uvx schemathesis==4.29.3}"
+# The commas separate values of one flag, not array elements.
+# shellcheck disable=SC2054
 COMMON=(
   --url "$BASE"
   --checks all

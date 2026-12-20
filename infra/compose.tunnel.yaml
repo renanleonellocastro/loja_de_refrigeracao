@@ -1,0 +1,25 @@
+# Server overlay of infra/compose.production.yaml for the Oracle VMs (ADR 0012, docs/OPERACAO.md section 2).
+# No port is open to the internet: Caddy serves plain HTTP with infra/caddy/Caddyfile.tunnel and is published only
+# on 127.0.0.1:${CASTRO_HTTP_PORT:-8080}, for the health checks, the deploy script and Tailscale Serve (staging).
+# Production adds the "tunnel" profile: cloudflared opens an outbound Cloudflare Tunnel and Cloudflare ends HTTPS.
+# Usage (infra/server/lib.sh builds this command):
+#   docker compose -f infra/compose.production.yaml -f infra/compose.tunnel.yaml --env-file infra/.env.production \
+#     [--profile tunnel] up -d
+services:
+  caddy:
+    ports: !override
+      - '127.0.0.1:${CASTRO_HTTP_PORT:-8080}:80'
+    volumes: !override
+      - ./caddy/Caddyfile.tunnel:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - caddy

@@ -43,6 +43,8 @@ jobs:
       - name: OpenAPI e cliente gerado sem divergência
         run: pnpm --filter @rc/contracts generate && git diff --exit-code packages/contracts
       - run: pnpm lint
+      - name: Shell scripts (shellcheck)
+        run: make shellcheck
       - run: pnpm depcruise
       - name: Tamanho das funções (estrito, docs/QUALIDADE.md)
         run: make function-length

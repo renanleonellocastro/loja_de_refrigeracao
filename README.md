@@ -91,7 +91,7 @@ Os testes de integração usam o PostgreSQL do `pnpm db:up`. Detalhes em [docs/T
 ## Documentação
 
 * [Manual do usuário por papel](docs/MANUAL.md)
-* [Guia de operação: deploy, backups e monitoramento](docs/OPERACAO.md)
+* [Guia de operação: deploy, backups e monitoramento](docs/OPERACAO.md) e o [roteiro da chamada com o Eduardo](docs/CHAMADA_EDUARDO.md) para criar as contas
 * [A loja: história, dados e serviços](docs/LOJA.md)
 * [Requisitos](docs/REQUISITOS.md), [casos de uso complementares](docs/CASOS_DE_USO_NOVOS.md) e a [definição original](definicao.md)
 * [Modelo de domínio](docs/DOMINIO.md), [arquitetura](docs/ARQUITETURA.md) e [API REST](docs/API.md)

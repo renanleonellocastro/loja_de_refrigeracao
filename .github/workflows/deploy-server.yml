@@ -1,0 +1,71 @@
+name: Deploy num servidor
+
+# One server of .github/workflows/deploy.yml. The runner joins the tailnet as tag:ci (Tailscale OAuth client) and runs
+# infra/server/deploy.sh over Tailscale SSH as the deploy user: no port is open on the servers and no SSH key is
+# stored here. The Tailscale policy must let tag:ci reach the server's tag on port 22 and SSH in as "deploy"
+# (docs/OPERACAO.md section 2.4). The "production" environment requires an approval before this job starts.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      host:
+        description: Tailscale machine name of the server
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      public_url:
+        description: Public address checked after the deploy (empty for staging, which is only on the tailnet)
+        type: string
+        default: ''
+    secrets:
+      TS_OAUTH_CLIENT_ID:
+        required: false
+      TS_OAUTH_SECRET:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.tag }} em ${{ inputs.host }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: ${{ inputs.environment }}
+    steps:
+      - name: Secrets present
+        env:
+          TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+        run: |
+          missing=''
+          if [ -z "$TS_OAUTH_CLIENT_ID" ]; then missing="$missing TS_OAUTH_CLIENT_ID"; fi
+          if [ -z "$TS_OAUTH_SECRET" ]; then missing="$missing TS_OAUTH_SECRET"; fi
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets:$missing (docs/OPERACAO.md section 2.4)"
+            exit 1
+          fi
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: ${{ inputs.host }}
+      # The tailnet already authenticates the server, so its SSH host key is accepted on first use.
+      - name: deploy.sh ${{ inputs.tag }}
+        env:
+          HOST: ${{ inputs.host }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30 "deploy@$HOST" \
+            "/opt/castro/loja_de_refrigeracao/infra/server/deploy.sh $TAG"
+      - name: Public address ready
+        if: inputs.public_url != ''
+        env:
+          URL: ${{ inputs.public_url }}
+        run: curl -fsS --retry 6 --retry-delay 10 --retry-all-errors "$URL/ready"
