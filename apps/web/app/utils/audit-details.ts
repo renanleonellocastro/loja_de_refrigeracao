@@ -76,6 +76,7 @@ const FIELD_LABELS: Record<string, string> = {
   estimatedMinutes: 'Duração estimada (minutos)',
   address: 'Endereço',
   openingHours: 'Horário de funcionamento',
+  date: 'Dia',
   notificationEmails: 'E-mails de aviso',
   cancellationReason: 'Motivo do cancelamento',
   rejectionReason: 'Motivo da recusa',

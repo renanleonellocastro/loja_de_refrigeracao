@@ -11,8 +11,8 @@ const tables = (Object.values(schema) as unknown[]).filter((value): value is PgT
 describe('database schema', () => {
   const database = useTestDatabase();
 
-  it('declares 26 tables whose foreign keys all point to declared tables', () => {
-    expect(tables).toHaveLength(26);
+  it('declares 27 tables whose foreign keys all point to declared tables', () => {
+    expect(tables).toHaveLength(27);
     const names = new Set(tables.map((table) => getTableConfig(table).name));
     for (const table of tables) {
       for (const fk of getTableConfig(table).foreignKeys) {

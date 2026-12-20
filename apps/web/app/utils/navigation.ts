@@ -149,7 +149,7 @@ const GROUPS: ReadonlyArray<EntryGroup> = [
         label: 'Configurações',
         to: '/configuracoes',
         icon: Settings,
-        visible: (a) => can(a, 'store.manage'),
+        visible: (a) => can(a, 'holidays.manage'),
       },
       { label: 'Auditoria', to: '/auditoria', icon: ScrollText, visible: (a) => can(a, 'audit.read') },
     ],

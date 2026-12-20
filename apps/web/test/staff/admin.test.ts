@@ -218,7 +218,8 @@ describe('store settings page', () => {
     };
     const api = mockApi()
       .on('GET /api/v1/store/settings', problem(500, 'Erro.'), { body: SETTINGS })
-      .on('PATCH /api/v1/store', { body: saved });
+      .on('PATCH /api/v1/store', { body: saved })
+      .on('GET /api/v1/holidays', { body: [] });
     const wrapper = await mountSuspended(SettingsPage, { attachTo: document.body });
     await flushPromises();
     expect(wrapper.text()).toContain('Algo esquentou por aqui');

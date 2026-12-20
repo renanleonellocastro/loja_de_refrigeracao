@@ -120,7 +120,7 @@ A busca do catálogo ignora acentos e maiúsculas (coluna `search_text` com nome
 | `GET /service-types` | Listar tipos | público |
 | `GET /service-types/{id}` | Detalhes | público |
 | `POST /service-types`, `PATCH /service-types/{id}`, `DELETE /service-types/{id}` | Gerenciar | super |
-| `POST /service-requests` | Solicitar agendamento (JSON, com `Idempotency-Key`) | cliente; equipe em nome de cliente |
+| `POST /service-requests` | Solicitar agendamento (JSON, com `Idempotency-Key`); datas de visita de amanhã até 60 dias, fora dos feriados de `/holidays` (422 `invalid-window`) | cliente; equipe em nome de cliente |
 | `POST /service-requests/{id}/photos` | Enviar fotos do problema (multipart, até 6) | dono enquanto aberta, gerente |
 | `GET /service-requests?status=&q=` | Solicitações visíveis: as suas (cliente), as atribuídas (colaborador), todas (gerente; `q` busca cliente ou número) | logado conforme matriz |
 | `GET /service-requests/facets?q=` | Contagem por estado (todos os estados, mesmo com zero, e o total) das solicitações visíveis, com a mesma visibilidade e busca da listagem; ignora o filtro de estado | logado conforme matriz |
@@ -164,6 +164,8 @@ Orçamentos respondidos vencem sozinhos: o worker roda `expireQuotes` a cada hor
 | `GET /store` | Dados públicos da loja (endereço, horários, contatos) | público |
 | `GET /store/settings` | Configurações completas (inclui emails de aviso e estoque mínimo padrão) | super |
 | `PATCH /store` | Configurar a loja | super |
+| `GET /holidays` | Feriados de hoje em diante (`date` AAAA-MM-DD e `name` opcional), dias em que a loja fecha | público |
+| `POST /holidays`, `PATCH /holidays/{id}`, `DELETE /holidays/{id}` | Manter a lista de feriados; dia repetido responde 409 `holiday-date-taken`; `name` nulo apaga o nome | gerente |
 | `GET /audit-logs` | Auditoria | super |
 | `GET /health`, `GET /ready` | Saúde do processo e das dependências | público (fora de `/api/v1`) |
 

@@ -83,6 +83,10 @@ describe('useFormDraft', () => {
     exposed.draft!.clear();
     expect(readFormDraft(KEY)).toBeNull();
     expect(exposed.draft!.restored.value).toBe(false);
+    exposed.form!.values.name = 'Bia';
+    exposed.draft!.discard();
+    await flushPromises();
+    expect(wrapper.text()).toBe('');
   });
 
   it('does not keep drafts when disabled or signed out', async () => {

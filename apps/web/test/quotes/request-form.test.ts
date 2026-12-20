@@ -195,6 +195,20 @@ describe('quote request draft', () => {
     expect(document.querySelector<HTMLInputElement>('input[value="2"]')!.checked).toBe(true);
   });
 
+  it('starts over from the first step when the customer discards the draft', async () => {
+    useAuthStore().apply(session());
+    localStorage.setItem(formDraftKey('orcamento', 4), JSON.stringify(DRAFT));
+    mockApi().on('GET /api/v1/service-types', { body: TYPES });
+    await mountSuspended(QuoteFormPage, { route: '/orcamento', attachTo: document.body });
+    await settle();
+    await next();
+    click('Descartar rascunho');
+    await settle();
+    expect(document.querySelector('[data-testid="draft-restored"]')).toBeNull();
+    expect(stepTitle()).toBe('Qual serviço você quer orçar?');
+    expect(document.querySelector<HTMLInputElement>('input[value="2"]')!.checked).toBe(false);
+  });
+
   it('keeps the service of the link the customer followed over the one in the draft', async () => {
     useAuthStore().apply(session());
     localStorage.setItem(formDraftKey('orcamento', 4), JSON.stringify(DRAFT));
