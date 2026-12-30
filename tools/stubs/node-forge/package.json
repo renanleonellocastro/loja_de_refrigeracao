@@ -1,0 +1,7 @@
+{
+  "name": "@rc/node-forge-stub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Replaces node-forge, which listhen only uses to create certificates for an HTTPS dev server.",
+  "main": "index.cjs"
+}

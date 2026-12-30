@@ -3,7 +3,7 @@
 # Build from the repository root: docker build -f infra/docker/web.Dockerfile -t refrigeracao-castro-web .
 
 FROM node:24-alpine AS base
-RUN npm install --global pnpm@12.8.1
+RUN npm install --global pnpm@12.31.0
 WORKDIR /repo
 
 FROM base AS build

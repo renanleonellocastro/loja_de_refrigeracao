@@ -1,11 +1,13 @@
 name: Correção automática de alertas
 
-# Dependabot cannot write pnpm overrides, so an advisory on a transitive dependency capped by its parent stays open
-# (security_update_not_possible). Every day, before the nightly CI, `pnpm audit --fix` adds an override to the first
-# fixed release of each vulnerable package; when that changes anything, this opens one pull request on the branch
-# deps/security-autofix, starts its CI with workflow_dispatch (a pull request opened with the workflow token starts
-# no pull_request workflow) and turns on squash auto merge. Like Dependabot security updates, these fixes skip the
-# 7 day cooldown. Advisories it cannot fix stay in the nightly "seguranca" issue (docs/SEGURANCA.md section 5).
+# Dependabot cannot write pnpm overrides nor update pnpm itself, so some advisories stay open
+# (security_update_not_possible). Every day, before the nightly CI, infra/security-autofix.sh fixes everything that has
+# a fixed release, starting from main. When that changes anything, this opens one pull request on the branch
+# deps/security-autofix, starts its CI with workflow_dispatch (a pull request opened with the workflow token starts no
+# pull_request workflow) and turns on squash auto merge. A pull request still open from another day is replaced, never
+# waited for: one whose CI failed because of a newer advisory would block every later fix. Like Dependabot security
+# updates, these fixes skip the 7 day cooldown. Advisories without a fix stay in the nightly "seguranca" issue
+# (docs/SEGURANCA.md section 5).
 on:
   schedule:
     - cron: '0 5 * * *'
@@ -31,48 +33,43 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      # While the previous pull request is open it merges first (update-branches.yml keeps it up to date).
-      - name: Pull request anterior ainda aberto
-        id: open
-        run: echo "number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.open.outputs.number == ''
+        with:
+          ref: main
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: steps.open.outputs.number == ''
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.open.outputs.number == ''
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      # `pnpm audit --fix` exits non zero while advisories remain, including the ones without a fixed release.
-      - name: Adicionar overrides e renovar o lockfile
-        if: steps.open.outputs.number == ''
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm audit --fix || true
-          pnpm install --no-frozen-lockfile
-          pnpm exec prettier --write pnpm-workspace.yaml
-      - name: Abrir o pull request com merge automático
-        if: steps.open.outputs.number == ''
+      - run: pnpm install --frozen-lockfile
+      - name: Corrigir os alertas
+        run: infra/security-autofix.sh
+      - name: Abrir ou substituir o pull request com merge automático
         env:
           PR_BODY: >-
-            Aberto por `.github/workflows/security-autofix.yml` com `pnpm audit --fix`: overrides para a primeira
-            versão corrigida de dependências transitivas que o Dependabot não consegue atualizar. Faz merge sozinho
-            quando o CI passa (docs/SEGURANCA.md, seção 5).
+            Aberto por `.github/workflows/security-autofix.yml` com `infra/security-autofix.sh`: corrige os alertas que
+            o Dependabot não consegue corrigir. Faz merge sozinho quando o CI passa; se ficar aberto e aparecer outro
+            alerta, um pull request novo o substitui (docs/SEGURANCA.md, seção 5).
         run: |
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')
           if git diff --quiet; then
             echo "::notice::Nothing to fix."
+            [ -z "$number" ] || gh pr close "$number" --delete-branch --comment 'A main já não tem esses alertas.'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch --create "$BRANCH"
-          git commit --all --message 'chore(deps): override vulnerable transitive dependencies'
-          # A branch left from a closed pull request is replaced.
+          git commit --all --message 'chore(deps): fix vulnerable dependencies'
+          if [ -n "$number" ] && git fetch --depth 1 origin "$BRANCH" && git diff --quiet HEAD FETCH_HEAD; then
+            echo "::notice::Pull request #$number already has this fix."
+            exit 0
+          fi
+          # Deleting the branch also closes the pull request it belongs to.
           git push origin --delete "$BRANCH" 2>/dev/null || true
           git push origin "$BRANCH"
           gh pr create --head "$BRANCH" --label infra \
-            --title 'chore(deps): override vulnerable transitive dependencies' \
+            --title 'chore(deps): fix vulnerable dependencies' \
             --body "$PR_BODY"
           gh workflow run ci.yml --ref "$BRANCH"
           gh pr merge --auto --squash "$BRANCH"
