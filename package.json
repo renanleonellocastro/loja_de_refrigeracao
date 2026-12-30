@@ -5,7 +5,7 @@
   "description": "Sistema da Refrigeração Castro, Mogi Mirim/SP: site, loja, serviços e agenda com API RESTful.",
   "license": "MIT",
   "author": "Renan Leonello Castro",
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=24.11"
   },
